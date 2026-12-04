@@ -4,7 +4,7 @@ import {
   input
 } from '@angular/core';
 
-import { AuthenticateService } from '../../../core/services/authenticate';
+import { AuthenticateService } from '../../../core/auth/auth-session.service';
 
 @Component({
   selector: 'app-permission',

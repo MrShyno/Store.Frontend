@@ -4,10 +4,10 @@ import {
   signal
 } from '@angular/core';
 
-import { HttpService } from '../../../core/services/http';
-import { PaginatedResponse } from '../../../models/paginations/pagination';
-import { ListQuery } from '../../../models/Lists/ListQuery';
-import { ApiResponse } from '../../../models/api-response';
+import { HttpService } from '../../../core/api/http.service';
+import { PaginatedResponse } from '../../../core/api/paged-result';
+import { ListQuery } from '../../../core/api/list-query';
+import { ApiResponse } from '../../../core/api/api-response';
 
 
 export abstract class BaseList<T> {

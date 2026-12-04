@@ -1,22 +1,25 @@
 import { Routes } from '@angular/router';
-import { authenticateGuard } from './core/guards/authenticate-guard';
-import { hasPermissionGuard } from './core/guards/hasPermission/has-permission-guard';
-import { AdminLayout } from './layout/admin-layout/admin-layout';
+
+import { authenticateGuard } from './core/guards/authenticate.guard';
+import { hasPermissionGuard } from './core/guards/permission.guard';
+import { PERMISSIONS } from './core/permissions/permission-names';
+import { AdminLayout } from './layouts/admin-layout/admin-layout';
+import { NotFound } from './features/not-found/not-found';
 
 export const routes: Routes = [
   {
     path: 'auth',
-    loadComponent: () => import('./layout/auth-layout/auth-layout')
+    loadComponent: () => import('./layouts/auth-layout/auth-layout')
       .then(m => m.AuthLayout),
     children: [
       {
         path: 'login',
-        loadComponent: () => import('./features/Authenticate/login/login')
+        loadComponent: () => import('./features/auth/login/login')
           .then(m => m.Login)
       },
       {
         path: 'register',
-        loadComponent: () => import('./features/Authenticate/register/register')
+        loadComponent: () => import('./features/auth/register/register')
           .then(m => m.Register)
       },
       { path: '', redirectTo: 'login', pathMatch: 'full' }
@@ -29,42 +32,42 @@ export const routes: Routes = [
     children: [
       {
         path: 'index',
-        loadComponent: () => import('./features/dashboard/index/index')
+        loadComponent: () => import('./features/admin/dashboard/index')
           .then(m => m.Index)
       },
       {
         path: 'users/list',
-        canActivate: [hasPermissionGuard('usersGetAllUsers')],
-        loadComponent: () => import('./features/dashboard/users/list/user-list')
+        canActivate: [hasPermissionGuard(PERMISSIONS.usersGetAllUsers)],
+        loadComponent: () => import('./features/admin/users/list/user-list')
           .then(m => m.UserList)
       },
       {
         path: 'users/create',
-        canActivate: [hasPermissionGuard('usersCreateUser')],
-        loadComponent: () => import('./features/dashboard/users/form/form')
+        canActivate: [hasPermissionGuard(PERMISSIONS.usersCreateUser)],
+        loadComponent: () => import('./features/admin/users/form/form')
           .then(m => m.UserForm)
       },
       {
         path: 'users/edit/:id',
-        canActivate: [hasPermissionGuard('usersUpdateUser')],
-        loadComponent: () => import('./features/dashboard/users/form/form')
+        canActivate: [hasPermissionGuard(PERMISSIONS.usersUpdateUser)],
+        loadComponent: () => import('./features/admin/users/form/form')
           .then(m => m.UserForm)
       },
       {
         path: 'users/view/:id',
-        canActivate: [hasPermissionGuard('usersGetUserById')],
-        loadComponent: () => import('./features/dashboard/users/form/form')
+        canActivate: [hasPermissionGuard(PERMISSIONS.usersGetUserById)],
+        loadComponent: () => import('./features/admin/users/form/form')
           .then(m => m.UserForm)
       },
       {
         path: 'user/sessions',
-        canActivate: [hasPermissionGuard('userSessionGetUserSessionsByUserId')],
-        loadComponent: () => import('./features/dashboard/UserSessions/list/user-session-list')
+        canActivate: [hasPermissionGuard(PERMISSIONS.userSessionGetUserSessionsByUserId)],
+        loadComponent: () => import('./features/admin/sessions/list/user-session-list')
           .then(m => m.UserSessionList)
       },
       { path: '', redirectTo: 'index', pathMatch: 'full' }
     ]
   },
   { path: '', redirectTo: '/dashboard/index', pathMatch: 'full' },
-  { path: '**', redirectTo: '/dashboard/index' }
+  { path: '**', component: NotFound }
 ];

@@ -4,8 +4,8 @@ import { provideRouter } from '@angular/router';
 import {provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 import { routes } from './app.routes';
-import { authenticateInterceptor } from './core/interceptors/authenticate-interceptor';
-import { toastInterceptor } from './core/interceptors/toast/toast-interceptor';
+import { authenticateInterceptor } from './core/interceptors/authenticate.interceptor';
+import { toastInterceptor } from './core/interceptors/toast.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [

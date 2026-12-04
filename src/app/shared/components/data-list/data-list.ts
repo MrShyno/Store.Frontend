@@ -7,7 +7,7 @@ import {
   model,
   output
 } from '@angular/core';
-import { RouterLink, RouterLinkActive } from "@angular/router";
+import { RouterLink } from "@angular/router";
 import { Permission } from '../permission/permission';
 
 

@@ -1,0 +1,44 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { API_CONFIG, assertApiConfigured } from '../config/api.config';
+
+@Injectable({
+  providedIn: 'root'
+})
+
+export class HttpService {
+  private apiUrl = API_CONFIG.apiUrl;
+
+  constructor(private http: HttpClient) {
+    assertApiConfigured();
+  }
+
+  get<T>(endpoint: string, params?: any): Observable<T> {
+    return this.http.get<T>(`${this.apiUrl}/${endpoint}`, {
+      params,
+      withCredentials: true
+    });
+  }
+
+  post<T>(endpoint: string, data: any): Observable<T> {
+    return this.http.post<T>(`${this.apiUrl}/${endpoint}`,
+      data,
+      {
+        withCredentials: true
+      }
+    );
+  }
+
+  put<T>(endpoint: string, data: any): Observable<T> {
+    return this.http.put<T>(`${this.apiUrl}/${endpoint}`, data, {
+      withCredentials: true
+    });
+  }
+
+  delete<T>(endpoint: string): Observable<T> {
+    return this.http.delete<T>(`${this.apiUrl}/${endpoint}`, {
+      withCredentials: true
+    });
+  }
+}
