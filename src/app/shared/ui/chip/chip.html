@@ -1,0 +1,27 @@
+<span [class]="hostClass()">
+  @if (variant() === 'filter') {
+    <button
+      class="app-chip__body"
+      type="button"
+      [attr.aria-pressed]="selected()"
+      [disabled]="disabled()"
+      (click)="toggle()"
+    >
+      {{ label() }}
+    </button>
+  } @else {
+    <span class="app-chip__body">{{ label() }}</span>
+  }
+
+  @if (removable()) {
+    <button
+      class="app-chip__remove"
+      type="button"
+      [attr.aria-label]="removeLabel()"
+      [disabled]="disabled()"
+      (click)="remove()"
+    >
+      <app-icon name="close" [size]="16" />
+    </button>
+  }
+</span>

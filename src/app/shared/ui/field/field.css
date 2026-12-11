@@ -1,0 +1,51 @@
+/* app-field — design system §6.4.
+   The message slot keeps one caption line of height in both states. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-1);
+  }
+
+  .app-field__label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--app-space-1);
+    font-size: var(--app-font-size-title-sm);
+    font-weight: var(--app-font-weight-medium);
+    line-height: var(--app-line-height-title-sm);
+    color: var(--app-color-text);
+  }
+
+  .app-field__required {
+    color: var(--app-color-danger);
+  }
+
+  .app-field__control {
+    min-inline-size: 0;
+  }
+
+  .app-field__messages {
+    min-block-size: calc(var(--app-font-size-caption) * var(--app-line-height-caption));
+  }
+
+  .app-field__hint,
+  .app-field__error {
+    margin: 0;
+    font-size: var(--app-font-size-caption);
+    line-height: var(--app-line-height-caption);
+  }
+
+  .app-field__hint {
+    color: var(--app-color-text-muted);
+  }
+
+  .app-field__error {
+    color: var(--app-color-danger);
+  }
+}

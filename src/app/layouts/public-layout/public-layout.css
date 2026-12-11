@@ -1,0 +1,7 @@
+/* app-public-layout — the shell owns the canvas, bar and scroll (§7.1). */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+}

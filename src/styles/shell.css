@@ -1,0 +1,25 @@
+/* =============================================================================
+   Shell utilities — design system §5.7, §7.2.
+   Dimensions the shell owns (app bar, bottom nav, keyboard inset) and the
+   safe-area classes `appSafeArea` applies. Pages never re-implement insets.
+   ============================================================================= */
+
+@layer app.utilities {
+  :root {
+    --app-app-bar-block-size: 56px; /* §7.2: 56 px + --app-safe-top */
+    --app-bottom-nav-block-size: 58px; /* §7.2: 58 px + --app-safe-bottom */
+    --app-keyboard-inset: 0px; /* set by the shell from visualViewport (§7.4) */
+  }
+
+  .app-safe-area--top {
+    padding-block-start: var(--app-safe-top);
+  }
+
+  .app-safe-area--bottom {
+    padding-block-end: var(--app-safe-bottom);
+  }
+
+  .app-safe-area--inline {
+    padding-inline: var(--app-safe-right) var(--app-safe-left);
+  }
+}

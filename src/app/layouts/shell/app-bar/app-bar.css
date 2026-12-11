@@ -1,0 +1,104 @@
+/* app-app-bar — design system §7.2, §5.8.
+   Fixed, frosted, hairline-separated. The solid fallback is declared first and
+   is what shows without backdrop-filter support or with reduced transparency. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-app-bar {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    /* Same column as the shell: full width on a phone, 480 px centred above. */
+    max-inline-size: var(--app-layout-max-inline-size);
+    margin-inline: auto;
+    z-index: var(--app-z-appbar);
+    padding-block-start: var(--app-safe-top);
+    border-block-end: 1px solid var(--app-color-border);
+    background-color: var(--app-color-frost-fallback);
+  }
+
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .app-app-bar {
+      background-color: var(--app-color-frost);
+      -webkit-backdrop-filter: var(--app-blur-bar);
+      backdrop-filter: var(--app-blur-bar);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .app-app-bar {
+      background-color: var(--app-color-frost-fallback);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .app-app-bar__row {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-2);
+    block-size: var(--app-app-bar-block-size);
+    padding-inline: var(--app-space-3);
+  }
+
+  .app-app-bar__leading,
+  .app-app-bar__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-inline-size: var(--app-touch-min);
+    min-block-size: var(--app-touch-min);
+  }
+
+  .app-app-bar__title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--app-font-size-title-sm);
+    font-weight: var(--app-font-weight-medium);
+    line-height: var(--app-line-height-control);
+    letter-spacing: normal;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-app-bar--leading .app-app-bar__title {
+    text-align: start;
+  }
+
+  /* A back control is an inline action: accent ink, 44 px target, the chevron
+     drawn by its own icon (the app is RTL-only, §15.1). */
+  .app-app-bar__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--app-touch-min);
+    block-size: var(--app-touch-min);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--app-radius-pill);
+    background-color: transparent;
+    color: var(--app-color-accent);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  .app-app-bar__back:active {
+    background-color: var(--app-color-fill-soft);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-app-bar__back {
+      transition: none;
+    }
+  }
+}

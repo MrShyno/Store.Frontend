@@ -121,15 +121,15 @@ src/styles.css        ← replaced by an import list of the three above
 
 ### 3.1 Visual direction and decisions
 
-The visual language is **white-dominant and iOS-inspired**: a pure-white page canvas, white cards, hairline separators and one restrained accent, so content and status carry the colour rather than the chrome.
+The visual language is **white-dominant and iOS 18-inspired**: pure `#FFFFFF` cards and sheets floating on a cool `#F2F2F7` grouped canvas, hairline separators, whisper-soft shadows and one restrained accent, so content and status carry the colour rather than the chrome.
 
-- **White is the surface, not a tint.** The default page canvas is **pure `#FFFFFF`**: cards, rows, sheets and dialogs are also `#FFFFFF`, so a page is a continuous white field and a card is separated by its hairline edge, not by a tint. `#F2F2F7` is **only** the grouped-list canvas — a settings/form list where white rows sit on a light gray field so the group edge reads as a group. `#F5F5F7` is the subtle inset tone for field tracks, skeleton base, segmented track and empty-state wells. No other gray is a page or section background.
+- **White is the surface; the canvas is cool grey.** The page canvas is **`#F2F2F7`**: cards, rows, sheets and dialogs are **pure `#FFFFFF`**, so white is what "elevated" looks like and a card is separated by surface contrast plus a hairline, never by a grey box or a tinted panel. `#F5F5F7` is the subtle inset tone for skeleton base and empty-state wells; the resting fill of an input, chip or segmented track is `#F2F2F7` (`--app-color-field` / `--app-color-fill-soft`). No other gray is a page or section background.
 - **Two brand roles, deliberately split.**
-  - `--app-color-primary` is **Carbon charcoal `#1C1C1E`** (pressed `#000000`): the primary CTA fill and the strongest brand mark, matching the «کاربن» wordmark. White on charcoal is 17.0:1, so the main action is unambiguous and never depends on a hue.
-  - `--app-color-accent` is **iOS blue `#0066D6`** — system blue `#007AFF` darkened until it passes AA — for links, active tab and segment labels, and inline text actions. It is 5.42:1 on white and 4.86:1 on the grouped canvas, and it is the focus-ring colour.
-  - **Why split them:** charcoal fill reproduces the iOS "black pill" CTA and keeps the brand neutral; charcoal links would read as body copy, and blue CTAs would compete with the accent (and `#007AFF` fails 4.5:1 on white at 4.02:1).
+  - `--app-color-primary` is **Carbon `#111113`** (pressed `#000000`): the primary CTA fill and the strongest brand mark, matching the «کاربن» wordmark. White on carbon is 18.9:1, so the main action is unambiguous and never depends on a hue.
+  - `--app-color-accent` is **iOS Accent Blue `#0071E3`** (pressed `#0062C4`) for links, active nav item and tab, and inline text actions. It is 4.63:1 on white and 4.26:1 on the grouped canvas; large-text and non-text usages (active nav, focus ring) are comfortably above their thresholds.
+  - **Why split them:** carbon fill reproduces the iOS "black pill" CTA and keeps the brand neutral; carbon links would read as body copy, and blue CTAs would compete with the accent. The accent was moved from `#0066D6` to Apple's `#0071E3` so the chrome reads as iOS rather than as a generic corporate blue.
 - **No gradients, no decorative glass, no coloured shadows.** The single translucency exception is the fixed app bar and bottom nav (§5.8); everything else is opaque. One accent, neutral chrome, status colour only where status exists.
-- **Depth is surface + hairline first, shadow second.** On the white canvas a 1 px hairline does the separating; inside a grouped list, white groups on `#F2F2F7` add the light-gray field as a second, purely structural cue. Shadows are diffused and never the only boundary (§5.3).
+- **Depth is surface + hairline first, shadow second.** White on `#F2F2F7` does most of the separating; a 1 px hairline (`rgba(0,0,0,0.07)`) closes the edge on light-on-light pairs. Shadows are diffused, never the only boundary (§5.3).
 - **Colour is never the only signal.** Every status also carries an icon and/or text; see §8 and §6.6.
 
 ### 3.2 Palette
@@ -139,21 +139,23 @@ Tier 1 (only aliased below, never used directly in components):
 | Step | Hex | Use |
 |---|---|---|
 | charcoal-1000 | `#000000` | pressed primary fill |
-| charcoal-900 | `#1C1C1E` | primary fill, body text, brand |
-| neutral-0 | `#FFFFFF` | page canvas, surface, raised surface, frost fallback |
-| neutral-25 | `#F5F5F7` | sunken/inset surface, tracks |
-| neutral-50 | `#F2F2F7` | grouped-list canvas only, secondary fill, segmented track |
-| neutral-100 | `#E5E5EA` | disabled fill, skeleton base |
+| charcoal-900 | `#111113` | primary fill, body text, brand |
+| neutral-0 | `#FFFFFF` | surface, raised surface, frost fallback |
+| neutral-25 | `#F5F5F7` | sunken/inset surface, skeleton base |
+| neutral-50 | `#F2F2F7` | **page canvas**, field fill, secondary fill |
+| neutral-75 | `#EFEFF4` | neutral soft tint, avatar background |
+| neutral-100 | `#E5E5EA` | disabled fill, toggle off-track |
 | neutral-200 | `#D1D1D6` | opaque separator alternative |
 | neutral-300 | `#AEAEB2` | disabled text (exempt), decorative glyph |
 | neutral-400 | `#86868B` | control boundary (3.62:1 on white, 3.25:1 on the grouped canvas) |
 | neutral-500 | `#6E6E73` | muted text |
-| blue-600 | `#0066D6` | accent, focus ring, info |
-| blue-700 | `#0055B3` | accent pressed, accent ink, info ink |
-| blue-50 | `#EAF2FE` | accent soft, info surface |
-| green-600 | `#1D7A3D` | success |
-| green-700 | `#146B36` | success ink |
-| green-50 | `#E8F5EC` | success surface |
+| blue-600 | `#0071E3` | accent, focus ring, info |
+| blue-700 | `#0062C4` | accent pressed, accent ink, info ink |
+| blue-50 | `#E9F2FE` | accent soft, info surface |
+| green-500 | `#34C759` | toggle on-track only |
+| green-600 | `#248A3D` | success |
+| green-700 | `#1C7533` | success ink |
+| green-50 | `#E8F8EC` | success surface |
 | orange-600 | `#B25000` | warning and warning ink |
 | orange-50 | `#FFF4E5` | warning surface |
 | red-600 | `#D70015` | danger |
@@ -164,29 +166,32 @@ Tier 1 (only aliased below, never used directly in components):
 
 | Token | Value | Contrast check |
 |---|---|---|
-| `--app-color-bg` | `#FFFFFF` | page canvas on every screen; text 17.0:1, muted 5.1:1, control boundary 3.62:1 |
-| `--app-color-bg-grouped` | `#F2F2F7` | grouped-list canvas only; text 15.3:1, muted 4.5:1, control boundary 3.25:1 |
-| `--app-color-surface` | `#FFFFFF` | cards, rows, sheets; separators and edges are hairlines, never a tint against `bg` |
-| `--app-color-surface-sunken` | `#F5F5F7` | inset wells/tracks; muted 4.7:1 |
-| `--app-color-surface-raised` | `#FFFFFF` | sheets, dialogs, cards |
-| `--app-color-fill-pressed` | `rgba(60, 60, 67, 0.08)` | pressed row/segment fill; never carries text |
-| `--app-color-frost` | `rgba(255, 255, 255, 0.85)` | app bar and bottom nav only (§5.8); solid `#FFFFFF` fallback |
-| `--app-color-overlay` | `rgba(0, 0, 0, 0.32)` | sheet/dialog backdrop |
-| `--app-color-text` | `#1C1C1E` | 17.0:1 on white, 15.3:1 on grouped canvas |
-| `--app-color-text-muted` | `#6E6E73` | 5.1:1 on white, 4.5:1 on grouped canvas |
+| `--app-color-bg` | `#F2F2F7` | page canvas on every screen; text 17.1:1, muted 4.6:1, accent ink 4.8:1 |
+| `--app-color-bg-grouped` | `#F2F2F7` | grouped-list canvas (same value as `bg` by design) |
+| `--app-color-surface` | `#FFFFFF` | cards, rows, sheets; separators and edges are hairlines, never a tint |
+| `--app-color-surface-sunken` | `#F2F2F7` | inset wells/tracks; muted 4.6:1 |
+| `--app-color-field` | `rgba(120, 120, 128, 0.10)` | resting fill of text field, textarea, select — a translucent grey so the same fill reads on white and on the `#F2F2F7` canvas, with no resting border |
+| `--app-color-fill-soft` | `rgba(120, 120, 128, 0.12)` | soft filled control (secondary button, icon-button tonal); never carries text alone |
+| `--app-color-fill-pressed` | `rgba(120, 120, 128, 0.20)` | pressed row/segment fill; never carries text |
+| `--app-color-frost` | `rgba(255, 255, 255, 0.78)` | app bar and bottom nav only (§5.8); solid `#FFFFFF` fallback |
+| `--app-color-overlay` | `rgba(0, 0, 0, 0.36)` | sheet/dialog backdrop (+ `blur(4px)`) |
+| `--app-color-text` | `#111113` | 17.1:1 on the canvas, 18.9:1 on white |
+| `--app-color-text-muted` | `#6E6E73` | 4.6:1 on the canvas, 5.1:1 on white |
 | `--app-color-text-disabled` | `#AEAEB2` | 2.2:1 — exempt by WCAG (disabled), still recognisably "off" in grayscale |
-| `--app-color-text-inverse` | `#FFFFFF` | 17.0:1 on primary |
-| `--app-color-border` | `rgba(60, 60, 67, 0.12)` | hairline separator inside a surface only |
-| `--app-color-border-control` | `#86868B` | 3.62:1 on white, 3.25:1 on grouped canvas (1.4.11) |
-| `--app-color-border-focus` | `#0066D6` | 5.42:1 on white, 4.86:1 on grouped canvas |
-| `--app-color-primary` | `#1C1C1E` | 17.0:1 with white text |
+| `--app-color-text-inverse` | `#FFFFFF` | 18.9:1 on primary |
+| `--app-color-border` | `rgba(0, 0, 0, 0.07)` | hairline separator/edge inside a surface only |
+| `--app-color-border-strong` | `rgba(0, 0, 0, 0.14)` | unchecked checkbox/radio edge on white |
+| `--app-color-border-control` | `#86868B` | 3.62:1 on white, 3.25:1 on the canvas (1.4.11) |
+| `--app-color-border-focus` | `#0071E3` | 4.69:1 on white, 4.20:1 on the canvas (non-text) |
+| `--app-color-focus-ring` | `rgba(0, 113, 227, 0.22)` | 3 px halo around a focused filled control |
+| `--app-color-primary` | `#111113` | 18.9:1 with white text |
 | `--app-color-primary-pressed` | `#000000` | 21:1 with white text |
-| `--app-color-primary-soft` | `#EFEFF4` | neutral tint; charcoal ink 14.9:1 |
-| `--app-color-primary-ink` | `#1C1C1E` | 14.9:1 on primary-soft |
-| `--app-color-accent` | `#0066D6` | 5.42:1 on white, 4.86:1 on grouped canvas, 5.42:1 with white text |
-| `--app-color-accent-pressed` | `#0055B3` | 7.1:1 with white text |
-| `--app-color-accent-soft` | `#EAF2FE` | accent ink 6.3:1 |
-| `--app-color-accent-ink` | `#0055B3` | 6.31:1 on accent-soft |
+| `--app-color-primary-soft` | `#EFEFF4` | neutral tint; charcoal ink 15.6:1 |
+| `--app-color-primary-ink` | `#111113` | 15.6:1 on primary-soft |
+| `--app-color-accent` | `#0071E3` | 4.69:1 on white, 4.20:1 on the canvas — icons, active glyphs, focus only |
+| `--app-color-accent-pressed` | `#0062C4` | 5.38:1 on white |
+| `--app-color-accent-soft` | `#E9F2FE` | accent ink 5.9:1 |
+| `--app-color-accent-ink` | `#0062C4` | 5.38:1 on white, 4.82:1 on the canvas — **all small accent text** |
 | `--app-color-success` | `#1D7A3D` | 5.38:1 on white; white on it 5.38:1 |
 | `--app-color-success-soft` | `#E8F5EC` | success ink 5.9:1 |
 | `--app-color-success-ink` | `#146B36` | 5.87:1 on success-soft |
@@ -210,7 +215,7 @@ Every ratio above is the WCAG 2.1 contrast formula on the stated pair; Phase 4 r
 4. Destructive actions use `--app-color-danger` for the **action**, never for surrounding copy.
 5. A status banner is soft surface + ink text + icon. A solid status colour is reserved for ≤ 2 items per screen.
 6. Disabled controls use the disabled pair and `cursor: default`; they must still pass a "looks disabled" review in grayscale.
-7. **One primary per view; the accent never fills a large surface.** `--app-color-primary` fills the single main action (charcoal). `--app-color-accent` is for links, active tab/segment labels, inline text actions and the focus ring — never a full-width fill behind white text, and never applied to the same element as the primary fill.
+7. **One primary per view; the accent never fills a large surface.** `--app-color-primary` fills the single main action (charcoal). `--app-color-accent` is for icons, active glyphs and the focus ring; **accent text smaller than 18 px uses `--app-color-accent-ink`**, because `#0071E3` is 4.20:1 on the canvas and misses AA for small text. Either way the accent is never a full-width fill behind white text, and never applied to the same element as the primary fill.
 8. **Hairlines are decorative, never a control boundary.** `--app-color-border` (a translucent 1 px line at ~12 % charcoal) may separate rows and sections inside a white surface; an input, checkbox, segmented track or other actionable boundary uses `--app-color-border-control` or a filled track that already reaches 3:1.
 9. **Translucency is a two-element exception.** Only the fixed app bar and bottom nav may use `--app-color-frost` (§5.8); cards, sheets, dialogs, menus, badges and alerts are opaque white.
 
@@ -296,25 +301,28 @@ Rules: page inline padding is `16 px` (`12 px` at 320 px via `--app-space-3` fal
 
 | Token | Value | Use |
 |---|---|---|
-| `--app-radius-sm` | 8 px | badges, chips, skeleton bars, small thumbnails |
-| `--app-radius-md` | 12 px | buttons, inputs, selects, textareas |
-| `--app-radius-lg` | 16 px | cards, grouped list containers, snackbars |
-| `--app-radius-xl` | 20 px | large cards, grouped sections at 390 px+, image tiles |
-| `--app-radius-sheet` | 24 px | bottom-sheet top corners, dialogs |
-| `--app-radius-pill` | 999 px | avatars, count badges, segmented track and thumb, filter chips |
+| `--app-radius-sm` | 8 px | skeleton bars, small thumbnails, 22–24 px checkbox |
+| `--app-radius-md` | 12 px | segmented track, native selects in dense rows |
+| `--app-radius-control` | 14 px | **all** buttons, text fields, textareas, selects |
+| `--app-radius-lg` | 18 px | cards, grouped list containers, snackbars |
+| `--app-radius-xl` | 22 px | dialogs, large cards, image tiles |
+| `--app-radius-sheet` | 28 px | bottom-sheet top corners |
+| `--app-radius-pill` | 999 px | avatars, badges, chips, segmented thumb, toggles |
 
-Radii follow the iOS-feeling ranges: **12–14 px for controls** (`md`, with 14 px on full-width `block` CTAs), **16–20 px for cards and grouped containers** (`lg`/`xl`), **24 px for sheets and dialogs**. No radius on a full-bleed element except the sheet's top corners. Nested radius = outer − padding, and never smaller than 8 px.
+Radii follow the iOS 18 ranges: **14 px for controls**, **18–22 px for cards and dialogs**, **28 px for sheets**. No radius on a full-bleed element except the sheet's top corners. Nested radius = outer − padding, and never smaller than 8 px.
 
 ### 5.3 Elevation
 
 | Token | Value | Use |
 |---|---|---|
-| `--app-elevation-0` | none | canvas, white cards, list rows — the default |
-| `--app-elevation-1` | `0 1px 2px rgba(0,0,0,.05)` | segmented thumb, floating chip, one raised card |
-| `--app-elevation-2` | `0 6px 20px rgba(0,0,0,.07)` | sticky action bar, app bar once content scrolls under it |
-| `--app-elevation-3` | `0 -12px 36px rgba(0,0,0,.12)` | bottom sheet, dialog |
+| `--app-elevation-0` | none | canvas, flat cards, list rows — the default |
+| `--app-elevation-1` | `0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04)` | raised card, grouped section |
+| `--app-elevation-2` | `0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.08)` | sticky action bar, snackbar |
+| `--app-elevation-3` | `0 -10px 40px rgba(0,0,0,.16)` | bottom sheet, dialog |
+| `--app-shadow-primary` | `0 2px 8px rgba(17,17,19,.14), inset 0 1px 0 rgba(255,255,255,.12)` | primary CTA only |
+| `--app-shadow-control` | `0 2px 6px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04)` | segmented thumb |
 
-Elevation is **very light and diffused**, neutral black at low alpha; no coloured, inset or "hard" drop shadows (nothing above ~12 % alpha, nothing tighter than a 2 px blur at level 1). A card on the grouped canvas is separated by white-on-`#F2F2F7` plus its hairline, not by a shadow; borders and elevation are never used to express the same boundary twice, and a shadow never replaces a control's 3:1 boundary.
+Elevation is **whisper-soft and ambient**, neutral black at low alpha; no coloured, inset or "hard" drop shadows (nothing above ~16 % alpha, nothing tighter than a 2 px blur at level 1). A card on the grouped canvas is separated by white-on-`#F2F2F7` plus its hairline; the primary CTA alone carries the specular pair above, and a shadow never replaces a control's 3:1 boundary.
 
 ### 5.4 Layering
 
@@ -334,12 +342,13 @@ One overlay at a time; a confirm dialog may sit above a sheet only for destructi
 
 | Token | Value | Use |
 |---|---|---|
-| `--app-duration-press` | 120 ms | press/ripple-less state change |
-| `--app-duration-enter` | 180 ms | element appears, sheet content fades |
-| `--app-duration-exit` | 160 ms | dismissal |
-| `--app-easing-standard` | `cubic-bezier(.2, 0, 0, 1)` | default |
-| `--app-easing-emphasized` | `cubic-bezier(.2, 0, 0, 1.2)` | sheet slide-up only |
-| `--app-press-scale` | `0.98` | pressed button/row transform |
+| `--app-duration-press` | 140 ms | press/ripple-less state change |
+| `--app-duration-enter` | 320 ms | element appears, sheet slides up |
+| `--app-duration-exit` | 200 ms | dismissal |
+| `--app-easing-standard` | `cubic-bezier(.25, .1, .25, 1)` | default |
+| `--app-easing-ios` | `cubic-bezier(.32, .72, 0, 1)` | sheet slide-up, toggle and segmented thumb |
+| `--app-easing-emphasized` | `cubic-bezier(.32, .72, 0, 1)` | alias of the iOS curve |
+| `--app-press-scale` | `0.97` | pressed button/icon-button transform |
 | `--app-press-opacity` | `0.9` | pressed label/icon opacity |
 
 Rules: animate `transform`/`opacity` only; no height/width animation; no looping animation except a skeleton shimmer (1.2 s) and a pending spinner; `@media (prefers-reduced-motion: reduce)` sets durations to `0.01ms` and removes transforms. Page transitions are not animated — mobile back must feel instant.
@@ -374,8 +383,9 @@ Insets are applied **only** by the shell (app bar top, bottom nav bottom, sheet 
 
 | Token | Value |
 |---|---|
-| `--app-color-frost` | `rgba(255, 255, 255, 0.85)` |
-| `--app-blur-bar` | `blur(18px)` |
+| `--app-color-frost` | `rgba(255, 255, 255, 0.78)` |
+| `--app-blur-bar` | `saturate(180%) blur(20px)` |
+| `--app-blur-overlay` | `blur(4px)` |
 | `--app-color-frost-fallback` | `#FFFFFF` |
 
 Rules:
@@ -383,7 +393,7 @@ Rules:
 1. **Only `app-app-bar` and `app-bottom-nav`.** No card, sheet, dialog, drawer background, menu, badge, alert or content region may be translucent or blurred.
 2. The solid fallback is declared first and the frosted pair is applied only inside `@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))`; the `-webkit-` prefix is mandatory for iOS Safari. Without support (or with `prefers-reduced-transparency: reduce`) the bar is plain `#FFFFFF` with the same hairline.
 3. A frosted bar always carries a hairline edge — `border-block-end` on the app bar, `border-block-start` on the bottom nav. The hairline, not the blur, is what separates the bar from content.
-4. No scrim gradient, no vibrancy/saturation filter, no colour in the frost. Because the bar is ≥ 85 % white, charcoal text on it stays above 16:1 (§3.3) in the worst case, so contrast does not depend on what scrolls underneath.
+4. No scrim gradient and no colour in the frost; the only filter is the `saturate(180%)` of the iOS blur recipe. Because the bar is ≥ 78 % white, carbon text on it stays above 16:1 (§3.3) in the worst case, so contrast does not depend on what scrolls underneath.
 5. The shell reserves the bar's height with `padding-block-start`/`padding-block-end`, so content scrolls **under** the frost and is never permanently hidden; the bar is fixed, never `position: sticky` inside content (§7.3).
 6. A bar is opaque again whenever a sheet or dialog is open above it, so the backdrop does not show a smeared edge.
 
@@ -411,6 +421,7 @@ Accessibility baseline for all primitives: visible focus (§5.6), correct role, 
 | Primitive | Purpose | Variants | Key states |
 |---|---|---|---|
 | `app-button` | primary action, secondary action, destructive action | `primary`, `secondary`, `ghost`, `danger`; `sm`/`md`; `block` | default, hover, pressed, focus-visible, loading, disabled |
+| `app-icon` | one crisp inline-SVG glyph (§6.8) | semantic `name`; `size` | decorative only (`aria-hidden`) |
 | `app-icon-button` | single-icon action | `plain`, `tonal`; sizes `md`/`lg` | same + `aria-label` **required** |
 | `app-text-field` | text/number/tel/email input | `text`, `tel`, `numeric`, `email`, `password`; `ltr` flag | default, focus, filled, invalid, disabled, readonly |
 | `app-textarea` | multi-line message/notes | auto-grow up to 6 rows | same as text field |
@@ -436,6 +447,24 @@ Accessibility baseline for all primitives: visible focus (§5.6), correct role, 
 | `app-avatar` | person/provider identity | `sm`, `md`, `lg` | initials fallback (never Latin `U`) |
 | `app-amount` | read-only money display | — | — |
 
+### 6.8 `app-icon` — the only icon mechanism
+
+Every icon in a migrated surface is an `app-icon`, drawn as inline SVG. Icon fonts are gone from new code: `boxicons.css` references font files that do not exist in the repository (404 at runtime) and its glyphs are too heavy for this language.
+
+```ts
+name: IconName           // required, semantic: 'plus', 'chevron-start', 'calendar', …
+size: number = 20        // host font size in px; the glyph is a 1em box
+```
+
+Rules:
+
+1. **Semantic names, never vendor classes.** The exported `IconName` union is the whole inventory, so a typo fails the build instead of rendering nothing.
+2. **One drawing recipe.** `viewBox="0 0 24 24"`, `fill="none"`, `stroke="currentColor"`, `stroke-width="1.75"`, round caps and joins. Colour comes from the parent via `currentColor`; no icon sets its own color.
+3. **Decorative by contract.** The glyph is always `aria-hidden` with `focusable="false"`. An icon never carries meaning alone: the control or text around it supplies the name (§19.4 #20).
+4. **Directional names are RTL-native.** `chevron-start` points to the inline start (right) and `chevron-end` to the inline end (left), so a chevron needs no `scaleX(-1)` and no `[dir]` selector.
+5. **Sizes come from the call site, not a variant table.** 20 px inside form fields and buttons, 22–24 px in navigation, 26 px for the app-bar back control, 13 px in a badge, 36 px in a page state.
+6. Icon fonts stay loaded only for the unmigrated `/dashboard/**` until step 16.
+
 `app-amount` exists as a component (not only a pipe call) so every money rendering in the app gets the same typography, grouping, currency label and `dir` handling from §16.4. It is presentation-only: it takes `amount` and `currency` and never converts.
 
 ### 6.3 `app-button` API
@@ -452,23 +481,23 @@ block: boolean = false            // full width; default for mobile form submit
 type: 'button' | 'submit' = 'button'
 loading: boolean = false          // shows spinner, sets aria-busy, blocks clicks
 disabled: boolean = false
-iconStart / iconEnd: string | null // boxicon class name
+iconStart / iconEnd: IconName | null // semantic app-icon name (§6.8)
 // outputs
 pressed: void                      // semantic press; navigation is the page's job
 ```
 
 Rules: exactly one `primary` per screen region; destructive confirmation is `danger`, and the destructive action in a confirm sheet is **never** the default focus target; loading keeps the label (no width jump) and sets `aria-busy="true"`; `disabled` is used for "not yet valid", while a submit that would fail sends and shows the error; icon-only actions use `app-icon-button` with a mandatory Persian `aria-label`.
 
-Shape and press (R5): `--app-radius-md` (12 px) on `sm`/`md`, **14 px** on a `block` CTA; label is `body`/500 at `md` and `sm`/500 at `sm`; the control is ≥ 44 px tall at `sm` and 48 px at `md`.
+Shape and press (R5): `--app-radius-control` (**14 px**) on both sizes; label is `body`/500 at `md` and `sm`/500 at `sm`, with `--app-line-height-control` (1.3) so the label sits centred; the control is **50 px** tall at `md` and **44 px** at `sm`.
 
 | Variant | Fill | Label | Notes |
 |---|---|---|---|
 | `primary` | `--app-color-primary` (charcoal), pressed `--app-color-primary-pressed` | `--app-color-text-inverse` | the single main action; the iOS "black pill" |
-| `secondary` | `--app-color-bg-grouped` (`#F2F2F7`), pressed `--app-color-fill-pressed` | `--app-color-text` | no border; the fill separates it from white |
+| `secondary` | `--app-color-fill-soft` (`rgba(120,120,128,.12)`), pressed `--app-color-fill-pressed` | `--app-color-text` | soft filled, no border; reads on both white and the canvas |
 | `ghost` | transparent | `--app-color-accent` | inline/secondary text action; 16/500, not underlined |
 | `danger` | `--app-color-danger` | `#FFFFFF` (5.38:1) | only in a destructive confirmation or a destructive row action |
 
-Press: `:active` applies `transform: scale(.98)` for `--app-duration-press`, released on `--app-easing-standard`; no ripple and no colour inversion. Under `prefers-reduced-motion: reduce` the scale is removed and only the fill change remains. Disabled and `loading` buttons never scale. A full-width CTA keeps its height while loading, so nothing below it moves.
+Press: `:active` applies `transform: scale(.97)` for `--app-duration-press`, released on `--app-easing-standard`, and drops the primary's shadow so the button appears to sink; no ripple and no colour inversion. Under `prefers-reduced-motion: reduce` the scale is removed and only the fill change remains. Disabled and `loading` buttons never scale. A full-width CTA keeps its height while loading, so nothing below it moves.
 
 ### 6.4 `app-text-field` + `app-field` API
 
@@ -527,9 +556,9 @@ Badges on the white-dominant canvas are **soft surface + ink text + icon** (`--a
 
 A pill segmented control, used where 2–4 mutually exclusive options switch content in place (list tabs, active/inactive filter, booking-status filter):
 
-- **Track:** `--app-color-bg-grouped` (`#F2F2F7`) fill, `--app-radius-pill`, 4 px inner padding, full width of its container, height 44 px (the whole option area is the target).
-- **Thumb:** pure `#FFFFFF`, `--app-radius-pill`, `--app-elevation-1`; no border. It moves between options with `transform` only, `--app-duration-enter` + `--app-easing-standard`, instant under reduced motion.
-- **Labels:** 16 px / 500; selected `--app-color-text`; unselected `--app-color-text-muted`. Never an accent fill, never white-on-accent.
+- **Track:** `--app-color-fill-soft` fill, `--app-radius-md` (12 px), 4 px inner padding, full width of its container, height 44 px (the whole option area is the target).
+- **Thumb:** pure `#FFFFFF`, 9 px radius, `--app-shadow-control`; no border. It moves between options with `transform` only, `--app-duration-enter` + `--app-easing-ios`, instant under reduced motion.
+- **Labels:** 14 px / 500 with `--app-line-height-control`; selected `--app-color-text`; unselected `--app-color-text-muted`. Never an accent fill, never white-on-accent.
 - **Behaviour:** exactly one selected; tapping the selected option is a no-op (emits nothing); `role="tablist"`/`role="tab"` with `aria-selected`, or `radiogroup` where it filters rather than switches panels; arrow-key support.
 - **Constraints:** 2–4 options, equal widths, one line each, no horizontal scroll, no icon-only options; a 5th option is a different pattern (a filter sheet).
 
@@ -548,7 +577,7 @@ layouts/shell/
   safe-area/        ← directive adding safe-area CSS variables (shell only)
 ```
 
-The shell also **paints the canvas**: `--app-color-bg` (`#FFFFFF`) on every route, switched to `--app-color-bg-grouped` (`#F2F2F7`) only when the route is a grouped list/settings screen and its groups must read as groups. A page must not override the canvas colour itself.
+The shell also **paints the canvas**: `--app-color-bg` (`#F2F2F7`, the grouped canvas) on every route, and it carries the `app-modern-root` scope class that wins the cascade against the vendored template (§9.3). White is only ever a card, row, sheet or control surface on top of it. A page must not override the canvas colour itself.
 
 Pages render **content only**, inside a single scroll container the shell owns. A page may set its title and its one trailing action through the shell's route-level contract (resolved-data or a layout service decided in Phase 4); it may not render its own top bar.
 
@@ -559,16 +588,17 @@ Pages render **content only**, inside a single scroll container the shell owns. 
 | App bar height | 56 px + `--app-safe-top`; never taller than 64 px; content rows ≥ 44 px |
 | App bar surface | frosted `--app-color-frost` + `--app-blur-bar`, solid `#FFFFFF` fallback, 1 px hairline at the block end (§5.8) |
 | App bar inline padding | 12 px (icons), 16 px (title area) |
-| Title | `title-sm` (18/500), single line, ellipsis, centred when no back button, start-aligned when there is one |
-| Bottom nav height | 56 px + `--app-safe-bottom` |
+| Title | `title-sm` (17/500) with `--app-line-height-control`, single line, ellipsis, centred when no back button, start-aligned when there is one |
+| Bottom nav height | 58 px + `--app-safe-bottom` |
 | Bottom nav surface | same frosted recipe as the app bar, hairline at the block start |
-| Bottom nav items | 3–4; icon 24 px over 12 px label; active = `--app-color-accent` icon + label at weight 500, inactive = `--app-color-text-muted` |
-| Content canvas | `--app-color-bg` `#FFFFFF` (white) by default; `--app-color-bg-grouped` `#F2F2F7` only for grouped list/settings screens; inset wells stay `--app-color-surface-sunken` `#F5F5F7` |
-| Content inline padding | 16 px (12 px at ≤ 360 px) |
-| Content bottom padding | nav height + safe area + 8 px (or 16 px when no nav) |
-| Sticky action bar | 64 px + safe area, `--app-elevation-2`, sits above the nav |
-| Bottom sheet | top corners `--app-radius-sheet` (24 px); grab handle 36 × 5 px, `--app-radius-pill`, `rgba(60, 60, 67, 0.3)`, centred, 8 px from the top edge, `aria-hidden`; sheet content starts 20 px below the handle |
-| Dialog | `--app-radius-sheet` (24 px) on all corners, max-width 320 px |
+| Bottom nav items | 3–4; 22 px icon over an 11 px label at `line-height: 1.25`; active = accent glyph in a soft accent pill + accent-ink label at weight 500, inactive = `--app-color-text-muted` |
+| Content canvas | `--app-color-bg` `#F2F2F7` on every route; inset wells stay `--app-color-surface-sunken` |
+| Mobile column | `100%` on a phone; capped at `--app-layout-max-inline-size` (480 px) and centred on anything wider, identically on `app-shell-frame`, `app-app-bar`, `app-bottom-nav` and the `app-sheet` panel |
+| Content inline padding | 16 px (12 px at ≤ 360 px), applied once by the shell — a page never adds its own horizontal inset |
+| Content bottom padding | nav height + safe area + 24 px (or 24 px when no nav) |
+| Sticky action bar | 64 px + safe area, `--elevation-2`, sits above the nav; the demo screen composes one with `position: sticky` inside the shell's scroll region |
+| Bottom sheet | top corners `--app-radius-sheet` (28 px), `cubic-bezier(.32,.72,0,1)` entrance; grab handle 36 × 5 px, `#D1D1D6`, `--app-radius-pill`, centred, 8 px from the top edge, `aria-hidden`; backdrop `rgba(0,0,0,.36)` + `blur(4px)` |
+| Dialog | `--app-radius-xl` (22 px) on all corners, max-width 320 px, blurred backdrop |
 
 ### 7.3 Scroll conventions
 
@@ -681,7 +711,7 @@ Forbidden in every new file, including migrated admin screens:
 | `!important` | a specificity war with the template that Phase 5 will lose |
 | Physical properties: `margin-left/right`, `padding-left/right`, `left`, `right`, `float`, `text-align: left/right` | RTL correctness; use logical equivalents |
 | Literal colours, `rgb()`/`hsl()`, `#hex`, `box-shadow` values, `px` font sizes, `border-radius` values | bypass the token layer |
-| A second icon set, a webfont CDN, Google Fonts | one icon family (boxicons), self-hosted fonts only |
+| A second icon set, a webfont CDN, Google Fonts | one mechanism (`app-icon` inline SVG, §6.8), self-hosted fonts only |
 | `<table>` for data presentation on a phone | lists and cards only (§12.2) |
 | `window.confirm`, `alert`, `prompt` | replaced by `app-dialog`/`app-sheet` |
 
@@ -695,8 +725,8 @@ Forbidden in every new file, including migrated admin screens:
 
 ### 9.3 Coexistence while the admin is unmigrated
 
-- The 11 template `<link>`s stay in `index.html` until step 11 moves them into `angular.json` `styles`, and stay loaded until step 16.
-- App layers are declared after the template CSS, so app rules win by order and specificity.
+- The 11 template `<link>`s stay in `index.html` and stay loaded until step 16.
+- **A layer cannot beat them.** Unlayered CSS outranks every `@layer`, whatever the order or specificity, so `app.base`/`app.components` lose to the template's `body`, heading and control rules. Migrated surfaces therefore sit inside `.app-modern-root` (carried by `app-shell-frame`), and `src/styles/modern.css` — deliberately **unlayered** — reintroduces `«IRAN Yekan»`, the grouped canvas and link normalisation for that scope only. `/dashboard/**` never carries the class, so the admin keeps its exact current rendering. The alternative, `!important`, is forbidden (§9.1).
 - A migrated screen deletes its own template markup/CSS in the same commit; shared template CSS is removed only in step 16 (plan §26.7).
 - No global reset that changes unmigrated screens. `base.css` resets only `html`, `body`, `*::before/after` box-sizing and typography defaults that the template also sets the same way; anything more aggressive waits for step 16.
 - The boundary is documented in `styles/legacy.css` as comments (no rules), so the last removal step has one place to read.
@@ -786,6 +816,7 @@ Admin has more than four destinations (dashboard, users, sessions, platform fee,
 - The drawer lists the same destinations as today's sidebar, same Persian labels, same permission gating, with a footer showing the identity block and «خروج».
 - The drawer opens from a menu icon in the app bar (44 px target, `aria-expanded`, `aria-controls`), traps focus, closes on backdrop/Escape/back, and restores focus to the trigger.
 - The drawer is a sheet-style overlay at `--app-z-sheet`; it never pushes content.
+- The panel belongs to the shell's column, not the window: flush to the screen edge on a phone and aligned to the centred 480 px column (`--app-layout-max-inline-size`) on anything wider, so it never floats against the outer edge of a wide viewport.
 - No hamburger on screens that are detail pages of a list (the back button replaces it).
 
 ### 12.2 Table → list translation rules

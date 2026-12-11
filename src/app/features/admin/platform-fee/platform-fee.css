@@ -1,0 +1,84 @@
+/* app-platform-fee — design system §12.4.
+   The shell owns the canvas, the app bar and the inline padding; this file adds
+   vertical rhythm only, so no wrapper can double the horizontal inset. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .platform-fee {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+  }
+
+  .platform-fee__current {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--app-space-2);
+    padding: var(--app-space-4) var(--app-space-5);
+  }
+
+  .platform-fee__label {
+    font-size: var(--app-font-size-caption);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+  }
+
+  .platform-fee__meta {
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+  }
+
+  .platform-fee__card-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+    padding: var(--app-space-4) var(--app-space-5);
+  }
+
+  .platform-fee__section-title {
+    margin: 0;
+    font-size: var(--app-font-size-body);
+    font-weight: var(--app-font-weight-medium);
+    line-height: var(--app-line-height-title);
+  }
+
+  .platform-fee__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+  }
+
+  .platform-fee__conflict {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+    padding: var(--app-space-3) var(--app-space-4);
+    border-radius: var(--app-radius-md);
+    background-color: var(--app-color-warning-soft);
+  }
+
+  .platform-fee__conflict-text {
+    margin: 0;
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .platform-fee__error {
+    margin: 0;
+    color: var(--app-color-danger);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .platform-fee__hint {
+    margin: 0;
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+}

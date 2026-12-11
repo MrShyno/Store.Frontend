@@ -49,6 +49,10 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.production.ts"
+                },
+                {
+                  "replace": "src/app/features/dev/design-system/design-system.routes.ts",
+                  "with": "src/app/features/dev/design-system/design-system.routes.production.ts"
                 }
               ]
             },
@@ -62,6 +66,10 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "host": "localhost",
+            "port": 4200
+          },
           "configurations": {
             "production": {
               "buildTarget": "Store.Frontend:build:production"

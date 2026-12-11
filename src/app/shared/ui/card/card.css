@@ -1,0 +1,29 @@
+/* app-card — design system §6.2, §6.5.
+   The host is the card; children are projected into it. Separation comes from
+   the white-on-canvas contrast plus a 1 px hairline, never a grey box. */
+
+@layer app.components {
+  :host {
+    display: block;
+    padding: var(--app-space-4);
+    border-radius: var(--app-radius-lg);
+    background-color: var(--app-color-surface);
+  }
+
+  :host(.app-card--flat) {
+    border: 1px solid var(--app-color-border);
+  }
+
+  :host(.app-card--raised) {
+    border: 0;
+    box-shadow: var(--app-elevation-1);
+  }
+
+  :host(.app-card--grouped) {
+    padding: 0;
+    border: 0;
+    border-radius: var(--app-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--app-elevation-1);
+  }
+}

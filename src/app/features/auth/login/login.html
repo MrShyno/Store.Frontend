@@ -1,81 +1,89 @@
-<div class="login-container">
-  <form class="form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-    <p class="title">ورود</p>
+<div class="login">
+  <app-card>
+    <div class="login__body">
+      <header class="login__header">
+        <h1 class="login__title">ورود به {{ appName }}</h1>
+        <p class="login__lede">برای مشاهدهٔ نوبت‌ها و مدیریت حساب وارد شوید.</p>
+      </header>
 
-    <p class="message">برای دسترسی به داشبورد مدیریت خود وارد شوید.</p>
-
-    <label>
-      <input type="text" class="input" formControlName="phone" placeholder="" autocomplete="tel" />
-      <span>تلفن</span>
-    </label>
-
-    <label>
-      <input
-        type="password"
-        class="input"
-        formControlName="password"
-        placeholder=" "
-        autocomplete="current-password"
-      />
-      <span>رمز عبور</span>
-    </label>
-
-    <div class="d-flex">
-      <div class="d-flex col-lg-6 col-xl-6 col-md-6 col-sm-12">
-        <button
-          type="button"
-          class="captcha-refresh col-2"
-          (click)="generateCaptcha()"
-          [disabled]="captchaLoading()"
-        >
-          ↻
-        </button>
-        @if (captchaImage()) {
-          <img [src]="captchaImage()" alt="کد امنیتی" class="captcha-image col-9" />
+      <form class="login__form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        @if (errorMessage(); as message) {
+          <p class="login__alert" role="alert">{{ message }}</p>
         }
-      </div>
 
-      <label class="col-lg-6 col-xl-6 col-md-6 col-sm-12">
-        <input
-          type="text"
-          class="input"
-          formControlName="captchaAnswer"
-          placeholder=" "
-          autocomplete="off"
-          maxlength="6"
+        <app-text-field
+          [control]="loginForm.controls.phone"
+          label="شمارهٔ تلفن"
+          kind="tel"
+          dir="ltr"
+          autocomplete="tel"
+          placeholder="۰۹۱۲۰۰۰۰۰۰۰"
+          enterKeyHint="next"
+          [required]="true"
+          [error]="errorFor('phone')"
+          (blurred)="onTechnicalBlur()"
         />
-        <span>کد امنیتی</span>
-      </label>
-    </div>
 
-    @if (errorMessage()) {
-      <div class="error-message">
-        {{ errorMessage() }}
-      </div>
-    }
-    <div class="form-check">
-      <input
-      type="checkbox"
-      class="form-check-input"
-      formControlName="rememberMe"
-      />
-      <label class="form-check-label"> مرا به خاطر بسپار </label>
-    </div>
-    <button
-      type="submit"
-      class="submit"
-      [disabled]="loginForm.invalid || isLoading() || captchaLoading()"
-    >
-      @if (!isLoading()) {
-        <span>ورود</span>
-      } @else {
-        <span>در حال بارگذاری...</span>
-      }
-    </button>
+        <app-text-field
+          [control]="loginForm.controls.password"
+          label="رمز عبور"
+          kind="password"
+          dir="ltr"
+          autocomplete="current-password"
+          enterKeyHint="done"
+          hint="حداقل ۸ نویسه"
+          [required]="true"
+          [error]="errorFor('password')"
+        />
 
-    <p class="signin">
-      حساب کاربری ندارید؟
-      <a routerLink="/auth/register">ثبت نام</a>
-    </p>
-  </form>
+        <div class="login__captcha">
+          <div class="login__captcha-media">
+            @if (captchaImage()) {
+              <img class="login__captcha-image" [src]="captchaImage()" alt="کد امنیتی" />
+            } @else {
+              <span class="login__captcha-empty">کد امنیتی نمایش داده نشده است.</span>
+            }
+
+            <app-icon-button
+              icon="refresh"
+              label="دریافت کد امنیتی جدید"
+              variant="tonal"
+              [loading]="captchaLoading()"
+              (pressed)="generateCaptcha()"
+            />
+          </div>
+
+          @if (captchaError(); as message) {
+            <p class="login__captcha-error" role="alert">{{ message }}</p>
+          }
+        </div>
+
+        <app-text-field
+          [control]="loginForm.controls.captchaAnswer"
+          label="کد امنیتی"
+          kind="numeric"
+          dir="ltr"
+          autocomplete="off"
+          enterKeyHint="done"
+          hint="همان کدی که در تصویر می‌بینید."
+          [maxlength]="6"
+          [required]="true"
+          [error]="errorFor('captchaAnswer')"
+        />
+
+        <app-checkbox
+          label="مرا به خاطر بسپار"
+          [checked]="loginForm.controls.rememberMe.value"
+          (checkedChange)="loginForm.controls.rememberMe.setValue($event)"
+        />
+
+        <app-button type="submit" [block]="true" [loading]="submitting()">ورود</app-button>
+      </form>
+
+      <p class="login__switch">
+        حساب ندارید؟
+        <a class="login__link" routerLink="/auth/register">ساخت حساب</a>
+      </p>
+    </div>
+  </app-card>
 </div>

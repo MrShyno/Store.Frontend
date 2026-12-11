@@ -1,6 +1,17 @@
-/* global styles */
-.logo-style {
-  font-style: italic;
-  font-weight: bolder;
-  font-size: 30px;
-}
+/* =============================================================================
+   «کاربن» — global stylesheet (Phase 4 step 11; Phase 5 step 16)
+   Layer order is declared once, here; each file below adds rules to its layer.
+
+   The retired legacy layer is gone (step 16): the vendored template
+   stylesheets, their runtime `<link>` and the two template helper scripts were
+   deleted with every screen that depended on them, so there is no layer left to
+   keep above `app.base`. The modern scope that used to be unlayered in the
+   deleted `modern.css` is folded into `base.css`, where component styles still
+   outrank it because they declare into `app.components`.
+   ============================================================================= */
+
+@layer app.tokens, app.base, app.components, app.utilities;
+
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/shell.css";

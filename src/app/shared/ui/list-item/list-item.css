@@ -1,0 +1,140 @@
+/* app-list-item — design system §6.5.
+   Default: an inset row (edge to edge, no per-row radius/border/shadow,
+   separator inset to the text start). `standalone` turns it into its own white
+   card at --app-radius-md with a hairline and no separator. */
+
+@layer app.components {
+  :host {
+    display: block;
+    background-color: var(--app-color-surface);
+    --app-list-item-inset: var(--app-space-4);
+  }
+
+  :host(.app-list-item--leading) {
+    --app-list-item-inset: calc(var(--app-space-4) + 1.5em + var(--app-space-3));
+  }
+
+  :host(.app-list-item--standalone) {
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-md);
+    overflow: hidden;
+  }
+
+  .app-list-item__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    inline-size: 100%;
+    min-block-size: calc(var(--app-touch-comfortable) + var(--app-space-2));
+    margin: 0;
+    padding-block: var(--app-space-2);
+    padding-inline: var(--app-space-4);
+    border: 0;
+    background-color: transparent;
+    color: var(--app-color-text);
+    font-family: var(--app-font-primary);
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-line-height-control);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  /* Static rows are not interactive: no pointer affordance, no press fill. */
+  div.app-list-item__row {
+    cursor: default;
+  }
+
+  /* Inset hairline separator: never under the last row of a list or a lone row. */
+  .app-list-item__row::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: var(--app-list-item-inset);
+    inset-inline-end: 0;
+    display: block;
+    block-size: 1px;
+    background-color: var(--app-color-border);
+  }
+
+  :host(:last-child) .app-list-item__row::after,
+  :host(.app-list-item--standalone) .app-list-item__row::after {
+    display: none;
+  }
+
+  /* Pressed rows paint the pressed fill instead of scaling (§5.5). */
+  button.app-list-item__row:active:not(:disabled) {
+    background-color: var(--app-color-fill-soft);
+  }
+
+  .app-list-item__leading {
+    color: var(--app-color-text-muted);
+  }
+
+  .app-list-item__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    gap: 2px;
+  }
+
+  .app-list-item__title {
+    font-size: var(--app-font-size-title-sm);
+    font-weight: var(--app-font-weight-medium);
+    line-height: var(--app-line-height-title-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .app-list-item__subtitle {
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .app-list-item__trailing {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-2);
+    flex: none;
+  }
+
+  .app-list-item__meta {
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-control);
+    color: var(--app-color-text-muted);
+    white-space: nowrap;
+  }
+
+  .app-list-item__chevron {
+    color: var(--app-color-text-disabled);
+  }
+
+  .app-list-item__check {
+    color: var(--app-color-accent);
+  }
+
+  .app-list-item__row--destructive .app-list-item__title {
+    color: var(--app-color-danger);
+  }
+
+  .app-list-item__row--disabled {
+    cursor: default;
+  }
+
+  .app-list-item__row--disabled .app-list-item__title,
+  .app-list-item__row--disabled .app-list-item__subtitle,
+  .app-list-item__row--disabled .app-list-item__meta {
+    color: var(--app-color-text-disabled);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-list-item__row {
+      transition: none;
+    }
+  }
+}

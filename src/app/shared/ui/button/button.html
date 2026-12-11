@@ -1,0 +1,25 @@
+<button
+  [class]="buttonClass()"
+  [type]="type()"
+  [disabled]="inactive()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+  (click)="pressed.emit()"
+>
+  @if (iconStart()) {
+    <app-icon [name]="iconStart()!" />
+  }
+
+  <span class="app-button__content">
+    <span class="app-button__label" [class.app-button__label--loading]="loading()">
+      <ng-content />
+    </span>
+
+    @if (loading()) {
+      <app-spinner class="app-button__spinner" size="sm" />
+    }
+  </span>
+
+  @if (iconEnd()) {
+    <app-icon [name]="iconEnd()!" />
+  }
+</button>

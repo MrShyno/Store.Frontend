@@ -1,0 +1,14 @@
+<div class="app-forbidden-state">
+  <app-icon class="app-forbidden-state__icon" name="lock" [size]="36" />
+
+  <p class="app-forbidden-state__message">{{ message() }}</p>
+
+  <app-button
+    class="app-forbidden-state__action"
+    variant="secondary"
+    [block]="true"
+    (pressed)="action.emit()"
+  >
+    {{ actionLabel() }}
+  </app-button>
+</div>

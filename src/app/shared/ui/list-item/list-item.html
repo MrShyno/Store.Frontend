@@ -1,0 +1,47 @@
+@if (variant() === 'static') {
+  <div [class]="rowClass()" [attr.aria-label]="ariaLabel()">
+    <ng-container [ngTemplateOutlet]="row" />
+  </div>
+} @else {
+  <button
+    [class]="rowClass()"
+    type="button"
+    [disabled]="disabled()"
+    [attr.aria-label]="ariaLabel()"
+    (click)="activate()"
+  >
+    <ng-container [ngTemplateOutlet]="row" />
+  </button>
+}
+
+<ng-template #row>
+  @if (avatarUrl() || avatarText()) {
+    <app-avatar size="sm" [src]="avatarUrl()" [name]="avatarText()" />
+  } @else if (leadingIcon()) {
+    <app-icon class="app-list-item__leading" [name]="leadingIcon()!" [size]="20" />
+  }
+
+  <span class="app-list-item__text">
+    <span class="app-list-item__title">{{ title() }}</span>
+
+    @if (subtitle()) {
+      <span class="app-list-item__subtitle">{{ subtitle() }}</span>
+    }
+  </span>
+
+  <span class="app-list-item__trailing">
+    @if (meta()) {
+      <span class="app-list-item__meta">{{ meta() }}</span>
+    }
+
+    @if (trailing() === 'badge' && badge()) {
+      <app-badge [tone]="badgeTone()">{{ badge() }}</app-badge>
+    }
+
+    @if (selected()) {
+      <app-icon class="app-list-item__check" name="check" [size]="18" />
+    } @else if (trailing() === 'chevron') {
+      <app-icon class="app-list-item__chevron" name="chevron-end" [size]="18" />
+    }
+  </span>
+</ng-template>

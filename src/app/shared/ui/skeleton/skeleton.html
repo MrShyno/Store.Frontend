@@ -1,0 +1,40 @@
+@if (busy()) {
+  <span class="app-skeleton__label">{{ label() }}</span>
+}
+
+@switch (variant()) {
+  @case ('row') {
+    @for (index of indexes(); track index) {
+      <span class="app-skeleton__row">
+        <span class="app-skeleton__avatar"></span>
+        <span class="app-skeleton__lines">
+          <span class="app-skeleton__line"></span>
+          <span class="app-skeleton__line app-skeleton__line--short"></span>
+        </span>
+      </span>
+    }
+  }
+
+  @case ('card') {
+    <span class="app-skeleton__media"></span>
+    <span class="app-skeleton__line"></span>
+    <span class="app-skeleton__line app-skeleton__line--short"></span>
+  }
+
+  @case ('chart') {
+    <span class="app-skeleton__chart">
+      <span class="app-skeleton__bar"></span>
+      <span class="app-skeleton__bar"></span>
+      <span class="app-skeleton__bar"></span>
+      <span class="app-skeleton__bar"></span>
+      <span class="app-skeleton__bar"></span>
+    </span>
+    <span class="app-skeleton__line app-skeleton__line--short"></span>
+  }
+
+  @default {
+    <span class="app-skeleton__line"></span>
+    <span class="app-skeleton__line"></span>
+    <span class="app-skeleton__line app-skeleton__line--short"></span>
+  }
+}

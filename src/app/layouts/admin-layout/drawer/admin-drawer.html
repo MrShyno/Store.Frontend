@@ -1,0 +1,50 @@
+@if (open()) {
+  <div class="app-drawer__backdrop" (click)="close()"></div>
+
+  <aside
+    #panel
+    [id]="drawerId"
+    class="app-drawer__panel"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    aria-labelledby="admin-drawer-title"
+  >
+    <header class="app-drawer__header">
+      <p class="app-drawer__brand" id="admin-drawer-title">{{ identity.displayName }}</p>
+
+      <app-icon-button label="بستن منو" icon="close" (pressed)="close()" />
+    </header>
+
+    <nav class="app-drawer__nav" aria-label="ناوبری مدیریت">
+      @for (item of visibleItems(); track item.route) {
+        <a
+          class="app-drawer__link"
+          [class.app-drawer__link--active]="isActive(item)"
+          [routerLink]="item.route"
+          [attr.aria-current]="isActive(item) ? 'page' : null"
+        >
+          <app-icon [name]="item.icon" [size]="24" />
+
+          <span class="app-drawer__label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <footer class="app-drawer__footer">
+      <div class="app-drawer__user">
+        <app-avatar [name]="avatarName()" />
+
+        <span class="app-drawer__user-name">{{ displayName() }}</span>
+      </div>
+
+      <app-list-item
+        title="خروج از حساب"
+        leadingIcon="logout"
+        trailing="none"
+        [destructive]="true"
+        (activated)="requestLogout()"
+      />
+    </footer>
+  </aside>
+}

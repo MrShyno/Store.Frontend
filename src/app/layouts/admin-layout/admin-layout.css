@@ -1,0 +1,16 @@
+/* app-admin-layout — design system §12.1.
+   Only the outlet wrapper lives here: the shell owns the canvas, the bars and
+   the safe areas. Screens inside the outlet are still the legacy template ones
+   until Steps 14–15, so the wrapper gives them a plain block formatting context
+   and adds no padding of its own — their own containers keep their spacing. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .admin-layout__outlet {
+    display: block;
+    min-inline-size: 0;
+  }
+}

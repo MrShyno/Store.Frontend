@@ -1,0 +1,56 @@
+/* app-badge — design system §6.6.
+   Soft surface, ink text, pill radius, compact 22 px height. */
+
+@layer app.components {
+  :host {
+    display: inline-block;
+  }
+
+  .app-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-1);
+    min-block-size: calc(var(--app-font-size-caption) * 1.85);
+    padding-block: 2px;
+    padding-inline: 10px;
+    border-radius: var(--app-radius-pill);
+    font-size: var(--app-font-size-caption);
+    font-weight: var(--app-font-weight-medium);
+    line-height: var(--app-line-height-control);
+    white-space: nowrap;
+  }
+
+  .app-badge__icon {
+    flex: none;
+  }
+
+  .app-badge--neutral {
+    background-color: var(--app-color-fill-soft);
+    color: var(--app-color-primary-ink);
+  }
+
+  .app-badge--success {
+    background-color: var(--app-color-success-soft);
+    color: var(--app-color-success-ink);
+  }
+
+  .app-badge--warning {
+    background-color: var(--app-color-warning-soft);
+    color: var(--app-color-warning-ink);
+  }
+
+  .app-badge--danger {
+    background-color: var(--app-color-danger-soft);
+    color: var(--app-color-danger-ink);
+  }
+
+  .app-badge--info {
+    background-color: var(--app-color-info-soft);
+    color: var(--app-color-info-ink);
+  }
+
+  .app-badge--primary {
+    background-color: var(--app-color-primary);
+    color: var(--app-color-text-inverse);
+  }
+}

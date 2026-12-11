@@ -1,0 +1,151 @@
+/* app-button — design system §6.3.
+   Label and spinner occupy the same grid cell, so loading keeps the button's
+   width and the spinner is centred where the invisible label sits. */
+
+@layer app.components {
+  :host {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  :host(.app-button-host--block) {
+    display: block;
+  }
+
+  .app-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--app-space-2);
+    margin: 0;
+    border: 0;
+    border-radius: var(--app-radius-control);
+    font-family: var(--app-font-primary);
+    font-weight: var(--app-font-weight-medium);
+    letter-spacing: normal;
+    text-align: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--app-duration-press) var(--app-easing-standard),
+      background-color var(--app-duration-press) var(--app-easing-standard),
+      box-shadow var(--app-duration-press) var(--app-easing-standard),
+      color var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  .app-button--md {
+    min-block-size: var(--app-control-height);
+    padding-block: var(--app-space-2);
+    padding-inline: var(--app-space-5);
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-line-height-control);
+  }
+
+  .app-button--sm {
+    min-block-size: var(--app-control-height-sm);
+    padding-block: var(--app-space-1);
+    padding-inline: var(--app-space-4);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-control);
+  }
+
+  .app-button--block {
+    display: flex;
+    inline-size: 100%;
+  }
+
+  .app-button__content {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 0;
+  }
+
+  .app-button__label {
+    grid-area: 1 / 1;
+    overflow-wrap: anywhere;
+    transition: opacity var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  /* Hidden, not removed: the box keeps its width and the name stays available. */
+  .app-button__label--loading {
+    opacity: 0;
+  }
+
+  .app-button__spinner {
+    grid-area: 1 / 1;
+  }
+
+  /* ---- variants ---------------------------------------------------------- */
+
+  .app-button--primary {
+    background-color: var(--app-color-primary);
+    color: var(--app-color-text-inverse);
+    box-shadow: var(--app-shadow-primary);
+  }
+
+  .app-button--primary:active:not(:disabled) {
+    background-color: var(--app-color-primary-pressed);
+    box-shadow: none;
+  }
+
+  /* Soft filled, not a wireframe outline: iOS secondary weight without a
+     competing border. */
+  .app-button--secondary {
+    background-color: var(--app-color-fill-soft);
+    color: var(--app-color-text);
+    box-shadow: none;
+  }
+
+  .app-button--secondary:active:not(:disabled) {
+    background-color: var(--app-color-fill-pressed);
+  }
+
+  .app-button--ghost {
+    background-color: transparent;
+    color: var(--app-color-accent);
+    box-shadow: none;
+  }
+
+  .app-button--ghost:active:not(:disabled) {
+    background-color: var(--app-color-accent-soft);
+  }
+
+  .app-button--danger {
+    background-color: var(--app-color-danger);
+    color: var(--app-color-text-inverse);
+    box-shadow: 0 2px 8px rgba(215, 0, 21, 0.18);
+  }
+
+  .app-button--danger:active:not(:disabled) {
+    background-color: var(--app-color-danger-ink);
+    box-shadow: none;
+  }
+
+  /* ---- states ------------------------------------------------------------ */
+
+  .app-button:disabled {
+    background-color: var(--app-color-fill-soft);
+    color: var(--app-color-text-disabled);
+    box-shadow: none;
+    cursor: default;
+  }
+
+  /* Press feedback (§5.5): springy scale for buttons, never while disabled. */
+  .app-button:active:not(:disabled) {
+    transform: scale(var(--app-press-scale));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-button {
+      transition: none;
+    }
+
+    .app-button__label {
+      transition: none;
+    }
+
+    .app-button:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}

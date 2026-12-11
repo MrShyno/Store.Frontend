@@ -1,0 +1,167 @@
+/* app-admin-drawer — design system §12.1, plan §26.7 step 13.
+   A start-side sheet-style panel: fixed, never pushing content, with the same
+   backdrop, elevation and iOS entrance as the bottom sheet. In this RTL-only app
+   the inline start is the right edge, so the panel sits at the right and its two
+   inline-end corners carry the sheet radius. */
+
+@layer app.components {
+  :host {
+    display: contents;
+  }
+
+  .app-drawer__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--app-z-backdrop);
+    background-color: var(--app-color-overlay);
+    -webkit-backdrop-filter: var(--app-blur-overlay);
+    backdrop-filter: var(--app-blur-overlay);
+    animation: app-drawer-fade var(--app-duration-enter) var(--app-easing-standard);
+  }
+
+  .app-drawer__panel {
+    position: fixed;
+    inset-block: 0;
+    /* The shell's column, not the window edge: flush to the screen on a phone,
+       aligned to the centred 480 px column on a wider viewport (§12.1). Scroll is
+       locked while the drawer is open, so `100vw` and the shell's width agree. */
+    inset-inline-start: max(0px, calc((100vw - var(--app-layout-max-inline-size)) / 2));
+    z-index: var(--app-z-sheet);
+    display: flex;
+    flex-direction: column;
+    inline-size: min(320px, 84vw);
+    max-inline-size: var(--app-layout-max-inline-size);
+    padding-block-start: var(--app-safe-top);
+    padding-block-end: calc(var(--app-safe-bottom) + var(--app-space-2));
+    border-start-end-radius: var(--app-radius-sheet);
+    border-end-end-radius: var(--app-radius-sheet);
+    background-color: var(--app-color-surface-raised);
+    box-shadow: var(--app-elevation-2);
+    animation: app-drawer-enter var(--app-duration-enter) var(--app-easing-ios);
+  }
+
+  .app-drawer__panel:focus {
+    outline: none;
+  }
+
+  .app-drawer__header {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-2);
+    padding-block: var(--app-space-3) var(--app-space-2);
+    padding-inline-start: var(--app-space-5);
+    padding-inline-end: var(--app-space-2);
+  }
+
+  .app-drawer__brand {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--app-font-size-title);
+    font-weight: var(--app-font-weight-bold);
+    line-height: var(--app-line-height-title);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-drawer__nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-1);
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: var(--app-space-2) var(--app-space-4);
+    padding-inline: var(--app-space-3);
+  }
+
+  /* 52 px rows with a 12 px radius: a grouped list, not a menu bar. */
+  .app-drawer__link {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    min-block-size: 52px;
+    padding-inline: var(--app-space-3);
+    border-radius: var(--app-radius-md);
+    color: var(--app-color-text);
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-line-height-control);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  .app-drawer__link:active {
+    background-color: var(--app-color-fill-pressed);
+  }
+
+  .app-drawer__link--active {
+    background-color: var(--app-color-fill-soft);
+    color: var(--app-color-accent-ink);
+    font-weight: var(--app-font-weight-medium);
+  }
+
+  .app-drawer__label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-drawer__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-1);
+    padding-block-start: var(--app-space-3);
+    padding-inline: var(--app-space-3);
+    border-block-start: 1px solid var(--app-color-border);
+  }
+
+  .app-drawer__user {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    min-block-size: var(--app-touch-min);
+    padding-inline: var(--app-space-3);
+  }
+
+  .app-drawer__user-name {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    font-size: var(--app-font-size-body);
+    font-weight: var(--app-font-weight-medium);
+    line-height: var(--app-line-height-control);
+    color: var(--app-color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The panel enters from the inline start; `translateX` is physical, and in
+     this RTL-only app the inline start is the right edge. */
+  @keyframes app-drawer-enter {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes app-drawer-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-drawer__panel,
+    .app-drawer__backdrop {
+      animation: none;
+    }
+
+    .app-drawer__link {
+      transition: none;
+    }
+  }
+}

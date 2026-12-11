@@ -1,0 +1,9 @@
+<ng-template #accountAction>
+  <app-icon-button label="حساب من" icon="user" (pressed)="accountOpen.set(true)" />
+</ng-template>
+
+<app-shell-frame [brand]="true" [navItems]="navItems" [pageAction]="accountAction">
+  <router-outlet />
+
+  <app-account-sheet area="customer" [(open)]="accountOpen" />
+</app-shell-frame>

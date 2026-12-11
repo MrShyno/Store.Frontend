@@ -1,255 +1,184 @@
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  inject,
-  signal,
-  computed
-} from '@angular/core';
-
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 
-import {
-  HealthCheck,
-  HealthCheckService
-} from './health-check.service';
+import { toApiErrorMessage } from '../../../core/api/api-error';
+import { EMPTY_LABEL } from '../../../shared/i18n/labels';
+import { toPersianDigits } from '../../../shared/i18n/digits';
+import { formatInstantForViewer } from '../../../shared/utils/timezone';
+import { Badge, BadgeTone } from '../../../shared/ui/badge/badge';
+import { Card } from '../../../shared/ui/card/card';
+import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
+import { ErrorState } from '../../../shared/ui/error-state/error-state';
+import { ListItem } from '../../../shared/ui/list-item/list-item';
+import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
+import { HealthCheck, HealthCheckService } from './health-check.service';
 
+interface StatusView {
+  readonly label: string;
+  readonly tone: BadgeTone;
+}
+
+interface HealthEntryView {
+  readonly name: string;
+  readonly status: StatusView;
+  readonly duration: string;
+}
+
+/** Service identifiers → Persian names; an unknown name is shown verbatim. */
+const SERVICE_LABELS: Readonly<Record<string, string>> = {
+  'sql-server': 'پایگاه داده',
+  redis: 'ردیس',
+  'disk-space': 'فضای دیسک',
+  'server-memory': 'حافظهٔ سرور',
+  endpoint: 'نقطهٔ پایانی'
+};
+
+const STATUS_BY_VALUE: Readonly<Record<string, StatusView>> = {
+  healthy: { label: 'سالم', tone: 'success' },
+  degraded: { label: 'هشدار', tone: 'warning' },
+  unhealthy: { label: 'ناسالم', tone: 'danger' }
+};
+
+const UNKNOWN_STATUS: StatusView = { label: 'نامشخص', tone: 'neutral' };
+
+/** Raw health status → Persian label + tone; never colour alone (§19.4). */
+export function statusView(status: string | null | undefined): StatusView {
+  const key = (status ?? '').trim().toLowerCase();
+
+  return STATUS_BY_VALUE[key] ?? UNKNOWN_STATUS;
+}
+
+/** `00:00:00.1234567` → «۱۲۳ میلی‌ثانیه»; unparseable → empty (omitted row meta). */
+export function formatHealthDuration(duration: string | null | undefined): string {
+  const match = /^(\d+):(\d{2}):(\d{2})(?:\.(\d+))?$/.exec((duration ?? '').trim());
+
+  if (!match) {
+    return '';
+  }
+
+  const milliseconds =
+    Number(match[1]) * 3_600_000 +
+    Number(match[2]) * 60_000 +
+    Number(match[3]) * 1_000 +
+    Math.round(Number(`0.${match[4] ?? '0'}`) * 1_000);
+
+  return `${toPersianDigits(Math.round(milliseconds))} میلی‌ثانیه`;
+}
+
+/**
+ * Admin health dashboard — design system §12.3, plan §26.7 step 15.
+ *
+ * Renders strictly from `HealthCheckService.getHealthChecks()`: one card per
+ * reported check and one row per reported entry, each with the API's own status
+ * text mapped to Persian. Nothing is counted, averaged or invented — there is no
+ * metric in this screen that is not in the response.
+ */
 @Component({
   selector: 'app-index',
   standalone: true,
-  imports: [],
+  imports: [Badge, Card, EmptyState, ErrorState, ListItem, Skeleton],
   templateUrl: './index.html',
-  styleUrls: ['./index.css']
+  styleUrl: './index.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class Index implements OnInit, OnDestroy {
-
+export class Index implements OnInit {
   private readonly healthService = inject(HealthCheckService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly healthChecks = signal<HealthCheck[]>([]);
+  private subscription?: Subscription;
 
-  readonly healthLoading = signal(true);
+  protected readonly checks = signal<readonly HealthCheck[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly error = signal<string | null>(null);
 
-  readonly healthError = signal(false);
+  /**
+   * One row per reported entry, deduplicated by name. The backend registers one
+   * entry per check (sql-server, disk-space, server-memory, redis), so a check's
+   * own status is only used when a check reports no entries at all.
+   */
+  protected readonly entries = computed<readonly HealthEntryView[]>(() => {
+    const seen = new Set<string>();
+    const rows: HealthEntryView[] = [];
 
-  private healthSubscription?: Subscription;
+    for (const check of this.checks()) {
+      const reported = check.entries?.length
+        ? check.entries
+        : [{ name: check.name, status: check.status, duration: null }];
 
-
-  readonly overallStatus = computed(() => {
-
-    const checks = this.healthChecks();
-
-    if (checks.length === 0) {
-      return 'Unknown';
-    }
-
-    return checks.every(
-      x => x.status.toLowerCase() === 'healthy'
-    )
-      ? 'Healthy'
-      : 'Unhealthy';
-  });
-
-
-  readonly allEntries = computed(() => {
-
-    const entries: HealthCheck['entries'] = [];
-
-    for (const health of this.healthChecks()) {
-
-      for (const entry of health.entries) {
-
-        if (!entries.some(x => x.name === entry.name)) {
-          entries.push(entry);
+      for (const entry of reported) {
+        if (seen.has(entry.name)) {
+          continue;
         }
 
+        seen.add(entry.name);
+        rows.push({
+          name: SERVICE_LABELS[entry.name?.toLowerCase()] ?? entry.name,
+          status: statusView(entry.status),
+          duration: formatHealthDuration(entry.duration)
+        });
       }
-
     }
 
-    return entries;
+    return rows;
   });
 
+  protected readonly overall = computed<StatusView>(() => {
+    const statuses = this.checks().map((check) => statusView(check.status));
+
+    if (statuses.length === 0) {
+      return UNKNOWN_STATUS;
+    }
+
+    if (statuses.some((status) => status.tone === 'danger')) {
+      return STATUS_BY_VALUE['unhealthy'];
+    }
+
+    if (statuses.some((status) => status.tone === 'warning')) {
+      return STATUS_BY_VALUE['degraded'];
+    }
+
+    return statuses.every((status) => status.tone === 'success')
+      ? STATUS_BY_VALUE['healthy']
+      : UNKNOWN_STATUS;
+  });
+
+  /** Newest reported check time; the response is the only source. */
+  protected readonly lastChecked = computed(() => {
+    const times = this.checks()
+      .map((check) => Date.parse(check.lastExecuted))
+      .filter((value) => !Number.isNaN(value));
+
+    if (times.length === 0) {
+      return EMPTY_LABEL;
+    }
+
+    return formatInstantForViewer(new Date(Math.max(...times)).toISOString(), 'dateTime') ?? EMPTY_LABEL;
+  });
 
   ngOnInit(): void {
-    this.loadHealthCheck();
+    this.load();
   }
 
-  loadHealthCheck(): void {
+  protected load(): void {
+    this.subscription?.unsubscribe();
 
-    this.healthSubscription?.unsubscribe();
+    this.loading.set(true);
+    this.error.set(null);
 
-    this.healthLoading.set(true);
-    this.healthError.set(false);
-
-    this.healthSubscription =
-      this.healthService.getHealthChecks().subscribe({
-
-        next: (data) => {
-
-          console.log('Health Check:', data);
-
-          this.healthChecks.set(data);
-
-          this.healthError.set(false);
-          this.healthLoading.set(false);
+    this.subscription = this.healthService
+      .getHealthChecks()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (checks) => {
+          this.checks.set(checks ?? []);
+          this.loading.set(false);
         },
-
-        error: (error) => {
-
-          console.error(
-            'Health Check Error:',
-            error
-          );
-
-          this.healthChecks.set([]);
-
-          this.healthError.set(true);
-          this.healthLoading.set(false);
+        error: (error: unknown) => {
+          this.checks.set([]);
+          this.error.set(toApiErrorMessage(error));
+          this.loading.set(false);
         }
-
       });
-  }
-
-  getServiceTitle(name: string): string {
-
-    switch (name.toLowerCase()) {
-
-      case 'sql-server':
-        return 'SQL Server';
-
-      case 'redis':
-        return 'Redis';
-
-      case 'disk-space':
-        return 'فضای دیسک';
-
-      case 'server-memory':
-        return 'حافظه سرور';
-
-      default:
-        return name;
-    }
-  }
-
-
-  getServiceIcon(name: string): string {
-
-    switch (name.toLowerCase()) {
-
-      case 'sql-server':
-        return 'bx bx-data';
-
-      case 'redis':
-        return 'bx bx-server';
-
-      case 'disk-space':
-        return 'bx bx-hdd';
-
-      case 'server-memory':
-        return 'bx bx-memory-card';
-
-      default:
-        return 'bx bx-cube';
-    }
-  }
-
-
-  getServiceLabelClass(name: string): string {
-
-    switch (name.toLowerCase()) {
-
-      case 'sql-server':
-        return 'bg-label-primary';
-
-      case 'redis':
-        return 'bg-label-info';
-
-      case 'disk-space':
-        return 'bg-label-warning';
-
-      case 'server-memory':
-        return 'bg-label-success';
-
-      default:
-        return 'bg-label-secondary';
-    }
-  }
-
-
-  getStatusBadgeClass(status: string): string {
-
-    switch (status.toLowerCase()) {
-
-      case 'healthy':
-        return 'bg-label-success';
-
-      case 'unhealthy':
-        return 'bg-label-danger';
-
-      case 'degraded':
-        return 'bg-label-warning';
-
-      default:
-        return 'bg-label-secondary';
-    }
-  }
-
-
-  getStatusDotClass(status: string): string {
-
-    switch (status.toLowerCase()) {
-
-      case 'healthy':
-        return 'status-dot-success';
-
-      case 'unhealthy':
-        return 'status-dot-danger';
-
-      case 'degraded':
-        return 'status-dot-warning';
-
-      default:
-        return 'status-dot-secondary';
-    }
-  }
-
-  formatDate(date: string | undefined): string {
-
-    if (!date) {
-      return '-';
-    }
-
-    const parsedDate = new Date(date);
-
-    if (Number.isNaN(parsedDate.getTime())) {
-      return '-';
-    }
-
-    return new Intl.DateTimeFormat('fa-IR', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
-    }).format(parsedDate);
-  }
-
-  formatDuration(duration: string): string {
-    const parts = duration.split(':');
-
-    const hours = Number(parts[0]);
-    const minutes = Number(parts[1]);
-    const seconds = Number(parts[2]);
-
-    const totalMilliseconds =
-      (hours * 3600 + minutes * 60 + seconds) * 1000;
-
-    return `${totalMilliseconds.toFixed(3)} ms`;
-  }
-
-  ngOnDestroy(): void {
-    this.healthSubscription?.unsubscribe();
   }
 }

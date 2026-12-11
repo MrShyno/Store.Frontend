@@ -1,185 +1,113 @@
-<div class="login-container">
+<div class="register">
+  <app-card>
+    <div class="register__body">
+      <header class="register__header">
+        <h1 class="register__title">ساخت حساب در {{ appName }}</h1>
+        <p class="register__lede">برای ساخت حساب، اطلاعات خود را وارد کنید.</p>
+      </header>
 
-  <form
-    class="form"
-    [formGroup]="registerForm"
-    (ngSubmit)="onSubmit()">
-
-    <p class="title">
-      ثبت نام
-    </p>
-
-    <p class="message">
-      برای ایجاد حساب کاربری اطلاعات خود را وارد کنید.
-    </p>
-
-    <div class="d-flex gap-2">
-
-      <label class="col">
-        <input
-          type="text"
-          class="input"
-          formControlName="firstName"
-          placeholder=" "
-          autocomplete="given-name">
-
-        <span>
-          نام
-        </span>
-      </label>
-
-      <label class="col">
-        <input
-          type="text"
-          class="input"
-          formControlName="lastName"
-          placeholder=" "
-          autocomplete="family-name">
-
-        <span>
-          نام خانوادگی
-        </span>
-      </label>
-
-    </div>
-
-    <label>
-      <input
-        type="text"
-        class="input"
-        formControlName="phone"
-        placeholder=" "
-        autocomplete="tel"
-        maxlength="11">
-
-      <span>
-        تلفن
-      </span>
-    </label>
-
-    <label>
-      <input
-        type="password"
-        class="input"
-        formControlName="password"
-        placeholder=" "
-        autocomplete="new-password">
-
-      <span>
-        رمز عبور
-      </span>
-    </label>
-
-    <label>
-      <input
-        type="password"
-        class="input"
-        formControlName="confirmPassword"
-        placeholder=" "
-        autocomplete="new-password">
-
-      <span>
-        تکرار رمز عبور
-      </span>
-    </label>
-
-    @if (
-      registerForm.hasError('passwordMismatch') &&
-      registerForm.get('confirmPassword')?.touched
-    ) {
-
-      <div class="error-message">
-        رمز عبور و تکرار رمز عبور یکسان نیستند.
-      </div>
-
-    }
-
-    <div class="d-flex">
-
-      <div class="d-flex col-lg-6 col-xl-6 col-md-6 col-sm-12">
-
-        <button
-          type="button"
-          class="captcha-refresh col-2"
-          (click)="generateCaptcha()"
-          [disabled]="captchaLoading()">
-
-          ↻
-
-        </button>
-
-        @if (captchaImage()) {
-
-          <img
-            [src]="captchaImage()"
-            alt="کد امنیتی"
-            class="captcha-image col-9">
-
+      <form class="register__form" [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+        @if (errorMessage(); as message) {
+          <p class="register__alert" role="alert">{{ message }}</p>
         }
 
-      </div>
+        <app-text-field
+          [control]="registerForm.controls.firstName"
+          label="نام"
+          autocomplete="given-name"
+          enterKeyHint="next"
+          [required]="true"
+          [error]="errorFor('firstName')"
+        />
 
-      <label class="col-lg-6 col-xl-6 col-md-6 col-sm-12">
+        <app-text-field
+          [control]="registerForm.controls.lastName"
+          label="نام خانوادگی"
+          autocomplete="family-name"
+          enterKeyHint="next"
+          [required]="true"
+          [error]="errorFor('lastName')"
+        />
 
-        <input
-          type="text"
-          class="input"
-          formControlName="captchaAnswer"
-          placeholder=" "
+        <app-text-field
+          [control]="registerForm.controls.phone"
+          label="شمارهٔ تلفن"
+          kind="tel"
+          dir="ltr"
+          autocomplete="tel"
+          placeholder="۰۹۱۲۰۰۰۰۰۰۰"
+          enterKeyHint="next"
+          [maxlength]="11"
+          [required]="true"
+          [error]="errorFor('phone')"
+          (blurred)="onTechnicalBlur()"
+        />
+
+        <app-text-field
+          [control]="registerForm.controls.password"
+          label="رمز عبور"
+          kind="password"
+          dir="ltr"
+          autocomplete="new-password"
+          enterKeyHint="next"
+          hint="حداقل ۸ نویسه"
+          [required]="true"
+          [error]="errorFor('password')"
+        />
+
+        <app-text-field
+          [control]="registerForm.controls.confirmPassword"
+          label="تکرار رمز عبور"
+          kind="password"
+          dir="ltr"
+          autocomplete="new-password"
+          enterKeyHint="done"
+          [required]="true"
+          [error]="errorFor('confirmPassword')"
+        />
+
+        <div class="register__captcha">
+          <div class="register__captcha-media">
+            @if (captchaImage()) {
+              <img class="register__captcha-image" [src]="captchaImage()" alt="کد امنیتی" />
+            } @else {
+              <span class="register__captcha-empty">کد امنیتی نمایش داده نشده است.</span>
+            }
+
+            <app-icon-button
+              icon="refresh"
+              label="دریافت کد امنیتی جدید"
+              variant="tonal"
+              [loading]="captchaLoading()"
+              (pressed)="generateCaptcha()"
+            />
+          </div>
+
+          @if (captchaError(); as message) {
+            <p class="register__captcha-error" role="alert">{{ message }}</p>
+          }
+        </div>
+
+        <app-text-field
+          [control]="registerForm.controls.captchaAnswer"
+          label="کد امنیتی"
+          kind="numeric"
+          dir="ltr"
           autocomplete="off"
-          maxlength="6">
+          enterKeyHint="done"
+          hint="همان کدی که در تصویر می‌بینید."
+          [maxlength]="6"
+          [required]="true"
+          [error]="errorFor('captchaAnswer')"
+        />
 
-        <span>
-          کد امنیتی
-        </span>
+        <app-button type="submit" [block]="true" [loading]="submitting()">ساخت حساب</app-button>
+      </form>
 
-      </label>
-
+      <p class="register__switch">
+        قبلاً حساب ساخته‌اید؟
+        <a class="register__link" routerLink="/auth/login">ورود</a>
+      </p>
     </div>
-
-    @if (errorMessage()) {
-
-      <div class="error-message">
-        {{ errorMessage() }}
-      </div>
-
-    }
-
-    <button
-      type="submit"
-      class="submit"
-      [disabled]="
-        registerForm.invalid ||
-        isLoading() ||
-        captchaLoading()
-      ">
-
-      @if (!isLoading()) {
-
-        <span>
-          ثبت نام
-        </span>
-
-      } @else {
-
-        <span>
-          در حال ثبت نام...
-        </span>
-
-      }
-
-    </button>
-
-    <p class="signin">
-
-      قبلاً حساب کاربری دارید؟
-
-      <a routerLink="/auth/login">
-        ورود
-      </a>
-
-    </p>
-
-  </form>
-
+  </app-card>
 </div>

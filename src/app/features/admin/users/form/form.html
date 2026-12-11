@@ -1,169 +1,117 @@
-<div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="py-3 breadcrumb-wrapper mb-4">
-    <span class="text-muted fw-light"> کاربران / </span>
+<div class="user-form">
+  @if (loadError(); as message) {
+    <app-error-state [description]="message" (retry)="loadUser()" />
+  } @else if (loading()) {
+    <app-skeleton variant="card" />
+  } @else if (isViewMode()) {
+    <app-card [grouped]="true">
+      <app-list-item variant="static" title="نام و نام خانوادگی" [subtitle]="fullName()" trailing="none" />
 
-    {{ pageTitle }}
-  </h4>
-  <div class="row">
-    <div class="col-12">
-      <div class="card">
-        <div
-          class="card-header sticky-element bg-label-secondary d-flex justify-content-sm-between align-items-sm-center flex-column flex-sm-row"
-        >
-          <h5 class="card-title mb-sm-0 me-2">
-            {{ pageTitle }}
-          </h5>
+      <app-list-item variant="static" title="شمارهٔ موبایل" [subtitle]="phoneLabel()" trailing="none" />
 
-          <div class="action-btns d-flex gap-2">
-            <button type="button" class="btn btn-label-primary" (click)="goBack()">
-              <span class="align-middle"> بازگشت </span>
-            </button>
+      <app-list-item variant="static" title="ایمیل" [subtitle]="emailLabel()" trailing="none" />
 
-            @if (!isViewMode) {
-              <button
-                type="button"
-                class="btn btn-primary"
-                (click)="onSubmit()"
-                [disabled]="submitting"
-              >
-                @if (submitting) {
-                  <span class="spinner-border spinner-border-sm me-1"></span>
+      <app-list-item variant="static" title="کد ملی" [subtitle]="nationalCodeLabel()" trailing="none" />
 
-                  در حال ذخیره...
-                } @else {
-                  {{ submitText }}
-                }
-              </button>
-            }
-          </div>
+      <app-list-item
+        variant="static"
+        title="وضعیت"
+        trailing="badge"
+        [badge]="statusLabel()"
+        [badgeTone]="statusTone()"
+      />
+
+      <app-list-item variant="static" title="تاریخ ایجاد" [subtitle]="createdLabel()" trailing="none" />
+    </app-card>
+
+    <app-button variant="secondary" [block]="true" (pressed)="goBack()">
+      بازگشت به فهرست
+    </app-button>
+  } @else {
+    <form class="user-form__body" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      @if (formError(); as message) {
+        <p class="user-form__alert" role="alert">{{ message }}</p>
+      }
+
+      <app-card>
+        <h2 class="user-form__section">اطلاعات کاربر</h2>
+
+        <div class="user-form__fields">
+          <app-text-field
+            [control]="form.controls.firstName"
+            label="نام"
+            [required]="true"
+            [error]="errorFor('firstName')"
+            autocomplete="given-name"
+            enterKeyHint="next"
+          />
+
+          <app-text-field
+            [control]="form.controls.lastName"
+            label="نام خانوادگی"
+            [required]="true"
+            [error]="errorFor('lastName')"
+            autocomplete="family-name"
+            enterKeyHint="next"
+          />
+
+          <app-text-field
+            [control]="form.controls.phone"
+            label="شمارهٔ موبایل"
+            kind="tel"
+            dir="ltr"
+            [required]="true"
+            [error]="errorFor('phone')"
+            autocomplete="tel"
+            placeholder="۰۹۱۲۰۰۰۰۰۰۰"
+            enterKeyHint="next"
+            (blurred)="onTechnicalBlur('phone')"
+          />
+
+          <app-text-field
+            [control]="form.controls.nationalCode"
+            label="کد ملی"
+            kind="numeric"
+            dir="ltr"
+            hint="اختیاری؛ ۱۰ رقم"
+            [error]="errorFor('nationalCode')"
+            placeholder="۰۰۱۲۳۴۵۶۷۸"
+            enterKeyHint="next"
+            (blurred)="onTechnicalBlur('nationalCode')"
+          />
+
+          <app-text-field
+            [control]="form.controls.email"
+            label="ایمیل"
+            kind="email"
+            dir="ltr"
+            hint="اختیاری"
+            [error]="errorFor('email')"
+            autocomplete="email"
+            enterKeyHint="next"
+          />
+
+          @if (isCreateMode()) {
+            <app-text-field
+              [control]="form.controls.password"
+              label="رمز عبور"
+              kind="password"
+              dir="ltr"
+              [required]="true"
+              hint="حداقل ۸ نویسه"
+              [error]="errorFor('password')"
+              autocomplete="new-password"
+              enterKeyHint="done"
+            />
+          }
         </div>
-          <form [formGroup]="form" (ngSubmit)="onSubmit()">
-            <div class="card-body">
-              <div class="row">
-                <div class="col-lg-8 mx-auto">
-                  <div class="row g-3">
-                    <div class="col-md-6">
-                      <label class="form-label" for="firstName"> نام </label>
+      </app-card>
 
-                      <input
-                        type="text"
-                        id="firstName"
-                        class="form-control"
-                        formControlName="firstName"
-                        placeholder="نام"
-                      />
-
-                      @if (hasError('firstName', 'required')) {
-                        <div class="text-danger small mt-1">وارد کردن نام الزامی است.</div>
-                      }
-                    </div>
-
-                    <div class="col-md-6">
-                      <label class="form-label" for="lastName"> نام خانوادگی </label>
-
-                      <input
-                        type="text"
-                        id="lastName"
-                        class="form-control"
-                        formControlName="lastName"
-                        placeholder="نام خانوادگی"
-                      />
-
-                      @if (hasError('lastName', 'required')) {
-                        <div class="text-danger small mt-1">وارد کردن نام خانوادگی الزامی است.</div>
-                      }
-                    </div>
-
-                    <div class="col-md-6">
-                      <label class="form-label" for="phone"> شماره تماس </label>
-
-                      <input
-                        type="text"
-                        id="phone"
-                        class="form-control text-start"
-                        formControlName="phone"
-                        dir="ltr"
-                        placeholder="09120000000"
-                      />
-
-                      @if (hasError('phone', 'required')) {
-                        <div class="text-danger small mt-1">وارد کردن شماره تماس الزامی است.</div>
-                      }
-                    </div>
-
-                    <div class="col-md-6">
-                      <label class="form-label" for="email"> ایمیل </label>
-
-                      <input
-                        type="email"
-                        id="email"
-                        class="form-control text-start"
-                        formControlName="email"
-                        dir="ltr"
-                        placeholder="example@example.com"
-                      />
-
-                      @if (hasError('email', 'email')) {
-                        <div class="text-danger small mt-1">فرمت ایمیل صحیح نیست.</div>
-                      }
-                    </div>
-
-                    <div class="col-md-6">
-                      <label class="form-label" for="nationalCode"> کد ملی </label>
-
-                      <input
-                        type="text"
-                        id="nationalCode"
-                        class="form-control text-start"
-                        formControlName="nationalCode"
-                        dir="ltr"
-                        placeholder="0012345678"
-                      />
-                    </div>
-
-                    @if (isCreateMode) {
-                      <div class="col-md-6">
-                        <label class="form-label" for="password"> رمز عبور </label>
-
-                        <input
-                          type="password"
-                          id="password"
-                          class="form-control text-start"
-                          formControlName="password"
-                          dir="ltr"
-                          placeholder="رمز عبور"
-                        />
-
-                        @if (hasError('password', 'required')) {
-                          <div class="text-danger small mt-1">وارد کردن رمز عبور الزامی است.</div>
-                        }
-
-                        @if (hasError('password', 'minlength')) {
-                          <div class="text-danger small mt-1">
-                            رمز عبور باید حداقل ۸ کاراکتر باشد.
-                          </div>
-                        }
-                      </div>
-                    }
-
-                    @if (isViewMode) {
-                      <div class="col-md-6">
-                        <label class="form-label"> وضعیت </label>
-
-                        <input
-                          type="text"
-                          class="form-control"
-                          [value]="form.disabled ? 'نمایش' : 'نمایش'"
-                          readonly
-                        />
-                      </div>
-                    }
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
+      <div class="user-form__submit">
+        <app-button type="submit" [block]="true" [loading]="submitting()">
+          {{ submitLabel() }}
+        </app-button>
       </div>
-    </div>
-  </div>
+    </form>
+  }
 </div>

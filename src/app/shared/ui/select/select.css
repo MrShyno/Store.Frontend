@@ -1,0 +1,66 @@
+/* app-select — design system §6.2.
+   The native control keeps the platform picker; only the surface is tokenised. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .app-select__control {
+    inline-size: 100%;
+    min-block-size: var(--app-control-height);
+    margin: 0;
+    padding-block: var(--app-space-2);
+    padding-inline-start: var(--app-space-4);
+    padding-inline-end: calc(var(--app-touch-min) + var(--app-space-2));
+    border: 1px solid transparent;
+    border-radius: var(--app-radius-control);
+    background-color: var(--app-color-field);
+    color: var(--app-color-text);
+    font-family: var(--app-font-primary);
+    font-size: var(--app-font-size-body); /* 16 px: prevents iOS zoom on focus */
+    line-height: var(--app-line-height-control);
+    text-align: start;
+    appearance: none;
+    cursor: pointer;
+    transition:
+      background-color var(--app-duration-press) var(--app-easing-standard),
+      border-color var(--app-duration-press) var(--app-easing-standard),
+      box-shadow var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  .app-select__control:focus {
+    border-color: var(--app-color-border-focus);
+    background-color: var(--app-color-surface);
+    box-shadow: 0 0 0 3px var(--app-color-focus-ring);
+  }
+
+  .app-select__control--invalid {
+    border-color: var(--app-color-danger);
+    background-color: var(--app-color-danger-soft);
+  }
+
+  .app-select__control:disabled {
+    color: var(--app-color-text-disabled);
+    cursor: default;
+  }
+
+  .app-select__chevron {
+    position: absolute;
+    inset-inline-end: var(--app-space-4);
+    color: var(--app-color-text-muted);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-select__control {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,74 @@
+/* app-segmented — design system §6.7.
+   Track = soft grey fill at control radius; thumb = elevated white pill with a
+   soft shadow and a transform-only move. Labels are 14/500, never an accent
+   fill. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-segmented {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    inline-size: 100%;
+    padding: var(--app-space-1);
+    border-radius: var(--app-radius-md);
+    background-color: var(--app-color-fill-soft);
+  }
+
+  .app-segmented__thumb {
+    position: absolute;
+    inset-block: var(--app-space-1);
+    inset-inline-start: var(--app-space-1);
+    inline-size: calc(
+      (100% - 2 * var(--app-space-1)) / var(--app-segmented-count, 1)
+    );
+    border-radius: 9px;
+    background-color: var(--app-color-surface-raised);
+    box-shadow: var(--app-shadow-control);
+    /* RTL-only app (§15.1 rule 1): the thumb starts at the inline start (right)
+       and moves left as the index grows. */
+    transform: translateX(calc(-1 * var(--app-segmented-index, 0) * 100%));
+    transition: transform var(--app-duration-enter) var(--app-easing-ios);
+  }
+
+  .app-segmented__option {
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    min-block-size: var(--app-control-height-sm);
+    margin: 0;
+    padding-inline: var(--app-space-2);
+    border: 0;
+    border-radius: 9px;
+    background-color: transparent;
+    color: var(--app-color-text-muted);
+    font-family: var(--app-font-primary);
+    font-size: var(--app-font-size-sm);
+    font-weight: var(--app-font-weight-medium);
+    line-height: var(--app-line-height-control);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-segmented__option--selected {
+    color: var(--app-color-text);
+  }
+
+  .app-segmented__option:disabled {
+    color: var(--app-color-text-disabled);
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-segmented__thumb {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<label [class]="classes()">
+  <input
+    class="app-checkbox__input"
+    type="checkbox"
+    [checked]="checked()"
+    [indeterminate]="indeterminate()"
+    [disabled]="disabled()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    (change)="onChange($event)"
+  />
+
+  <span class="app-checkbox__box" aria-hidden="true">
+    <app-icon class="app-checkbox__check" name="check" [size]="16" />
+    <app-icon class="app-checkbox__dash" name="minus" [size]="16" />
+  </span>
+
+  <span class="app-checkbox__label">{{ label() }}</span>
+</label>

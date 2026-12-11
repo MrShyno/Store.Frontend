@@ -1,3 +1,11 @@
 <div class="auth-layout" dir="rtl">
-  <router-outlet></router-outlet>
+  <div class="auth-layout__column">
+    <header class="auth-layout__brand">
+      <p class="auth-layout__wordmark">{{ appName }}</p>
+    </header>
+
+    <main class="auth-layout__content">
+      <router-outlet />
+    </main>
+  </div>
 </div>

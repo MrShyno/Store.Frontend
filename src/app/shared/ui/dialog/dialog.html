@@ -1,0 +1,39 @@
+@if (open()) {
+  <div class="app-dialog__layer" (click)="onLayerClick($event)">
+    <section
+      #panel
+      class="app-dialog__panel"
+      tabindex="-1"
+      aria-modal="true"
+      [attr.role]="isDestructive() ? 'alertdialog' : 'dialog'"
+      [attr.aria-labelledby]="titleId"
+      [attr.aria-describedby]="message() ? messageId : null"
+    >
+      <h2 class="app-dialog__title" [id]="titleId">{{ title() }}</h2>
+
+      @if (message()) {
+        <p class="app-dialog__message" [id]="messageId">{{ message() }}</p>
+      }
+
+      <div class="app-dialog__actions">
+        <app-button
+          class="app-dialog__cancel"
+          variant="secondary"
+          [block]="true"
+          (pressed)="cancel()"
+        >
+          {{ cancelLabel() }}
+        </app-button>
+
+        <app-button
+          class="app-dialog__confirm"
+          [variant]="isDestructive() ? 'danger' : 'primary'"
+          [block]="true"
+          (pressed)="confirm()"
+        >
+          {{ confirmLabel() }}
+        </app-button>
+      </div>
+    </section>
+  </div>
+}

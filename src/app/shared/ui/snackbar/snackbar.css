@@ -1,0 +1,83 @@
+/* app-snackbar — design system §6.2.
+   The host is the fixed layer; only the message is interactive, so an empty
+   host can never block taps. */
+
+@layer app.components {
+  :host {
+    position: fixed;
+    inset-inline: var(--app-space-4);
+    inset-block-end: calc(var(--app-safe-bottom) + var(--app-space-4));
+    z-index: var(--app-z-snackbar);
+    display: block;
+    pointer-events: none;
+  }
+
+  .app-snackbar {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-1);
+    padding-block: var(--app-space-2);
+    padding-inline: var(--app-space-4) var(--app-space-2);
+    border-radius: var(--app-radius-lg);
+    box-shadow: var(--app-elevation-2);
+    color: var(--app-color-text-inverse);
+    pointer-events: auto;
+    -webkit-backdrop-filter: var(--app-blur-overlay);
+    backdrop-filter: var(--app-blur-overlay);
+    animation: app-snackbar-enter var(--app-duration-enter) var(--app-easing-ios);
+  }
+
+  .app-snackbar__text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-control);
+    overflow-wrap: anywhere;
+  }
+
+  .app-snackbar__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--app-touch-min);
+    block-size: var(--app-touch-min);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--app-radius-pill);
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-snackbar__close:active {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .app-snackbar--neutral {
+    background-color: rgba(28, 28, 30, 0.94);
+  }
+
+  .app-snackbar--success {
+    background-color: rgba(28, 92, 48, 0.96);
+  }
+
+  .app-snackbar--error {
+    background-color: rgba(160, 12, 26, 0.96);
+  }
+
+  @keyframes app-snackbar-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--app-space-3));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-snackbar {
+      animation: none;
+    }
+  }
+}

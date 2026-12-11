@@ -1,0 +1,21 @@
+<div class="app-error-state">
+  <app-icon class="app-error-state__icon" name="alert" [size]="36" />
+
+  <h2 class="app-error-state__title">{{ title() }}</h2>
+
+  <p class="app-error-state__description">{{ description() }}</p>
+
+  @if (code()) {
+    <p class="app-error-state__code" dir="ltr">{{ code() }}</p>
+  }
+
+  <app-button
+    class="app-error-state__retry"
+    variant="primary"
+    [block]="true"
+    [loading]="retrying()"
+    (pressed)="retry.emit()"
+  >
+    {{ retryLabel() }}
+  </app-button>
+</div>

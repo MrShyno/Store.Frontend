@@ -1,0 +1,50 @@
+/* app-spinner — design system §6.2, §5.5.
+   The ring inherits the current text colour, so it works inside a primary
+   button (white on charcoal) without a variant. */
+
+@layer app.components {
+  :host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  :host(.app-spinner--sm) {
+    --app-spinner-size: 1em;
+  }
+
+  :host(.app-spinner--md) {
+    --app-spinner-size: 1.5em;
+  }
+
+  .app-spinner__ring {
+    inline-size: var(--app-spinner-size);
+    block-size: var(--app-spinner-size);
+    border: 2px solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: var(--app-radius-pill);
+    animation: app-spinner-rotate 0.9s linear infinite;
+  }
+
+  .app-spinner__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes app-spinner-rotate {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-spinner__ring {
+      animation: none;
+    }
+  }
+}

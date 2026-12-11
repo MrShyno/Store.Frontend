@@ -9,7 +9,9 @@ describe('PERMISSIONS registry', () => {
       usersGetUserById: 'usersGetUserById',
       usersRemoveUser: 'usersRemoveUser',
       usersDisableUserById: 'usersDisableUserById',
-      userSessionGetUserSessionsByUserId: 'userSessionGetUserSessionsByUserId'
+      userSessionGetUserSessionsByUserId: 'userSessionGetUserSessionsByUserId',
+      platformBookingFeeGet: 'platformBookingFeeGet',
+      platformBookingFeeUpdate: 'platformBookingFeeUpdate'
     });
   });
 

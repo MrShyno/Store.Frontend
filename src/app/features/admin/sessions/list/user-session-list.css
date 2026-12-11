@@ -1,0 +1,22 @@
+/* app-user-session-list — design system §12.3.
+   The shell owns the canvas, the app bar and the inline padding; this file adds
+   vertical rhythm only, so no wrapper can double the horizontal inset. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .user-sessions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+  }
+
+  .user-sessions__hint {
+    margin: 0;
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+}

@@ -1,0 +1,18 @@
+@if (visibleItems().length > 0) {
+  <nav class="app-bottom-nav" [attr.aria-label]="label()">
+    @for (item of visibleItems(); track item.route) {
+      <a
+        class="app-bottom-nav__item"
+        [routerLink]="item.route"
+        routerLinkActive="app-bottom-nav__item--active"
+        #active="routerLinkActive"
+        [attr.aria-current]="active.isActive ? 'page' : null"
+      >
+        <span class="app-bottom-nav__icon">
+          <app-icon [name]="item.icon" [size]="22" />
+        </span>
+        <span class="app-bottom-nav__label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+}

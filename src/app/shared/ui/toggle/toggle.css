@@ -1,0 +1,92 @@
+/* app-toggle — design system §6.2, §5.5.
+   Authentic iOS switch: a 51 × 31 pill with no border, an Apple-green on-track
+   and a 27 px white thumb with a soft, realistic drop shadow. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    min-block-size: var(--app-touch-min);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-toggle--disabled {
+    cursor: default;
+  }
+
+  .app-toggle__input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .app-toggle__track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+    inline-size: calc(var(--app-space-12) + 3px);
+    block-size: calc(var(--app-space-8) - 1px);
+    padding: calc(var(--app-space-1) / 2);
+    border: 0;
+    border-radius: var(--app-radius-pill);
+    background-color: var(--app-neutral-100);
+    transition: background-color var(--app-duration-enter) var(--app-easing-ios);
+  }
+
+  .app-toggle__thumb {
+    inline-size: calc(var(--app-space-8) - 5px);
+    block-size: calc(var(--app-space-8) - 5px);
+    border-radius: var(--app-radius-pill);
+    background-color: var(--app-color-surface-raised);
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.15),
+      0 1px 1px rgba(0, 0, 0, 0.06);
+    transform: translateX(0);
+    transition: transform var(--app-duration-enter) var(--app-easing-ios);
+  }
+
+  .app-toggle--on .app-toggle__track {
+    background-color: var(--app-color-success-strong);
+  }
+
+  /* RTL-only app (§15.1 rule 1): the thumb starts at the inline start (right)
+     and travels left when on. */
+  .app-toggle--on .app-toggle__thumb {
+    transform: translateX(calc(-1 * (var(--app-space-12) + 3px - var(--app-space-8) + 1px)));
+  }
+
+  .app-toggle__input:focus-visible + .app-toggle__track {
+    outline: var(--app-focus-ring-width) solid var(--app-color-border-focus);
+    outline-offset: var(--app-focus-ring-offset);
+  }
+
+  .app-toggle__label {
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-line-height-control);
+    color: var(--app-color-text);
+  }
+
+  .app-toggle--disabled .app-toggle__track {
+    background-color: var(--app-color-disabled-bg);
+  }
+
+  .app-toggle--disabled .app-toggle__label {
+    color: var(--app-color-text-disabled);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-toggle__track,
+    .app-toggle__thumb {
+      transition: none;
+    }
+  }
+}

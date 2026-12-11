@@ -1,0 +1,45 @@
+/* app-shell-frame — design system §7.2, §7.3, §7.4.
+   The shell paints the grouped canvas and reserves the fixed bars' heights, so
+   content scrolls under the frost and is never hidden behind it. */
+
+@layer app.components {
+  /* A phone gets the full width; a wider viewport (desktop preview, tablet)
+     gets the same mobile column, centred at 480 px (§7.2). */
+  :host {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: var(--app-layout-max-inline-size);
+    margin-inline: auto;
+    min-block-size: 100dvh;
+    background-color: var(--app-color-bg);
+  }
+
+  .app-shell__content {
+    display: block;
+    min-block-size: 100dvh;
+    padding-block-start: calc(var(--app-safe-top) + var(--app-app-bar-block-size) + var(--app-space-4));
+    padding-block-end: calc(var(--app-safe-bottom) + var(--app-space-6) + var(--app-keyboard-inset));
+    /* The inline safe area is composed here, not applied as a utility class:
+       a `padding-inline` utility would be a second declaration in a later layer
+       and would silently replace this page padding with 0 px.
+       RTL: `--app-safe-right` is the inline start. */
+    padding-inline: calc(var(--app-space-4) + var(--app-safe-right))
+      calc(var(--app-space-4) + var(--app-safe-left));
+    overscroll-behavior-y: contain;
+  }
+
+  .app-shell__content--with-nav {
+    padding-block-end: calc(
+      var(--app-safe-bottom) + var(--app-bottom-nav-block-size) + var(--app-space-6) +
+        var(--app-keyboard-inset)
+    );
+  }
+
+  /* 12 px inline padding at ≤ 360 px (§7.2). */
+  @media (max-width: 360px) {
+    .app-shell__content {
+      padding-inline: calc(var(--app-space-3) + var(--app-safe-right))
+        calc(var(--app-space-3) + var(--app-safe-left));
+    }
+  }
+}

@@ -1,23 +1,37 @@
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
-  vertical-align: middle;
-}
+/* app-index — design system §12.3.
+   The shell owns the canvas, the app bar and the inline padding; this file adds
+   vertical rhythm only, so no wrapper can double the horizontal inset. */
 
-.status-dot-success {
-  background-color: #71dd37;
-}
+@layer app.components {
+  :host {
+    display: block;
+  }
 
-.status-dot-danger {
-  background-color: #ff3e1d;
-}
+  .health {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+  }
 
-.status-dot-warning {
-  background-color: #ffab00;
-}
+  /* The overall status is a full-width client of the grouped card, not a row:
+     it carries the page's single loudest value. */
+  .health__overall {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--app-space-2);
+    padding: var(--app-space-4) var(--app-space-5);
+  }
 
-.status-dot-secondary {
-  background-color: #8592a3;
+  .health__overall-label {
+    font-size: var(--app-font-size-caption);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+  }
+
+  .health__overall-meta {
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+  }
 }

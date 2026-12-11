@@ -1,0 +1,190 @@
+/* =============================================================================
+   «کاربن» — design tokens (Phase 4, step 11; iOS 18 craft pass)
+   Source of truth: agents/FRONTEND_DESIGN_SYSTEM.md Appendix A (R5).
+   Two tiers only: tier 1 palette/scale, tier 2 semantic alias.
+   Feature code reads tier 2 (--app-color-*, --app-font-*, --app-space-*, ...).
+   No dark theme, no runtime theming, no per-screen overrides.
+   ============================================================================= */
+
+@layer app.tokens {
+  :root {
+    /* palette — tier 1 */
+    --app-charcoal-1000: #000000;
+    --app-charcoal-900: #111113;
+    --app-neutral-0: #ffffff;
+    --app-neutral-25: #f5f5f7;
+    --app-neutral-50: #f2f2f7;
+    --app-neutral-75: #efeff4;
+    --app-neutral-100: #e5e5ea;
+    --app-neutral-200: #d1d1d6;
+    --app-neutral-300: #aeaeb2;
+    --app-neutral-400: #86868b;
+    --app-neutral-500: #6e6e73;
+    --app-blue-600: #0071e3;
+    --app-blue-700: #0062c4;
+    --app-blue-50: #e9f2fe;
+    --app-green-500: #34c759;
+    --app-green-600: #248a3d;
+    --app-green-700: #1c7533;
+    --app-green-50: #e8f8ec;
+    --app-orange-600: #b25000;
+    --app-orange-50: #fff4e5;
+    --app-red-600: #d70015;
+    --app-red-700: #a50012;
+    --app-red-50: #fdecec;
+
+    /* surfaces — white cards on a cool grouped canvas */
+    --app-color-bg: var(--app-neutral-50); /* grouped canvas #F2F2F7 */
+    --app-color-bg-grouped: var(--app-neutral-50); /* grouped list/settings canvas */
+    --app-color-surface: var(--app-neutral-0); /* white cards, rows, sheets */
+    --app-color-surface-sunken: var(--app-neutral-50); /* inset wells, tracks */
+    --app-color-surface-raised: var(--app-neutral-0);
+    /* Resting input fill. A translucent grey rather than a flat #F2F2F7, so a
+       field still reads on the #F2F2F7 canvas AND on a white card — the same
+       soft fill in both contexts, with no border needed. */
+    --app-color-field: rgba(120, 120, 128, 0.1);
+    --app-color-fill-soft: rgba(120, 120, 128, 0.12); /* iOS quaternary fill */
+    --app-color-fill-pressed: rgba(120, 120, 128, 0.2);
+    --app-color-frost: rgba(255, 255, 255, 0.78); /* app bar / bottom nav (§5.8) */
+    --app-color-frost-fallback: var(--app-neutral-0);
+    --app-color-overlay: rgba(0, 0, 0, 0.36);
+
+    /* text */
+    --app-color-text: var(--app-charcoal-900);
+    --app-color-text-muted: var(--app-neutral-500);
+    --app-color-text-disabled: var(--app-neutral-300);
+    --app-color-text-inverse: #ffffff;
+    --app-color-text-link: var(--app-blue-600);
+
+    /* borders — hairlines, never boxes */
+    --app-color-border: rgba(0, 0, 0, 0.07); /* decorative hairline */
+    --app-color-border-strong: rgba(0, 0, 0, 0.14);
+    --app-color-border-control: var(--app-neutral-400); /* 3.62:1 on white */
+    --app-color-border-focus: var(--app-blue-600);
+    --app-color-focus-ring: rgba(0, 113, 227, 0.22);
+
+    /* brand */
+    --app-color-primary: var(--app-charcoal-900);
+    --app-color-primary-pressed: var(--app-charcoal-1000);
+    --app-color-primary-soft: var(--app-neutral-75);
+    --app-color-primary-ink: var(--app-charcoal-900);
+
+    /* accent — iOS Accent Blue: active nav, links, focus only */
+    --app-color-accent: var(--app-blue-600);
+    --app-color-accent-pressed: var(--app-blue-700);
+    --app-color-accent-soft: var(--app-blue-50);
+    --app-color-accent-ink: var(--app-blue-700);
+
+    /* status */
+    --app-color-success: var(--app-green-600);
+    --app-color-success-soft: var(--app-green-50);
+    --app-color-success-ink: var(--app-green-700);
+    --app-color-success-strong: var(--app-green-500); /* toggle on-track only */
+    --app-color-warning: var(--app-orange-600);
+    --app-color-warning-soft: var(--app-orange-50);
+    --app-color-warning-ink: var(--app-orange-600);
+    --app-color-danger: var(--app-red-600);
+    --app-color-danger-soft: var(--app-red-50);
+    --app-color-danger-ink: var(--app-red-700);
+    --app-color-info: var(--app-blue-600);
+    --app-color-info-soft: var(--app-blue-50);
+    --app-color-info-ink: var(--app-blue-700);
+
+    /* disabled */
+    --app-color-disabled-bg: var(--app-neutral-100);
+    --app-color-disabled-text: var(--app-neutral-300);
+
+    /* typography — control vs. prose leading (§4.2) */
+    --app-font-primary: "IRAN Yekan", "Estedad", "Tahoma", sans-serif;
+    --app-font-secondary: "Estedad", "IRAN Yekan", "Tahoma", sans-serif;
+    --app-font-weight-regular: 400;
+    --app-font-weight-medium: 500;
+    --app-font-weight-bold: 700;
+    --app-font-size-caption: 12px;
+    --app-line-height-caption: 1.6;
+    --app-font-size-sm: 13px;
+    --app-line-height-sm: 1.7;
+    --app-font-size-body: 16px;
+    --app-line-height-body: 1.7;
+    --app-font-size-control: 15px;
+    --app-line-height-control: 1.3;
+    --app-font-size-title-sm: 17px;
+    --app-line-height-title-sm: 1.35;
+    --app-font-size-title: 20px;
+    --app-line-height-title: 1.4;
+    --app-font-size-headline: 24px;
+    --app-line-height-headline: 1.35;
+    --app-font-size-display: 28px;
+    --app-line-height-display: 1.25;
+
+    /* space — 4 px base */
+    --app-space-0: 0;
+    --app-space-1: 4px;
+    --app-space-2: 8px;
+    --app-space-3: 12px;
+    --app-space-4: 16px;
+    --app-space-5: 20px;
+    --app-space-6: 24px;
+    --app-space-8: 32px;
+    --app-space-10: 40px;
+    --app-space-12: 48px;
+
+    /* radius — controls 14, cards 18, sheets 28 */
+    --app-radius-sm: 8px;
+    --app-radius-md: 12px;
+    --app-radius-control: 14px;
+    --app-radius-lg: 18px;
+    --app-radius-xl: 22px;
+    --app-radius-sheet: 28px;
+    --app-radius-pill: 999px;
+
+    /* elevation — whisper-soft ambient, never a hard drop shadow */
+    --app-elevation-0: none;
+    --app-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04);
+    --app-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
+    --app-elevation-3: 0 -10px 40px rgba(0, 0, 0, 0.16);
+    --app-shadow-primary: 0 2px 8px rgba(17, 17, 19, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --app-shadow-control: 0 2px 6px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+
+    /* frosted bars (§5.8) — app bar and bottom nav only */
+    --app-blur-bar: saturate(180%) blur(20px);
+    --app-blur-overlay: blur(4px);
+
+    /* layering */
+    --app-z-sticky: 10;
+    --app-z-appbar: 100;
+    --app-z-nav: 110;
+    --app-z-backdrop: 200;
+    --app-z-sheet: 210;
+    --app-z-dialog: 220;
+    --app-z-snackbar: 300;
+
+    /* motion — iOS spring for entrances, short ease for presses */
+    --app-duration-press: 140ms;
+    --app-duration-enter: 320ms;
+    --app-duration-exit: 200ms;
+    --app-easing-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --app-easing-ios: cubic-bezier(0.32, 0.72, 0, 1);
+    --app-easing-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+    --app-press-scale: 0.97;
+    --app-press-opacity: 0.9;
+
+    /* layout — the canvas is 100% on a phone and capped at 480 px on anything
+       wider, so a desktop preview shows the same mobile column (§7.2). */
+    --app-layout-max-inline-size: 480px;
+
+    /* interaction */
+    --app-touch-min: 44px;
+    --app-touch-comfortable: 48px;
+    --app-control-height: 50px;
+    --app-control-height-sm: 44px;
+    --app-focus-ring-width: 2px;
+    --app-focus-ring-offset: 2px;
+
+    /* insets */
+    --app-safe-top: env(safe-area-inset-top, 0px);
+    --app-safe-right: env(safe-area-inset-right, 0px);
+    --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --app-safe-left: env(safe-area-inset-left, 0px);
+  }
+}

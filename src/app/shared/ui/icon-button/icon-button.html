@@ -1,0 +1,20 @@
+<button
+  [class]="buttonClass()"
+  type="button"
+  [disabled]="inactive()"
+  [attr.aria-label]="label()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+  [attr.aria-expanded]="expanded() === null ? null : expanded()"
+  [attr.aria-controls]="controls()"
+  (click)="pressed.emit()"
+>
+  <app-icon
+    [name]="icon()"
+    [size]="24"
+    [class.app-icon-button__icon--loading]="loading()"
+  />
+
+  @if (loading()) {
+    <app-spinner class="app-icon-button__spinner" size="sm" />
+  }
+</button>

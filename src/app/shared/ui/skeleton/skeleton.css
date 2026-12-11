@@ -1,0 +1,123 @@
+/* app-skeleton — design system §8.1.
+   Shapes sized from the type scale and spacing scale; shimmer is the only
+   looping animation allowed besides the spinner. */
+
+@layer app.components {
+  :host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+  }
+
+  .app-skeleton__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app-skeleton__line,
+  .app-skeleton__avatar,
+  .app-skeleton__media,
+  .app-skeleton__bar {
+    display: block;
+    background-color: var(--app-color-surface-sunken);
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--app-color-fill-pressed) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: app-skeleton-shimmer 1.2s linear infinite;
+  }
+
+  .app-skeleton__line {
+    block-size: var(--app-font-size-body);
+    border-radius: var(--app-radius-sm);
+  }
+
+  .app-skeleton__line--short {
+    inline-size: 60%;
+  }
+
+  .app-skeleton__row {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    min-block-size: calc(var(--app-touch-comfortable) + var(--app-space-4));
+  }
+
+  .app-skeleton__avatar {
+    flex: none;
+    inline-size: var(--app-space-10);
+    block-size: var(--app-space-10);
+    border-radius: var(--app-radius-pill);
+  }
+
+  .app-skeleton__lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+    flex: 1 1 auto;
+  }
+
+  .app-skeleton__media {
+    block-size: calc(var(--app-space-12) * 2);
+    border-radius: var(--app-radius-md);
+  }
+
+  .app-skeleton__chart {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--app-space-2);
+    block-size: calc(var(--app-space-12) * 2);
+  }
+
+  .app-skeleton__bar {
+    flex: 1 1 0;
+    border-radius: var(--app-radius-sm);
+  }
+
+  .app-skeleton__bar:nth-child(1) {
+    block-size: 40%;
+  }
+
+  .app-skeleton__bar:nth-child(2) {
+    block-size: 70%;
+  }
+
+  .app-skeleton__bar:nth-child(3) {
+    block-size: 55%;
+  }
+
+  .app-skeleton__bar:nth-child(4) {
+    block-size: 90%;
+  }
+
+  .app-skeleton__bar:nth-child(5) {
+    block-size: 65%;
+  }
+
+  @keyframes app-skeleton-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: -100% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-skeleton__line,
+    .app-skeleton__avatar,
+    .app-skeleton__media,
+    .app-skeleton__bar {
+      animation: none;
+      background-image: none;
+    }
+  }
+}

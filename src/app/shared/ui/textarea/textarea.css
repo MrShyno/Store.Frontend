@@ -1,0 +1,70 @@
+/* app-textarea — design system §6.2/§6.4.
+   Grows from 3 to 6 rows, then scrolls. No inline height, no JS listener. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-textarea {
+    display: block;
+    inline-size: 100%;
+    min-block-size: calc(
+      3 * var(--app-font-size-body) * var(--app-line-height-control) + 2 * var(--app-space-3)
+    );
+    max-block-size: calc(
+      6 * var(--app-font-size-body) * var(--app-line-height-control) + 2 * var(--app-space-3)
+    );
+    margin: 0;
+    padding-block: var(--app-space-3);
+    padding-inline: var(--app-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--app-radius-control);
+    background-color: var(--app-color-field);
+    color: var(--app-color-text);
+    font-family: var(--app-font-primary);
+    font-size: var(--app-font-size-body); /* 16 px: prevents iOS zoom on focus */
+    line-height: var(--app-line-height-body);
+    text-align: start;
+    resize: none;
+    field-sizing: content;
+    overflow-block: auto;
+    transition:
+      background-color var(--app-duration-press) var(--app-easing-standard),
+      border-color var(--app-duration-press) var(--app-easing-standard),
+      box-shadow var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  .app-textarea:focus {
+    border-color: var(--app-color-border-focus);
+    background-color: var(--app-color-surface);
+    box-shadow: 0 0 0 3px var(--app-color-focus-ring);
+  }
+
+  .app-textarea--invalid {
+    border-color: var(--app-color-danger);
+    background-color: var(--app-color-danger-soft);
+  }
+
+  .app-textarea--invalid:focus {
+    border-color: var(--app-color-danger);
+    background-color: var(--app-color-surface);
+    box-shadow: 0 0 0 3px rgba(215, 0, 21, 0.16);
+  }
+
+  .app-textarea::placeholder {
+    color: var(--app-color-text-muted);
+    opacity: 1;
+  }
+
+  .app-textarea:disabled {
+    color: var(--app-color-text-disabled);
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-textarea {
+      transition: none;
+    }
+  }
+}

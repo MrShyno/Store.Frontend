@@ -1,0 +1,75 @@
+<div class="platform-fee">
+  @if (forbidden()) {
+    <app-forbidden-state (action)="goHome()" />
+  } @else if (loading()) {
+    <app-skeleton variant="card" />
+    <app-skeleton variant="row" [rows]="2" />
+  } @else if (error()) {
+    <app-error-state variant="page" [description]="error()!" (retry)="load()" />
+  } @else {
+    <app-card [grouped]="true">
+      <div class="platform-fee__current">
+        <span class="platform-fee__label">هزینهٔ رزرو پلتفرم</span>
+
+        <app-amount
+          [amount]="fee()?.amount ?? null"
+          [currency]="fee()?.currency ?? null"
+          size="headline"
+        />
+
+        <span class="platform-fee__meta">آخرین به‌روزرسانی: {{ updatedLabel() }}</span>
+      </div>
+    </app-card>
+
+    @if (conflict()) {
+      <div class="platform-fee__conflict" role="alert">
+        <p class="platform-fee__conflict-text">
+          این مقدار هم‌زمان توسط درخواست دیگری تغییر کرده است. برای دیدن مقدار تازه، دوباره بارگذاری
+          کنید.
+        </p>
+
+        <app-button variant="secondary" [block]="true" (pressed)="reload()">
+          بارگذاری مجدد
+        </app-button>
+      </div>
+    }
+
+    @if (canUpdate()) {
+      <form class="platform-fee__form" [formGroup]="form" (ngSubmit)="save()">
+        <app-card>
+          <div class="platform-fee__card-inner">
+            <h2 class="platform-fee__section-title">ویرایش هزینهٔ رزرو</h2>
+
+            <app-text-field
+              label="مبلغ"
+              kind="numeric"
+              dir="ltr"
+              hint="مبلغ را در واحد پول انتخاب‌شده وارد کنید."
+              [required]="true"
+              [control]="form.controls.amount"
+              [error]="amountError()"
+              (blurred)="form.controls.amount.markAsTouched()"
+            />
+
+            <app-select
+              label="واحد پول"
+              [required]="true"
+              [options]="currencyOptions"
+              [control]="form.controls.currency"
+            />
+          </div>
+        </app-card>
+
+        @if (formError()) {
+          <p class="platform-fee__error" role="alert">{{ formError() }}</p>
+        }
+
+        <app-button type="submit" [block]="true" [loading]="saving()">ذخیرهٔ هزینه</app-button>
+      </form>
+    } @else {
+      <p class="platform-fee__hint">
+        ویرایش هزینهٔ رزرو فقط برای حسابی است که دسترسی تغییر آن را دارد.
+      </p>
+    }
+  }
+</div>

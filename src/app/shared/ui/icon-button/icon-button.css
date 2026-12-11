@@ -1,0 +1,89 @@
+/* app-icon-button — design system §6.2, §5.6.
+   24 px glyph inside a ≥ 44 × 44 px hit area, in both dimensions. */
+
+@layer app.components {
+  :host {
+    display: inline-block;
+  }
+
+  .app-icon-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--app-radius-pill);
+    background-color: transparent;
+    color: var(--app-color-text);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--app-duration-press) var(--app-easing-standard),
+      background-color var(--app-duration-press) var(--app-easing-standard),
+      color var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  .app-icon-button--md {
+    min-inline-size: var(--app-touch-min);
+    min-block-size: var(--app-touch-min);
+  }
+
+  .app-icon-button--lg {
+    min-inline-size: var(--app-touch-comfortable);
+    min-block-size: var(--app-touch-comfortable);
+  }
+
+  .app-icon-button--plain {
+    background-color: transparent;
+    color: var(--app-color-text);
+  }
+
+  .app-icon-button--plain:active:not(:disabled) {
+    background-color: var(--app-color-fill-soft);
+  }
+
+  /* A soft tinted disc, never a bordered square. */
+  .app-icon-button--tonal {
+    background-color: var(--app-color-fill-soft);
+    color: var(--app-color-primary-ink);
+  }
+
+  .app-icon-button--tonal:active:not(:disabled) {
+    background-color: var(--app-color-fill-pressed);
+  }
+
+  .app-icon-button:disabled {
+    background-color: transparent;
+    color: var(--app-color-text-disabled);
+    cursor: default;
+  }
+
+  .app-icon-button:active:not(:disabled) {
+    transform: scale(var(--app-press-scale));
+  }
+
+  /* The icon keeps its box; the spinner replaces it in the same space. */
+  .app-icon-button__icon--loading {
+    opacity: 0;
+  }
+
+  .app-icon-button__spinner {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    margin-block-start: -0.5em;
+    margin-inline-start: -0.5em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-icon-button {
+      transition: none;
+    }
+
+    .app-icon-button:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}

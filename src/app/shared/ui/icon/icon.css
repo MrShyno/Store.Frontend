@@ -1,0 +1,22 @@
+/* app-icon — skill `ios-modern-persian-ui-craft` §2.
+   The glyph is exactly 1em square, so `size` (host font size) is the only knob.
+   Colour comes from `currentColor`; nothing here sets a fill. */
+
+@layer app.components {
+  :host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    line-height: 0;
+    color: inherit;
+    vertical-align: middle;
+  }
+
+  .app-icon__glyph {
+    display: block;
+    inline-size: 1em;
+    block-size: 1em;
+    overflow: visible;
+  }
+}

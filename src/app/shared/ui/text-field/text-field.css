@@ -1,0 +1,97 @@
+/* app-text-field — design system §6.4.
+   Soft filled surface: no resting box, a white fill and a crisp focus ring when
+   the field is active, and a danger tint when invalid. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-text-field {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-2);
+    min-block-size: var(--app-control-height);
+    padding-inline: var(--app-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--app-radius-control);
+    background-color: var(--app-color-field);
+    transition:
+      background-color var(--app-duration-press) var(--app-easing-standard),
+      border-color var(--app-duration-press) var(--app-easing-standard),
+      box-shadow var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  .app-text-field:focus-within {
+    border-color: var(--app-color-border-focus);
+    background-color: var(--app-color-surface);
+    box-shadow: 0 0 0 3px var(--app-color-focus-ring);
+  }
+
+  .app-text-field--invalid {
+    border-color: var(--app-color-danger);
+    background-color: var(--app-color-danger-soft);
+  }
+
+  .app-text-field--invalid:focus-within {
+    border-color: var(--app-color-danger);
+    background-color: var(--app-color-surface);
+    box-shadow: 0 0 0 3px rgba(215, 0, 21, 0.16);
+  }
+
+  .app-text-field__input {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    padding-block: var(--app-space-2);
+    padding-inline: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--app-color-text);
+    font-family: var(--app-font-primary);
+    font-size: var(--app-font-size-body); /* 16 px: prevents iOS zoom on focus */
+    line-height: var(--app-line-height-control);
+    text-align: start;
+  }
+
+  .app-text-field__input::placeholder {
+    color: var(--app-color-text-muted);
+    opacity: 1;
+  }
+
+  .app-text-field__input:disabled {
+    color: var(--app-color-text-disabled);
+    cursor: default;
+  }
+
+  .app-text-field__icon {
+    color: var(--app-color-text-muted);
+  }
+
+  .app-text-field__reveal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-inline-size: var(--app-touch-min);
+    min-block-size: var(--app-touch-min);
+    margin-inline-end: calc(-1 * var(--app-space-2));
+    padding: 0;
+    border: 0;
+    border-radius: var(--app-radius-pill);
+    background-color: transparent;
+    color: var(--app-color-text-muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-text-field__reveal:active {
+    background-color: var(--app-color-fill-pressed);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-text-field {
+      transition: none;
+    }
+  }
+}

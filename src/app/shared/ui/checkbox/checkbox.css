@@ -1,0 +1,93 @@
+/* app-checkbox — design system §6.2, §19.4.
+   44 px row target, native input semantics, focus ring on the visible box. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    min-block-size: var(--app-touch-min);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app-checkbox--disabled {
+    cursor: default;
+  }
+
+  /* Visually hidden but focusable and exposed to assistive technology. */
+  .app-checkbox__input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .app-checkbox__box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--app-space-6);
+    block-size: var(--app-space-6);
+    border: 1px solid var(--app-color-border-strong);
+    border-radius: 7px;
+    background-color: var(--app-color-surface);
+    color: transparent;
+    transition:
+      background-color var(--app-duration-press) var(--app-easing-standard),
+      border-color var(--app-duration-press) var(--app-easing-standard);
+  }
+
+  .app-checkbox--checked .app-checkbox__box,
+  .app-checkbox--indeterminate .app-checkbox__box {
+    border-color: var(--app-color-accent);
+    background-color: var(--app-color-accent);
+    color: var(--app-color-text-inverse);
+  }
+
+  .app-checkbox--invalid .app-checkbox__box {
+    border-color: var(--app-color-danger);
+  }
+
+  .app-checkbox__check,
+  .app-checkbox__dash {
+    display: none;
+  }
+
+  .app-checkbox--checked .app-checkbox__box .app-checkbox__check,
+  .app-checkbox--indeterminate .app-checkbox__box .app-checkbox__dash {
+    display: inline-flex;
+  }
+
+  .app-checkbox__input:focus-visible + .app-checkbox__box {
+    outline: var(--app-focus-ring-width) solid var(--app-color-border-focus);
+    outline-offset: var(--app-focus-ring-offset);
+  }
+
+  .app-checkbox__label {
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-line-height-control);
+    color: var(--app-color-text);
+  }
+
+  .app-checkbox--disabled .app-checkbox__box {
+    border-color: var(--app-color-border);
+    background-color: var(--app-color-fill-soft);
+  }
+
+  .app-checkbox--disabled .app-checkbox__label {
+    color: var(--app-color-text-disabled);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app-checkbox__box {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,32 @@
+/* app-forbidden-state — design system §8.4. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .app-forbidden-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--app-space-4);
+    padding-block: var(--app-space-12);
+    padding-inline: var(--app-space-4);
+    text-align: center;
+  }
+
+  .app-forbidden-state__icon {
+    color: var(--app-color-text-disabled);
+  }
+
+  .app-forbidden-state__message {
+    margin: 0;
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-line-height-body);
+    color: var(--app-color-text);
+  }
+
+  .app-forbidden-state__action {
+    inline-size: 100%;
+  }
+}

@@ -1,0 +1,22 @@
+<app-app-bar
+  [title]="title()"
+  [brand]="brand()"
+  [back]="back()"
+  [backLink]="backLink()"
+  [leadingAction]="leadingAction()"
+  [pageAction]="pageAction()"
+/>
+
+<main
+  class="app-shell__content"
+  [class.app-shell__content--with-nav]="hasNav()"
+  [style.--app-keyboard-inset]="keyboardInsetCss()"
+>
+  <ng-content />
+</main>
+
+@if (hasNav()) {
+  <app-bottom-nav [items]="navItems()" />
+}
+
+<app-snackbar />

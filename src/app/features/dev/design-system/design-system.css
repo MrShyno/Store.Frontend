@@ -1,0 +1,7 @@
+/* app-design-system — the shell owns the chrome; the page renders content. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+}

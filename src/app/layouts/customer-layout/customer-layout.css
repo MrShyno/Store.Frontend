@@ -1,0 +1,8 @@
+/* app-customer-layout — the layout itself paints nothing; the shell owns the
+   canvas, the bars and the scroll region (§7.1). */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+}

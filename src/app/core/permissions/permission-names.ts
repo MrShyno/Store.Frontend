@@ -10,7 +10,9 @@ export const PERMISSIONS = {
   usersGetUserById: 'usersGetUserById',
   usersRemoveUser: 'usersRemoveUser',
   usersDisableUserById: 'usersDisableUserById',
-  userSessionGetUserSessionsByUserId: 'userSessionGetUserSessionsByUserId'
+  userSessionGetUserSessionsByUserId: 'userSessionGetUserSessionsByUserId',
+  platformBookingFeeGet: 'platformBookingFeeGet',
+  platformBookingFeeUpdate: 'platformBookingFeeUpdate'
 } as const;
 
 export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

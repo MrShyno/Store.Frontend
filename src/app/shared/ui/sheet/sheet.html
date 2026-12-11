@@ -1,0 +1,30 @@
+@if (open()) {
+  <div class="app-sheet__backdrop" (click)="requestClose()"></div>
+
+  <section
+    #panel
+    class="app-sheet__panel"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    [attr.aria-labelledby]="titleId"
+  >
+    <span class="app-sheet__handle" aria-hidden="true"></span>
+
+    <header class="app-sheet__header">
+      <h2 class="app-sheet__title" [id]="titleId">{{ title() }}</h2>
+
+      @if (dismissible()) {
+        <app-icon-button label="بستن" icon="close" (pressed)="close()" />
+      }
+    </header>
+
+    <div class="app-sheet__body">
+      <ng-content />
+    </div>
+
+    <footer class="app-sheet__actions">
+      <ng-content select="[sheetActions]" />
+    </footer>
+  </section>
+}

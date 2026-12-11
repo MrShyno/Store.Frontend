@@ -1,0 +1,7 @@
+@if (src()) {
+  <img class="app-avatar__image" [src]="src()" [alt]="alt()" />
+} @else if (initials()) {
+  <span class="app-avatar__initials" [attr.aria-label]="name()" role="img">{{ initials() }}</span>
+} @else {
+  <app-icon class="app-avatar__glyph" name="user" [size]="20" />
+}

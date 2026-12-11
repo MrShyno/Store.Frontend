@@ -1,0 +1,14 @@
+/* Dev harness only — never bundled in production. */
+
+@layer app.components {
+  .admin-preview__note {
+    margin: 0;
+    padding: var(--app-space-4);
+    border-radius: var(--app-radius-lg);
+    background-color: var(--app-color-surface-raised);
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-body);
+    text-align: center;
+  }
+}

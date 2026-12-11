@@ -1,0 +1,42 @@
+<app-field
+  [label]="label()"
+  [controlId]="controlId"
+  [hint]="hint()"
+  [error]="error()"
+  [required]="required()"
+>
+  <div [class]="shellClass()">
+    @if (iconStart()) {
+      <app-icon class="app-text-field__icon" [name]="iconStart()!" [size]="20" />
+    }
+
+    <input
+      class="app-text-field__input"
+      [id]="controlId"
+      [formControl]="control()"
+      [type]="inputType()"
+      [attr.inputmode]="inputMode()"
+      [attr.dir]="dir() === 'ltr' ? 'ltr' : null"
+      [attr.autocomplete]="autocomplete()"
+      [attr.maxlength]="maxlength()"
+      [attr.placeholder]="placeholder()"
+      [attr.enterkeyhint]="enterKeyHint()"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-required]="required() ? 'true' : null"
+      (blur)="blurred.emit()"
+    />
+
+    @if (kind() === 'password') {
+      <button
+        class="app-text-field__reveal"
+        type="button"
+        [attr.aria-label]="revealLabel()"
+        [attr.aria-pressed]="revealed()"
+        (click)="toggleReveal()"
+      >
+        <app-icon [name]="revealed() ? 'eye-off' : 'eye'" [size]="20" />
+      </button>
+    }
+  </div>
+</app-field>

@@ -1,0 +1,56 @@
+/* app-user-list — design system §12.2.
+   The shell owns the canvas, the app bar and the inline padding; this file adds
+   vertical rhythm only, so no wrapper can double the horizontal inset. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .users-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+  }
+
+  .users-list__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--app-space-2);
+  }
+
+  .users-list__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+  }
+
+  .users-list__end {
+    margin: 0;
+    padding-block: var(--app-space-2);
+    text-align: center;
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .users-list__actions,
+  .users-list__sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+  }
+
+  .users-list__direction {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+  }
+
+  .users-list__direction-label {
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+  }
+}

@@ -1,0 +1,21 @@
+<div class="app-field">
+  <label class="app-field__label" [attr.for]="controlId()">
+    <span class="app-field__label-text">{{ label() }}</span>
+
+    @if (required()) {
+      <span class="app-field__required" aria-hidden="true">*</span>
+    }
+  </label>
+
+  <div class="app-field__control">
+    <ng-content />
+  </div>
+
+  <div class="app-field__messages" role="status" aria-live="polite">
+    @if (error()) {
+      <p class="app-field__error" [id]="errorId()">{{ error() }}</p>
+    } @else if (hint()) {
+      <p class="app-field__hint" [id]="hintId()">{{ hint() }}</p>
+    }
+  </div>
+</div>

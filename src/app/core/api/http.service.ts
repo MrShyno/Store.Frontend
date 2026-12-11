@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_CONFIG, assertApiConfigured } from '../config/api.config';
 
@@ -14,10 +14,11 @@ export class HttpService {
     assertApiConfigured();
   }
 
-  get<T>(endpoint: string, params?: any): Observable<T> {
+  get<T>(endpoint: string, params?: any, context?: HttpContext): Observable<T> {
     return this.http.get<T>(`${this.apiUrl}/${endpoint}`, {
       params,
-      withCredentials: true
+      withCredentials: true,
+      ...(context ? { context } : {})
     });
   }
 

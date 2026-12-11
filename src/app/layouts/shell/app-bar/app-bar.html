@@ -1,0 +1,30 @@
+<header class="app-app-bar" [class.app-app-bar--leading]="hasLeading()">
+  <div class="app-app-bar__row">
+    <div class="app-app-bar__leading">
+      @if (backLink(); as link) {
+        <a class="app-app-bar__back" [routerLink]="link" [attr.aria-label]="backLabel()">
+          <app-icon name="chevron-start" [size]="26" />
+        </a>
+      } @else if (back()) {
+        <button
+          class="app-app-bar__back"
+          type="button"
+          [attr.aria-label]="backLabel()"
+          (click)="backPressed.emit()"
+        >
+          <app-icon name="chevron-start" [size]="26" />
+        </button>
+      } @else if (leadingAction(); as leading) {
+        <ng-container [ngTemplateOutlet]="leading" />
+      }
+    </div>
+
+    <h1 class="app-app-bar__title">{{ resolvedTitle() }}</h1>
+
+    <div class="app-app-bar__actions">
+      @if (pageAction(); as action) {
+        <ng-container [ngTemplateOutlet]="action" />
+      }
+    </div>
+  </div>
+</header>

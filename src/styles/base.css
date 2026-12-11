@@ -1,0 +1,171 @@
+/* =============================================================================
+   «کاربن» — base layer (Phase 4, step 11; step 16 cleanup)
+   Fonts, mobile Persian typography defaults, safe reset, focus-visible ring.
+
+   Fonts are the **en-num** builds (plan §24.6e): the face must never remap
+   digits, because Persian digits come from the localization pipeline only.
+   They were relocated out of the vendored template in step 16 and are now the
+   only font source in the app (`public/assets/fonts/<family>/`); the template's
+   `fa-num` copies were deleted with the rest of the vendored assets.
+
+   Paths are server-absolute (`/assets/...`) on purpose: the files live in
+   `public/assets/fonts/`, not under `src/`, so a relative URL resolved from
+   this file would not exist.
+
+   The template's unlayered CSS is gone (step 16), so this layer is no longer
+   outranked by anything: it is the app's single set of element defaults. The
+   `.app-modern-root` scope that used to live in `modern.css` is folded in here
+   for the same reason — there is no template element rule left to out-specify,
+   and component styles in `app.components` still win over any base rule.
+   ============================================================================= */
+
+@layer app.base {
+  /* ---- self-hosted en-num faces ------------------------------------------ */
+
+  @font-face {
+    font-family: "IRAN Yekan";
+    src: url("/assets/fonts/iran-yekan/iran-yekan-400.woff2") format("woff2"),
+      url("/assets/fonts/iran-yekan/iran-yekan-400.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "IRAN Yekan";
+    src: url("/assets/fonts/iran-yekan/iran-yekan-500.woff2") format("woff2"),
+      url("/assets/fonts/iran-yekan/iran-yekan-500.woff") format("woff");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "IRAN Yekan";
+    src: url("/assets/fonts/iran-yekan/iran-yekan-700.woff2") format("woff2"),
+      url("/assets/fonts/iran-yekan/iran-yekan-700.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Estedad";
+    src: url("/assets/fonts/estedad/estedad-400.woff2") format("woff2"),
+      url("/assets/fonts/estedad/estedad-400.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Estedad";
+    src: url("/assets/fonts/estedad/estedad-500.woff2") format("woff2"),
+      url("/assets/fonts/estedad/estedad-500.woff") format("woff");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Estedad";
+    src: url("/assets/fonts/estedad/estedad-700.woff2") format("woff2"),
+      url("/assets/fonts/estedad/estedad-700.woff") format("woff");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  /* ---- reset (deliberately small) ----------------------------------------
+     Only what the app itself needs: box sizing, canvas, Persian typography
+     defaults and the focus ring. Nothing here is a component style.
+     ---------------------------------------------------------------------- */
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--app-color-bg);
+    color: var(--app-color-text);
+    font-family: var(--app-font-primary);
+    font-size: var(--app-font-size-body);
+    font-weight: var(--app-font-weight-regular);
+    line-height: var(--app-line-height-body);
+    letter-spacing: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Persian typography defaults: generous leading, no letter-spacing, no
+     italics, no text-transform. */
+  p,
+  li,
+  dd,
+  dt,
+  figcaption,
+  label,
+  th,
+  td {
+    line-height: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-block: 0;
+    color: var(--app-color-text);
+    font-weight: var(--app-font-weight-bold);
+    line-height: var(--app-line-height-title);
+    letter-spacing: normal;
+  }
+
+  /* ---- modern surface scope ----------------------------------------------
+     `app-shell-frame` and every area layout carry `.app-modern-root`, so the
+     inherited painting properties are asserted once here instead of per
+     component. Weight, size, leading and colour of a *component* stay with the
+     component in `app.components`, which outranks this layer.
+     ---------------------------------------------------------------------- */
+
+  .app-modern-root {
+    background-color: var(--app-color-bg);
+    color: var(--app-color-text);
+    font-family: var(--app-font-primary);
+    font-size: var(--app-font-size-body);
+    font-weight: var(--app-font-weight-regular);
+    line-height: var(--app-line-height-body);
+    letter-spacing: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Elements that a UA stylesheet gives a different family; inheriting the app
+     family here keeps «IRAN Yekan» painting inside a component that does not
+     re-declare it. */
+  .app-modern-root
+    :where(h1, h2, h3, h4, h5, h6, p, span, a, li, dl, dt, dd, label, button, input, select, textarea, small, strong, em, time, output, th, td) {
+    font-family: var(--app-font-primary);
+    letter-spacing: normal;
+  }
+
+  /* ---- focus ring (§5.6) -------------------------------------------------
+     Keyboard focus only: pointer presses never show the ring. Never removed
+     without a replacement. */
+  :focus-visible {
+    outline: var(--app-focus-ring-width) solid var(--app-color-border-focus);
+    outline-offset: var(--app-focus-ring-offset);
+  }
+}

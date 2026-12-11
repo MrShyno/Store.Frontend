@@ -586,7 +586,7 @@ Suggested migration sequence (small, individually verifiable):
 
 ## 17. Manual verification still required (no automated coverage possible here)
 
-The backend (`https://localhost:7071`) was **not running** during Phase 0 (`curl` → `000`, no listener on 7071). On 2026-11-21 the host answered (`https://localhost:7071/` → `404`), but the refresh token supplied for testing returned `401 "Tokens Expired login again"`. In R4 (2026-12-04) the dev environment accepted any captcha placeholder, so login succeeded with the seed account and one authenticated read (`GET admin/platform-booking-fee`) was performed (§34.2a). That does **not** verify the flows below: no browser session, no refresh/rotation, no guard, no payment and no admin screen was exercised. Every item below is still unverified. With the API running and a valid session:
+The backend (`https://localhost:7071`) was **not running** during Phase 0 (`curl` → `000`, no listener on 7071). On 2026-11-21 the host answered (`https://localhost:7071/` → `404`), but the refresh token supplied for testing returned `401 "Tokens Expired login again"`. In R4 (2026-12-04) the dev environment accepted any captcha placeholder, so login succeeded with the seed account and one authenticated read (`GET admin/platform-booking-fee`) was performed (§34.2a). That did **not** verify the flows below. The Phase 6 gate on 2026-12-08 ran most of them against the live API and a real session (§36.13); the per-item result is recorded after the list. With the API running and a valid session:
 
 1. **Login**: captcha image renders; wrong captcha/password shows backend errors; correct credentials set `access_token` (+ refresh) cookies; redirect to `/dashboard/index`.
 2. **Cross-origin cookies**: `localhost:4200 → localhost:7071` cookies actually stored/sent (SameSite/Secure/`credentials` behaviour of the app host).
@@ -604,6 +604,30 @@ The backend (`https://localhost:7071`) was **not running** during Phase 0 (`curl
 14. **Persian-only copy audit** against §26.8: every screen at 320/360/390/430 px shows Persian only — no English template text, no Lorem Ipsum, no English placeholder, no language switcher, no raw English backend `message`.
 15. **Identity**: browser tab, auth screens and the admin shell show «کاربن», never `Store`, `store`, `Store.Frontend` or a template name; `<html lang="fa" dir="rtl">` is unchanged at runtime.
 16. **Digits, dates and money**: Persian digits in read-only display, Jalali dates in lists and forms, and the currency label taken from the record's own `currency` (`IRT` → تومان, `IRR` → ریال, §24.6c) — including the platform-fee screen, whose seeded value is `IRR` while the domain default is `IRT`.
+
+**Phase 6 gate status (2026-12-08).** Run in this browser against the live API on
+`http://localhost:4200` after the step-16 CSS removal, with the dev session
+(§36.13).
+
+| Item | Result |
+|---|---|
+| 1 Login | **verified** — captcha image → correct answer → `OPTIONS 204` → `POST LoginWithPassword 200` → `/dashboard/index` (twice: §36.12 and again after the legacy CSS was deleted) |
+| 2 Cross-origin cookies | **verified** — `Secure; SameSite=None; HttpOnly` pair stored and replayed on reload; `document.cookie` is empty |
+| 3 Protected route on reload | **verified** — repeated hard reloads stayed on the protected route |
+| 4 Access-token expiry | **not verified live** (needs a short token lifetime); covered only by the mocked single-flight/refresh specs |
+| 5 Invalid/revoked refresh token | **not verified live** — revoking a session server-side was out of scope for a read-only pass |
+| 6 Concurrent 401s | **not verified live**; spec-level only |
+| 7 Logout | **verified** — the drawer's «خروج از حساب» issues `OPTIONS 204` + `POST admin/Authentication/Logout 200`, SignalR logs `Connection disconnected.`, the app lands on `/auth/login`, and a reload stays logged out |
+| 8 Permission enforcement in UI | **not verified live** — only the SuperAdmin seed account is available; the header/drawer gate is covered by `admin-layout.spec.ts` |
+| 9 Direct permission grant | **not verified live** — needs a second account with a direct grant |
+| 10 User management | **read-only half verified** — list (real users, Persian digits, Jalali dates), sort/filter sheet, row action sheet, view screen and the create form's inline Persian validation; create/edit/delete/disable were **not** exercised because they write rows |
+| 11 Sessions | **verified** — the real session list renders device, origin and Jalali sign-in times; revoke not clicked |
+| 12 SignalR force-logout | **not verified live** — needs a second session driven server-side |
+| 13 Visual | **verified** — the template CSS is gone and every screen renders on the design system at 320/360/390/430 px with no horizontal overflow |
+| 14 Persian-only copy | **verified** on dashboard, users list, user view, user create, sessions, platform fee, login and the admin drawer; the one Latin leak (the backend check name `Endpoint`) now maps to «نقطهٔ پایانی» |
+| 15 Identity | **verified** — tab titles «کاربن» / «داشبورد \| کاربن», drawer brand «کاربن», no `Store`/`store`/`Store.Frontend` in any template; `lang="fa" dir="rtl"` intact |
+| 16 Digits, dates, money | **verified** — Persian digits, Jalali dates (`۱۲ مهر ۱۴۰۵، ۱۶:۱۲`), and the platform fee rendered as «۱٬۰۰۰ ریال» from its own `IRR` record with no ÷10 |
+
 
 ---
 
@@ -1732,7 +1756,9 @@ Rules:
 6. **Screen-specific tests** are listed in §32.4; **acceptance** for every screen = `ng build` + `ng test` green, the mobile viewport check at 320/360/390/430 px, and the manual smoke of that screen (§17 items 10–11).
 7. **Persian-only on every migrated screen.** Copy is rewritten or reviewed in the same commit, dates/numbers/amounts go through the Phase 4 pipes and label maps (§24.6c), and the acceptance adds "no Latin UI copy, no English backend `message`, RTL intact at 320 px" (§17 items 14–16, §26.8). A screen whose Persian copy is still pending is not migrated yet — it stays on the legacy template rather than shipping half-translated.
 
-**When legacy CSS can be removed (step 16).** Only after *all* of the following hold: (a) steps 13–15 are merged and their acceptance passed; (b) the 11 template `<link>`s were moved into `angular.json` `styles` in step 11 with the build warning-free; (c) a global search shows no remaining use of template classes (`.row`, `.col-*`, `.card`, `.btn*`, `.table*`, `.form-control`, template JS helpers) outside the legacy stylesheet itself; (d) every migrated screen has been visually checked after removal, including Persian text rendering; (e) IRAN Yekan/Estedad are self-hosted in the **`en-num`** build and declared in `styles/base.css`, because today the vendor `rtl.css` loads the `fa-num` build and is the only thing loading the fonts at all (§24.6e, §27.4). Until then `styles/legacy.css` documents the boundary but the CSS stays loaded.
+**When legacy CSS can be removed (step 16).** Only after *all* of the following hold: (a) steps 13–15 are merged and their acceptance passed; (b) the 11 template `<link>`s leave `src/index.html` — fixed into a bundle, or deleted with the stylesheets (step 11 proved they cannot be bundled as-is: broken `boxicons.css` font paths, ~1.9 MB against the 1 MB `initial` budget) — and `ng build` is warning-free again; (c) a global search shows no remaining use of template classes (`.row`, `.col-*`, `.card`, `.btn*`, `.table*`, `.form-control`, template JS helpers) outside the legacy stylesheet itself; (d) every migrated screen has been visually checked after removal, including Persian text rendering; (e) IRAN Yekan/Estedad are self-hosted in the **`en-num`** build and declared in `styles/base.css`, because today the vendor `rtl.css` loads the `fa-num` build and is the only thing loading the fonts at all (§24.6e, §27.4). Until then `styles/legacy.css` documents the boundary but the CSS stays loaded.
+
+**Step-16 readiness note (found during step 13).** `layouts/auth-layout`, `features/auth/login` and `features/auth/register` are the remaining Bootstrap-marked surfaces outside `/dashboard/**`: they still use template form/button/grid classes. They are not in the steps 13–15 screen list, so they are scheduled **with step 15**; step 16 may not remove `app-legacy.css` until those three have been migrated to the Phase 4 primitives (`app-text-field`, `app-button`, `app-card`) and re-checked at 320–430 px.
 
 ### 26.8 Persian-only and identity migration inventory (existing app) `[plan — added in R3]`
 
@@ -1826,11 +1852,13 @@ These belong in `core/config/app-settings.ts`, not in feature code: default `pag
 |---|---|---|
 | Phase 4 (step 11) | Create `src/styles/{tokens,base}.css` with semantic custom properties on `:root` and mobile base rules. Load them through `angular.json.styles` **after** nothing else changes. | New areas can use tokens; admin visuals unchanged |
 | Phase 4+ | New feature components use only `app-`-prefixed classes + tokens; component styles, `OnPush`. No new use of template/Bootstrap utility classes. | Code review rule |
-| Phase 4 (step 11) | Fix the build warnings by moving the 11 `<link>`s into `angular.json` `styles` (real paths under `public/assets/...`), verifying order, fonts, icons and RTL rendering. Small, isolated, reversible. | `ng build` warning-free; manual visual check of admin + a new page |
+| Phase 4 (step 11) | `[verified — cannot be done without changing assets]` Bundling the 11 stylesheets through `angular.json` `styles` fails: `assets/vendor/fonts/boxicons.css` references `../fonts/boxicons.{eot,ttf,woff,woff2,svg}`, which do not exist (only `../fonts/boxicons/boxicons.*` does), so the Angular CSS resource plugin errors with "Could not resolve"; root-absolute paths (`/assets/css/demo.css`) fail too. The bundle would also add ~1.9 MB of CSS against the 1 MB `initial` error budget. The `<link>`s therefore stay in `src/index.html`, unchanged in order, until step 16. | 11 Beasties "Unable to locate stylesheet" warnings are accepted (inlining stays enabled); no new warning appears |
 | Phase 5 (steps 13–15) | Migrate admin screens one at a time (§26.7); each screen's Bootstrap dependency is deleted with it. | Screen-by-screen visual check |
 | Phase 5 (step 16) | Remove template CSS and `public/assets/vendor/css` + JS helpers when no consumer remains. | Global search proves no remaining class usage after steps 13–15, **and** IRAN Yekan/Estedad are self-hosted in `styles/base.css` as the `en-num` build (today the vendor `rtl.css` loads the `fa-num` build — §24.6e) |
 
-**Containment rules until step 16:** new components must not override global element selectors (`a`, `input`, `table`), must not rely on `.row/.col-*/.card/.btn`, and must scope every rule inside their own component. `styles/legacy.css` is documentation-of-intent only — the actual legacy CSS stays in `index.html` until the warnings are fixed, because moving it twice adds risk for no benefit.
+**Containment rules until step 16:** new components must not override global element selectors (`a`, `input`, `table`), must not rely on `.row/.col-*/.card/.btn`, and must scope every rule inside their own component. `styles/legacy.css` is documentation-of-intent only — the actual legacy CSS stays in `index.html` until step 16, because moving it twice adds risk for no benefit.
+
+**Step 11 finding (verified).** Moving the 11 `<link>`s into `angular.json` `styles` is not a config-only change: `boxicons.css` points at `../fonts/boxicons.*` while the repository only has `../fonts/boxicons/boxicons.*`, so the CSS resource plugin fails (`Could not resolve`), and the combined bundle (~1.9 MB) exceeds the `initial` 1 MB error budget. Fixing the font paths would edit vendored assets that are deleted in step 16 anyway. Decision: keep the 11 `<link>`s in `src/index.html` byte-identical and in order, keep `optimization.styles.inlineCritical` at its default (`true`), and accept the 11 Beasties "Unable to locate stylesheet" warnings until step 16, which either bundles or removes the files. `ng build` remains exit 0 with no warnings of its own.
 
 Also recorded here (not changed in Phase 1): `src/index.html` sets `user-scalable=no, maximum-scale=1.0`, which blocks pinch-zoom and fails accessibility; the mobile viewport policy belongs to the design-system phase (specified in Phase 2, implemented in Phase 4).
 
@@ -2094,9 +2122,9 @@ The programme has seven distinct stages. The names below are canonical in this d
 | **Phase 1** | Target architecture design | this document: structure, boundaries, strategy, roadmap (§21–§36) | 1 | Phase 0 (done) |
 | **Phase 2** | Design System **documentation** | [`FRONTEND_DESIGN_SYSTEM.md`](./FRONTEND_DESIGN_SYSTEM.md) — tokens, primitives, shells, page states, admin shell spec. Nothing executable | — | Phase 1 — **done 2026-12-04** |
 | **Phase 3** | **Structural migration** of the existing Angular app | config single source, model split, `core` moves, layouts, auth hardening, routing hygiene, admin feature move. No new visual language, no tokens, no primitives | 2–10 | Phase 1 architecture (step 1) — **done 2026-12-04** |
-| **Phase 4** | Design System **implementation** | tokens, base CSS, `shared/ui` primitives, `shared/forms`, area shells | 11–12 | Phase 2 document reviewed |
-| **Phase 5** | **Mobile Admin migration** | admin shell, users list/form, sessions, dashboard, platform fee, legacy CSS removal | 13–16 | Phase 4 green + Phase 3 admin move (step 10) |
-| **Phase 6** | Foundation acceptance gate | prompt's acceptance list, full test/build run, mobile viewport proof | 17 | Phases 3–5 |
+| **Phase 4** | Design System **implementation** | tokens, base CSS, `shared/ui` primitives, `shared/forms`, area shells | 11–12 | Phase 2 document reviewed — **done 2026-12-06 (§36.6)** |
+| **Phase 5** | **Mobile Admin migration** | admin shell, users list/form, sessions, dashboard, platform fee, legacy CSS removal | 13–16 | Phase 4 green + Phase 3 admin move (step 10) — **done 2026-12-08 (§36.13)** |
+| **Phase 6** | Foundation acceptance gate | prompt's acceptance list, full test/build run, mobile viewport proof | 17 | Phases 3–5 — **done 2026-12-08 (§36.13)** |
 | **Phase 7** | Product feature implementation | public booking, customer, provider, communication | 18 | Phase 6 |
 
 **Why this order, and how it maps to the mandate.** `FRONTEND_FOUNDATION_PROMPT.md` numbers the design-system *implementation* as Phase 3 and the app restructure as Phase 4. This plan runs the **structural** work first (steps 2–10) because it is mechanical, keeps URLs and behaviour identical, keeps the app shippable at every commit, and does not need the design language at all — while the rule that no token or primitive exists before the design-system document is reviewed is preserved absolutely. Renumbering only the phases that changed makes the sequence explicit instead of leaving "Phase 3" ambiguous between two different kinds of work.
@@ -2135,12 +2163,12 @@ Rules that follow from the map:
 | 8 | Permission union (Q-P1-2 verified — §25.4) | `authenticate.ts`/`permission.service.ts` | `core/permissions` | step 5 | resolver unit tests; direct-grant test flips from pinned-gap to granted | roles-only, direct-only, both and duplicate cases green; 50-test baseline unchanged | revert (behaviour change isolated here) |
 | 9 | Routing hygiene | `app.routes.ts`, `user-form.ts` (`/users` fix), `header.html` (`/profile`), `sidebar-menu.ts` (`settings`, `roles/list`, `permissions/list`), new `not-found` page | routes + `features/admin` | steps 5–7 | route tests: each old path resolves to expected component or 404; `/users` no longer silent | build + tests; manual: unknown URL shows 404 | revert |
 | 10 | Move admin feature | `features/dashboard/**`, `UserService`, `HealthCheck` | `features/admin/**` | steps 3–6 | `user-service.spec.ts` unchanged; admin layout spec; route test that `/dashboard/users/list` still loads `UserList` | build + tests + manual admin smoke (§17 items 10–11) | revert |
-| 11 | Design-system foundation (**Phase 4**) | `src/styles/*`, `shared/ui/*`, `shared/i18n/*`, `shared/pipes/*`, `shared/utils/*`, `core/api/api-error.ts` | tokens, base CSS, Persian type scale, digit/Jalali/money helpers, Persian label maps and error mapping (§24.6c) | step 10 + Phase 2 doc reviewed (§31.6) | primitive component tests; digits/Jalali/money/label-map tests (§32.3 #15); backend-message mapping test (#16) | build + tokens documented; no `| date:` left in new code | revert (additive only) |
-| 12 | Area shells + identity (**Phase 4**) | `layouts/{public,customer,provider}`, `layouts/shell/*`, `core/config/app-identity.ts`, auth-screen chrome copy, `core/auth/area-access.service.ts`, `core/guards/{provider-profile,area-entry}.guard.ts` | new layouts; «کاربن» title/brand constant and Persian auth copy (§26.8) | step 11; Q-P1-1 decides only where the switch control sits | layout specs; probe/guard specs per area (§32.3 #9, #11); identity test (#16) | build + tests + mobile viewport check + §17 items 14–16 on the new shells | revert |
+| 11 | Design-system foundation (**Phase 4**, done) | `src/styles/*`, `shared/ui/*`, `shared/i18n/*`, `shared/pipes/*`, `shared/utils/*`, `core/api/api-error.ts` | tokens, base CSS, Persian type scale, digit/Jalali/money helpers, Persian label maps and error mapping (§24.6c) | step 10 + Phase 2 doc reviewed (§31.6) | primitive component tests; digits/Jalali/money/label-map tests (§32.3 #15); backend-message mapping test (#16) | build + tokens documented; no `| date:` left in new code | revert (additive only) |
+| 12 | Area shells + identity (**Phase 4**, done) | `layouts/{public,customer,provider}`, `layouts/shell/*`, `core/config/app-identity.ts`, auth-screen chrome copy, `core/auth/area-access.service.ts`, `core/guards/{provider-profile,area-entry}.guard.ts` | new layouts; «کاربن» title/brand constant and Persian auth copy (§26.8) | step 11; Q-P1-1 decides only where the switch control sits | layout specs; probe/guard specs per area (§32.3 #9, #11); identity test (#16) | build + tests + mobile viewport check + §17 items 14–16 on the new shells | revert |
 | 13 | Admin mobile shell (**Phase 5**) | `layouts/admin-layout/*`, reuse of `layouts/shell/{app-bar,bottom-nav}` | same URLs | step 12 | layout spec; every `/dashboard/**` route still resolves | build + tests; all admin destinations reachable at 320 px; no horizontal overflow | revert (legacy chrome restored) |
 | 14 | Admin users — list + form (**Phase 5**) | `features/admin/users/{list,form}`, `shared/ui` list/filter/field primitives | same routes and guards | step 13 | list query params/search/filter; form payload per mode; `400`/`409` mapping (§32.4) | build + tests + viewport check + manual smoke of list and all three form modes | revert screen |
 | 15 | Admin sessions, dashboard, platform fee (**Phase 5**) | `features/admin/{sessions,dashboard,platform-fee}` | same routes; fee screen new | step 14 | revoke + refetch; health contract; fee GET/PUT payload + `403` state (§32.4) | build + tests + viewport check + manual smoke | revert screen |
-| 16 | Legacy CSS removal (**Phase 5 close**) | `src/index.html`, `angular.json` `styles`, `public/assets/vendor/css` | — | steps 11, 14, 15 + global grep (§26.7) | build warning-free; no template class usage remains | global search proves no consumer; every migrated screen re-checked after removal | revert commit (CSS restored) |
+| 16 | Legacy CSS removal (**Phase 5 close**) | `src/index.html`, `angular.json` `styles`, `public/assets/vendor/css` | — | steps 11, 14, 15 + the auth screens (`auth-layout`, `login`, `register`) migrated with step 15, + global grep (§26.7) | build warning-free; no template class usage remains | global search proves no consumer; every migrated screen re-checked after removal | revert commit (CSS restored) |
 | 17 | Foundation acceptance gate (**Phase 6**) | — | — | steps 2–16 | §32.1 baseline + §32.3 suites | the mandate's acceptance list: build, login, refresh, credentials, expiry, permissions, user management, admin reachability, 320/360/390/430 px, no desktop fork, plus the Persian-only/RTL/identity audit (§17 items 14–16) — reported with exact results | n/a |
 | 18 | Product features (**Phase 7**) | `features/public-booking`, `customer`, `provider`, `communication` | new | step 17; each feature additionally waits for its own answer (§31.6) | per-feature service + component tests (§32) | feature-by-feature acceptance with the manual checklist | per-feature revert |
 
@@ -2585,3 +2613,504 @@ Steps 2–10 of §31.3 are implemented. The app is the same product with the tar
 Verification: `npx ng build` (production configuration, `fileReplacements` active) exit 0; `npx ng test --watch=false` → **17 files / 66 tests, exit 0** (54 after step 2; +2 auth-union, +3 interceptor single-flight/retry/logout, +3 header gate, +2 layout logout, +2 permission-registry tests). No browser, screenshot or live-API flow was exercised; the manual checklist in §17 remains outstanding.
 
 **Phase 1 ends here; Phase 2 is recorded in §36.4 and the Phase 3 structural migration in §36.5.**
+
+### 36.6 Phase 4 progress — design-system implementation (steps 11–12)
+
+Steps 11 and 12 of §31.3 are implemented. Phase 4 ends at the step-12 gate; nothing under `/dashboard/**` was restyled and the legacy vendor CSS still loads as `<link>`s.
+
+| Step | Result |
+|---|---|
+| 11 | `styles/{tokens,base,legacy}.css` behind the `styles.css` layer order; 15 content primitives (button, icon-button, field, text-field, textarea, select, checkbox, toggle, card, list-item, badge, chip, segmented, avatar, amount) and 8 state/overlay primitives (spinner, skeleton, empty/error/forbidden state, sheet, dialog, snackbar); `shared/{i18n,pipes,utils,forms}`; `core/api/api-error.ts`; 6 spec files. 234 tests / 34 files at the end of the step. |
+| 12 | `core/config/app-identity.ts` + `AppTitleStrategy`; `layouts/shell/{app-bar,bottom-nav,shell-frame,account-sheet}`, `shared/directives/safe-area.ts`, `styles/shell.css`; `layouts/{public,customer,provider}`; `core/auth/{area-access.service,area-access.models,area-paths,area-entry}.ts`; `core/guards/{provider-profile,area-entry}.guard.ts` and the any/all permission guards; dev-only `/dev/design-system` gallery with four tab routes. |
+
+**Step 12 decisions and boundaries**
+
+1. **Identity.** `APP_IDENTITY` is the only brand source. `AppTitleStrategy` renders «{page} | کاربن» for a titled route and «کاربن» for a route without one; `index.html` keeps «کاربن» as the static fallback (§18.1). Feature templates contain no literal brand: the auth headings interpolate `APP_IDENTITY.displayName`.
+2. **Root component.** `App` no longer holds a `title` signal, so no project name (`Store`, `Store.Frontend`) remains in it; it renders the outlet plus the one app-wide `app-snackbar`. The identity reaches the document from `index.html` and the title strategy, not from a dead field.
+3. **Auth copy.** «ورود به کاربن», «برای مشاهدهٔ نوبت‌ها و مدیریت حساب وارد شوید.», «ساخت حساب در کاربن», «قبلاً حساب ساخته‌اید؟»; template CSS, form fields, captcha flow and API contracts are untouched.
+4. **Shells.** `app-app-bar` and `app-bottom-nav` share the §5.8 frosted recipe (solid fallback first, frosted inside `@supports`, reduced-transparency fallback). `app-shell-frame` owns the single scroll region, reserves both bar heights, applies `appSafeArea`, and exposes `visualViewport` as `--app-keyboard-inset`. The bottom nav renders nothing for an empty or fully permission-filtered item list.
+5. **Area access.** `AreaAccessService` probes `GET admin/ServiceProvider/GetMyProfile` once per session, caches `provider`/`customer-only`/`forbidden`, treats a network failure as retryable `error`, and clears on any session change (including a logout that emits only `null`). A `404` is `customer-only`, never an error; the probe request carries a new `SILENT_HTTP_ERRORS` context token so the global toast interceptor stays silent for it.
+6. **Guards.** `providerProfileGuard`: `200` allows (an inactive profile included), `404` redirects to `/provider/onboarding`, `403` denies with the permission toast, a network error does not deny. `postLoginPath()`/`sanitizeReturnUrl()` accept only single-slash internal paths under `/customer`, `/provider`, `/dashboard`, `/p`, and reject protocol-relative, scheme, `javascript:`, control-character and traversal forms. `hasAnyPermissionGuard` / `hasAllPermissionsGuard` are additive; `hasPermissionGuard` keeps its signature and `/dashboard/index` redirect.
+7. **Not routed yet.** The public, customer and provider layouts are built and tested, but `/customer/**` and `/provider/**` routes arrive with Phase 7; the guards and layouts are therefore covered by unit/component tests only, and an authenticated account still lands on `/dashboard/index` because login navigation was intentionally not changed.
+8. **Dev gallery.** `/dev/design-system` (colours, typography, components, states) uses the real shell. `angular.json` `fileReplacements` swaps `design-system.routes.ts` for `design-system.routes.production.ts`, which returns `[]`: a production build has neither the route nor a gallery chunk (verified in `dist/`).
+9. **Part-4 fresh-eyes.** `app-sheet`'s unused `variant` input was deleted (content shape differs, the panel had no branch), and sheet/dialog now share `bindOverlay()` in `shared/ui/overlay/overlay.ts` for the scroll lock, initial focus, Tab trap, Escape and focus restore.
+
+**Verification (2026-12-06):** `npx ng build` exit 0 with the 11 known legacy-stylesheet warnings and no `design-system` chunk; `npx ng test --watch=false` → 42 files / 290 tests, exit 0; both `npx tsc -p tsconfig.{app,spec}.json --noEmit --noUnusedLocals` runs exit 0; token/RTL grep audit clean. Not done: no browser, screenshot or live-API run — the 320/360/390/430 visual check and the §17 items 14–16 audit of the shells remain manual.
+
+**Still open:** Q-P1-1 (switch placement is implemented as the account sheet per §10.1; the post-login default stays `/customer/bookings`), Q-P1-3, Q-P1-10, Q-P1-11, and the Phase 3 questions that never blocked a step.
+
+### 36.7 Phase 4 visual craft pass — iOS 18 surface (2026-12-07)
+
+The step-12 gallery was reviewed in a live browser and read as a wireframe: the
+vendored template's unlayered CSS was outranking every `@layer`, so new screens
+painted Tahoma on a grey canvas with default buttons, and the icon fonts 404'd.
+This pass fixes the cause and raises the surface to the craft skill
+(`agents/skills/ios-modern-persian-ui-craft/SKILL.md`). No route, DTO, guard,
+permission, auth or `/dashboard/**` screen changed.
+
+1. **Cascade.** The eleven template stylesheets are no longer `<link>`s. They are
+   imported from `public/assets/css/app-legacy.css` into `layer(app.legacy)`, and
+   the order is `app.tokens, app.base, app.legacy, app.components, app.utilities`
+   (declared in `index.html` and `styles.css`). Legacy sits **above** `app.base`
+   so the admin keeps its exact rendering, and **below** `app.components` so
+   every primitive outranks it without `!important`. `styles/modern.css` is the
+   only unlayered file: scoped to `.app-modern-root` (carried by
+   `app-shell-frame`) it re-asserts the font family and heading colour that the
+   template sets with direct element selectors. Side effects: the 11 build
+   warnings are gone, and the inline safe area is now composed inside
+   `app-shell-frame` instead of a `padding-inline` utility that silently zeroed
+   the page padding.
+2. **Icons.** New `shared/ui/icon/` (`app-icon`): 33 semantic names, hand-drawn
+   24 × 24 outlines (`stroke-width: 1.75`, round caps/joins), decorative by
+   contract. Every `shared/ui/*`, `layouts/shell/*`, customer/provider layout and
+   gallery icon now uses it; `boxicons` remains only for the unmigrated admin.
+3. **Tokens and primitives.** Carbon `#111113`, Accent Blue `#0071E3`
+   (`#0062C4` for small accent text), grouped `#F2F2F7` canvas, `--app-radius-control`
+   14 px, `--app-radius-lg` 18 px, `--app-radius-sheet` 28 px, whisper-soft
+   elevation, iOS spring easing, `--app-control-height` 50 px. Controls: soft
+   filled fields with a white focus surface and 3 px halo, iOS toggle (51 × 31,
+   `#34C759`), iOS segmented (soft track, elevated white thumb), 50 px carbon CTA
+   with specular depth and `scale(0.97)`, 78 % frosted bars with
+   `saturate(180%) blur(20px)`, 28 px sheet with a `#D1D1D6` handle and blurred
+   backdrop. Control leading is 1.3; prose stays 1.7.
+4. **Showcase.** Added the fifth tab «نمونه صفحه» (`sample/`), a realistic booking
+   screen composed only of shipped primitives: provider card with avatar, grouped
+   appointment details, Jalali date, provider-local time, status badges, slot
+   chips, Toman `app-amount` and a sticky CTA that clears the bottom nav.
+   The gallery defaults to it.
+
+**Verification (2026-12-07):** `npx ng build` exit 0 with **one** known warning
+(`Unable to locate stylesheet: …/assets/css/app-legacy.css` — the critical-CSS
+inliner resolves `<link>`s from the project root, and this is a public asset that
+is copied to `dist/browser/assets/css/` and served at runtime; the previous
+11-warning set is gone) and no gallery chunk; `npx ng test --watch=false` → 43 files / 295 tests, exit 0 (new
+`icon.spec.ts`; icon-name and DOM assertions updated where markup moved on
+purpose); both `tsc --noEmit --noUnusedLocals` runs exit 0. Live dev server at
+`http://127.0.0.1:4210/dev/design-system`: computed `font-family` is
+`"IRAN Yekan", Estedad, Tahoma, sans-serif` on the shell, headings and control
+labels (no Tahoma fallback), Latin digits still render Latin (en-num face), CTA
+50 px / 14 px, cards white on `#F2F2F7`, chips and toggles in their iOS states,
+no horizontal overflow at 320 or 390 px, and the network log contains no 404 for
+any icon or font request. Not done: a full 320/360/390/430 review of every
+primitive on a physical device; `/customer/**` and `/provider/**` remain
+unrouted until Phase 7.
+
+### 36.8 Phase 5 step 13 — admin mobile shell (2026-12-07)
+
+`AdminLayout` now composes `app-shell-frame`: a frosted app bar with the active
+route's `title`, a 44 × 44 menu trigger (`aria-label`, `aria-expanded`,
+`aria-controls="admin-drawer"`) and a start-side drawer at `--app-z-sheet`. The
+legacy `Sidebar`, `Header`, `Header`'s spec and `sidebar-menu.ts` are deleted, and
+so is the last `.logo-style` rule.
+
+- **Navigation is data.** `admin-menu.ts` holds the three existing destinations
+  (`/dashboard/index`, `/dashboard/users/list`, `/dashboard/user/sessions`) with
+  the same Persian labels and the same `PERMISSIONS.*` checks; `/dashboard/platform-fee`
+  is deliberately absent until step 15 creates that route.
+- **Overlay plumbing is shared.** `AdminDrawer` calls `bindOverlay` for scroll
+  lock/restore, initial focus, the Tab trap, Escape and focus restoration to the
+  trigger; it also closes on navigation (its own `NavigationEnd` subscription)
+  and on a backdrop tap, and locks nothing while closed.
+- **Identity.** The drawer brand is `APP_IDENTITY.displayName`, the footer shows
+  the signed-in person's avatar (initials, or the neutral person glyph when the
+  session carries no name — never a Latin `'U'`) and «خروج از حساب», which stops
+  the hub and then calls the unchanged logout contract.
+- **App-bar API fix.** Actions are now `TemplateRef` inputs
+  (`[leadingAction]`, `[pageAction]`) instead of attribute slots. A camelCase
+  attribute selector can never match a re-projected node inside `app-shell-frame`
+  (the DOM lowercases attribute names), so `appBarAction` had never rendered any
+  content — the customer/provider account button was silently dropped. Both
+  layouts were moved to `[pageAction]`.
+
+**Verification (2026-12-07):** `npx ng build` exit 0 (the one documented
+`app-legacy.css` inliner warning); `npx ng test --watch=false` 43 files / 315
+tests green (17 `AdminLayout`, 10 `AdminDrawer`); both `tsc --noEmit
+--noUnusedLocals` runs exit 0. Live at `/dev/admin-shell` (dev-only preview route,
+absent from production through the gallery's file replacement): trigger 44 × 44
+with `aria-label="منوی مدیریت"`, `aria-expanded` false→true, drawer 320 px on the
+inline start (269 px at 320 px), full height, `role="dialog"`, `aria-modal`,
+focus on the panel, body scroll locked while open and released on Escape, brand
+«کاربن», no horizontal overflow at 320/360/390/430 px (document scrollWidth equals
+the viewport at each), app bar 57 px, page padding 12 px below 360 px.
+Not verified live: the migrated shell around the real `/dashboard/**` screens,
+which need a session (`authenticateGuard`); route resolution for all three
+destinations is covered by the layout spec instead.
+
+### 36.9 Phase 5 step 14 — users list and form (2026-12-07)
+
+**Shell width.** The canvas was full-bleed on a phone but unbounded on a wide
+preview, and the bar, list and sheet did not agree on a column. One token,
+`--app-layout-max-inline-size: 480px`, is now applied identically to
+`app-shell-frame` (`100%` up to the cap, centred), `app-app-bar`,
+`app-bottom-nav` and the `app-sheet` panel. The horizontal inset stays single
+source: 16 px (12 px at ≤ 360 px) from the shell only — the migrated pages add
+vertical rhythm and no inline padding. §7.2 documents both rows.
+
+**Users list** (`features/admin/users/list`). The `DataList` table is gone. Rows
+are `app-list-item`s in a grouped `app-card` (name + avatar initials, phone in
+Persian digits, Jalali date as meta, status badge), with a debounced search field
+(`300 ms`), filters/sort in an `app-sheet`, removable chips for active filters,
+and «بارگذاری بیشتر» with the explicit «همهٔ موارد نمایش داده شد» end state.
+One row action sheet holds مشاهده / ویرایش / پایان دادن به نشست‌ها /
+غیرفعال‌سازی or بازگردانی / حذف, each behind its existing `PERMISSIONS.*` check
+(read at click time, so a late permission payload cannot cache a wrong answer).
+Delete, disable and revoke go through the destructive `app-dialog` (cancel
+focused), then refetch and `SnackbarService`. Skeleton, first-use and no-results
+empty states, error+retry and the `403` forbidden state are all wired.
+
+Requests go through `buildGridifyParams`: `filter` (`field=*value`), `orderBy`,
+`page`, `pageSize` — the same names the desktop sent. Sort is now encoded in
+Gridify's own form (`-createdAt` for descending) instead of `createdAt desc`,
+which is the util's documented encoding and is accepted by the same endpoint.
+
+**Users form** (`features/admin/users/form`). Create/edit/view on their existing
+URLs. A detail page has no drawer trigger: `AdminPageChrome` (new, layout-level)
+lets the page set the app bar's back link to `/dashboard/users/list` and, on the
+list, its single create action; ownership is tracked so the outgoing page cannot
+clear the incoming page's chrome. One field per row on a white card (name,
+family name, phone `tel`/`ltr`, national code `numeric`/`ltr`, optional email,
+password only when creating), `normalizeDigits()` on blur and again before
+validation, a sticky carbon submit that follows the shell's keyboard inset, and a
+read-only card in view mode with Persian digits and a Jalali timestamp.
+
+Contract unchanged: `CreateUserRequest` (with `meliCode`) and `UpdateUserRequest`
+(id + fields), `nationalCode` read on load, password `required` + `minLength(8)`
+in create mode. `400` → «اطلاعات ارسال‌شده معتبر نیست.», `409` → the refresh hint;
+no English backend text reaches the UI.
+
+The Phase-4 email placeholder (`example@example.com`) is gone; placeholders and
+hints are Persian.
+
+**Review harness.** `/dev/users/{list,create,view/:id}` renders the real
+components inside `AdminLayout` with fixture data and a per-route service/auth
+stub, because `/dashboard/**` needs a live session. It lives in
+`design-system.routes.ts`, which production replaces with an empty module.
+
+**Verification (2026-12-07).** `npx ng build` exit 0 (one documented
+`app-legacy.css` inliner warning); `npx ng test --watch=false` 45 files / 345
+tests green (17 users-list, 10 user-form, 8 user-service, plus the route specs);
+both `tsc --noEmit --noUnusedLocals` runs exit 0; no Bootstrap/template class
+remains under `features/admin/users/**`. Live at `/dev/users/list`:
+`document.scrollWidth === clientWidth` at 320/360/390/430 px (305/360/390/430),
+card width = viewport − 2 × the single inset, no clipped row title or meta; at
+900 px the shell, app bar and sheet are all 480 px wide at the same offset
+(210 px). Row action sheet lists only permitted actions, the destructive dialog
+opens with focus on cancel, and the sheet closes before the dialog opens.
+Not verified: the same screens against the real API and a signed-in session
+(`authenticateGuard`), which the harness cannot stand in for.
+
+### 36.10 Phase 5 step 15 (part 1) — sessions, health, platform fee (2026-12-08)
+
+**Pre-fixes.** The admin drawer now shares the shell's column: its panel is
+positioned with `max(0px, calc((100vw - var(--app-layout-max-inline-size)) / 2))`
+on the inline start, so it is flush to the screen at 320–430 px and aligned to
+the centred 480 px column above that (measured at 900 px: shell 210–690, panel
+right edge 690). Gridify sorting went back to the desktop's encoding —
+`buildGridifyOrderBy` emits `<field> asc|desc` (`createdAt desc`), direction
+always explicit — so the list query string is byte-identical to the pre-migration
+screen; the util spec and the users-list spec assert the new form.
+
+**Sessions** (`features/admin/sessions/list`). Same URL, same guard, same
+`UserService.getUserSessionsByUserId` / `revokeSession`. The table is a grouped
+card of `app-list-item`s: a Persian device description derived from the stored
+user agent («کروم · ویندوز»), the origin with Persian digits, and the sign-in
+instant in Jalali date-time. Revoke is the documented two-step flow — row →
+`app-sheet` action → destructive `app-dialog` with §17.4 copy — and never
+`window.confirm`; success refetches and reports through `SnackbarService`. The
+backend answers **404** when the user has no active session
+(`GetUserSessionsByUserIdHandler`), so 404 renders the empty state rather than
+an error; 403 renders `app-forbidden-state`.
+
+**Health dashboard** (`features/admin/dashboard`). Renders only
+`HealthCheckService.getHealthChecks()`: one overall card (aggregate status +
+newest reported time) and one row per reported entry, deduplicated by name —
+which matches the registration in `HealthCheckExtensions` (one entry per check:
+sql-server, disk-space, server-memory, redis). Status text is mapped to Persian
+with its tone; an unknown status reads «نامشخص» instead of a guessed value. The
+service's `duration` is shown as «۱۲ میلی‌ثانیه»; no counter, total or metric is
+computed anywhere. Skeleton, empty and error+retry states are wired.
+
+**Platform fee** (`features/admin/platform-fee`, new). Contract verified against
+the backend source, not the guide: `PlatformBookingFeeDTO(Amount, Currency,
+UpdatedAt)` and `UpdatePlatformBookingFeeBody(Amount, Currency)` on
+`api/v1/admin/platform-booking-fee`, with policies `perm:platformBookingFeeGet` /
+`perm:platformBookingFeeUpdate`. The two permission strings are added to
+`PERMISSIONS`; the route is `/dashboard/platform-fee` behind
+`hasAnyPermissionGuard([...])`; the drawer row is SuperAdmin-visible because the
+menu now supports an any-of `permissions` set.
+
+The screen renders the stored amount through `app-amount` with the **record's own
+currency** and no ÷10 (`1000 IRR` → «۱٬۰۰۰ ریال»), plus `updatedAt` in Jalali. The
+edit form exists only with `platformBookingFeeUpdate`: an `app-text-field`
+(`numeric`, `dir="ltr"`) normalised with `normalizeDigits()` at submit and an
+`app-select` whose option values are the raw `IRT`/`IRR` codes with Persian
+labels. A save `PUT`s `{ amount, currency }` and then **re-reads with GET**; there
+is no optimistic value. `403` → `app-forbidden-state`, `409` → inline conflict
+banner with «بارگذاری مجدد», `400` → the mapped Persian message (the fee messages
+are in `KNOWN_MESSAGES`), other failures → snackbar.
+
+**Verification (2026-12-08).** `npx ng build` exit 0; `npx ng test --watch=false`
+49 files / 373 tests green (7 sessions, 7 health, 9 fee component, 2 fee service,
+2 drawer visibility, plus the updated util/permission/route specs); both
+`tsc --noEmit --noUnusedLocals` runs exit 0; no legacy Bootstrap class remains
+under `features/admin/**`. Live at `/dev/admin/{sessions,health,platform-fee}`
+(fixture harness, since the real routes need a session): rows, sheet, destructive
+dialog (cancel focused), fee value «۱٬۰۰۰ ریال», no horizontal overflow at
+320/360/390/430, and the drawer aligned to the 480 px column at 900.
+Not verified: these screens against the live API and a signed-in SuperAdmin —
+the harness supplies fixtures, so real `403`/`409` responses and the real health
+payload were not exercised end to end.
+
+### 36.11 Phase 5 step 15 (part 2) — auth layout, login, register (2026-12-08)
+
+**Half-spaces from part 1.** Scanned every `.ts`/`.html` under `src/app` for the
+common compounds written without U+200C (`می`/`نمی` + verb, «میلی‌ثانیه»): none.
+«خارج می‌شود», «میلی‌ثانیه», «هم‌زمان» and «می‌بینید» already carry the half-space,
+so no part-1 string needed a fix.
+
+**Auth layout** (`layouts/auth-layout`). The legacy full-viewport flex box is gone.
+The layout is one column: the 480 px `--app-layout-max-inline-size` cap, a single
+source of inline padding (16 px, 12 px at ≤ 360 px), `--app-safe-top`/`-bottom`
+insets, and the product wordmark from `APP_IDENTITY.displayName` — never a literal
+(§18.1). It carries `.app-modern-root` on its host, so the modern canvas and
+typography win the cascade without `app-shell-frame`: the auth funnel has no app
+bar, no bottom nav and no drawer (§7.5), so composing the shell would add chrome
+the area does not have.
+
+**Login** (`features/auth/login`). Contract unchanged: `ngOnInit` →
+`generateCaptcha()`, `POST admin/Authentication/LoginWithPassword` with
+`{ phone, password, rememberMe, captchaId, captchaAnswer }`, `rememberMe` default
+`true`, `minLength(8)` on the password. The screen is now an `app-card` with
+`app-text-field` (`tel`/`password`/`numeric`, `dir="ltr"` on the technical values),
+`app-checkbox`, and one full-width charcoal `app-button` that keeps its box while
+loading and cannot be pressed twice (a `submitting()` guard in addition to the
+button's own disabled state). The captcha renders in an inset well next to a
+44 × 44 `app-icon-button` (`refresh`, aria-label «دریافت کد امنیتی جدید»); a failed
+captcha request reports inline instead of through a toast. Digits are normalized
+with `normalizeDigits()` before validation and before the payload — on submit and
+on the phone field's blur — so Persian digits are accepted and Latin digits are
+sent. Errors are `toApiErrorMessage()` output (never the English backend text) and
+validation copy is Persian in the field's reserved message slot. A failed attempt
+requests a fresh captcha, as before. Navigation uses a `sanitizeReturnUrl()`-checked
+`returnUrl` when present and `/dashboard/index` otherwise (until Phase 7); success
+feedback moved from `ToastService` to the app-wide `SnackbarService`, which is
+already hosted at the root.
+
+Because §6.3 says "disabled is for not yet valid, a failing submit sends and shows
+the error", the submit is no longer disabled while the form is invalid: it marks
+the fields touched and surfaces their Persian messages.
+
+**Register** (`features/auth/register`). Same treatment with
+`POST admin/Authentication/Register` and the unchanged fields
+`{ firstName, lastName, phone, password, captchaId, captchaAnswer }`, returning to
+`/auth/login` on success. The password-match rule is a group validator
+(`passwordMismatch`) surfaced on the confirmation field's error slot, so the mismatch
+message is announced once, in place, instead of a detached paragraph. Phone and
+captcha digits are normalized at the same boundary; names are trimmed on submit.
+
+**Verification (2026-12-08).** `npx ng build` exit 0 (the known
+`Unable to locate stylesheet: D:\assets\css\app-legacy.css` warning only);
+`npx ng test --watch=false` 49 files / 383 tests green — the auth slice grew from
+7 to 17 specs: auth layout 3, login 8 (captcha load + refresh, exact payload with
+Persian digits normalized on the wire, `rememberMe` off, short-password validation,
+loading state without a second submit, validated `returnUrl`, rejected external
+`returnUrl`, mapped Persian error), register 6 (captcha, exact payload, mismatch,
+short password, navigation, mapped error). Both `tsc --noEmit --noUnusedLocals`
+runs exit 0.
+
+Live on the dev server: `/auth/login` and `/auth/register` at 320/360/390/430 px
+have no horizontal overflow (`scrollWidth === clientWidth`, no element past the
+viewport) — card widths 281/321/343/383 px with 12 px inline padding up to 360 px
+and 16 px above it; every register field is 309 px at 390 px and the page scrolls
+(1145 px) instead of clipping; at 900 px the column is exactly 480 px, 210–690.
+The captcha well was exercised with a synthetic 400 × 120 image: it renders
+167 × 50 px inside the 247 px well at 320 px with no overflow. The console shows
+no Angular errors; the only failures are the captcha request's
+`ERR_CERT_AUTHORITY_INVALID` because no backend is reachable from the dev server.
+
+**Legacy boundary, before step 16.** No Bootstrap/Sneat class remains under
+`layouts/auth-layout/**` or `features/auth/**` (the only match anywhere is the
+guard assertion inside `auth-layout.spec.ts`), and `src/app/**` outside
+`shared/components/**` has none at all. `shared/components/data-list` has **zero**
+consumers (as is `shared/components/permission`), and `window.confirm` appears
+only in a comment. `app-legacy.css` and
+`public/assets/vendor/**` are still present and still loaded — removing them, the
+now-unused `shared/components/data-list`, and the `ToastService` plumbing is
+step 16.
+
+Not verified: sign-in and registration against the live API (the captcha request
+cannot reach it from the dev server), so real `400`/`401` responses, a real captcha
+image and the post-login redirect into `/dashboard/**` were not exercised end to
+end; the client behaviour is covered by the stubbed specs above.
+
+### 36.12 Live frontend ↔ backend integration — diagnosis (2026-12-08)
+
+**Symptom.** With the API running on `https://localhost:7071`, `/auth/login` never
+reached it: the captcha request failed and the screen showed «اتصال اینترنت برقرار
+نیست.», which hid the real cause (`status: 0` is what the browser reports for any
+blocked request).
+
+**Cause 1 — the dev origin was not the allowed origin.** The checked-in CORS
+policy allows exactly `http://localhost:4200`, and the dev server was running on
+`http://127.0.0.1:4210`. Measured against the live API:
+
+| Request | Origin | Result |
+|---|---|---|
+| `POST GenerateCaptcha` | `http://localhost:4200` | `200` + `Access-Control-Allow-Origin: http://localhost:4200` + `Allow-Credentials: true` |
+| `POST GenerateCaptcha` | `http://127.0.0.1:4210` | `200` with **no** `Access-Control-Allow-Origin` → the browser discards it |
+| `OPTIONS LoginWithPassword` | `http://127.0.0.1:4210` | `204`, no CORS headers |
+| `OPTIONS LoginWithPassword` | `http://localhost:4200` | `204` + `Allow-Origin`, `Allow-Methods: POST`, `Allow-Headers: content-type`, `Allow-Credentials: true` |
+
+Because the policy is an exact allow-list, `127.0.0.1` and `localhost` are
+different origins: the API answers, the browser drops the response. Using a
+different **port** breaks it the same way.
+
+**Cause 2 — the Kestrel development certificate.** Earlier runs logged
+`net::ERR_CERT_AUTHORITY_INVALID` for every API call, i.e. TLS was rejected before
+CORS was even evaluated. The certificate served on `:7071` is
+`CN=localhost` self-signed (SHA-1 `4C4D38BAD3…B106EC`, valid to 2027-07-20);
+`dotnet dev-certs https --check --trust` now reports it as trusted, and this
+browser loads `https://localhost:7071/swagger/index.html` and its XHRs without a
+prompt. Nothing in the SPA can or should bypass this: the fix is trusting the dev
+certificate once, not weakening verification.
+
+**Fix applied (frontend only, no backend change).** `angular.json` → `serve`
+options pin `host: "localhost"`, `port: 4200`, so `npm start` / `ng serve` always
+bind the origin the backend allows. No API code changed: `environment.apiOrigin`
+stays `https://localhost:7071`, `withCredentials` stays unconditional, and the
+cookie contract is untouched.
+
+**Verified end to end in the browser on `http://localhost:4200` (2026-12-08).**
+`POST GenerateCaptcha` → `200`; a real captcha was read from the rendered image and
+entered; `OPTIONS LoginWithPassword` → `204`, `POST LoginWithPassword` → `200` with
+`access_token`/`refresh_token` (`path=/; secure; samesite=none; httponly` — the
+cross-site shape the production topology needs); `GET admin/Users/
+GetUserWithRolePermissions` → `200` with the cookie; the app navigated to
+`/dashboard/index`; `/hubs/notifications` negotiate → `204` + `200` and the socket
+connected on `wss://localhost:7071`; `/health-ui-api` → `200`. A full page reload
+kept the session on `/dashboard/index`, so the third-party `Secure`/`SameSite=None`
+cookies are stored and replayed.
+
+Backend contract confirmed read-only: `LoginBody` is
+`{phone, password, rememberMe, captchaId, captchaAnswer}` and the `200` body is
+`{data: {accessToken, refreshToken}, isSuccess, status, message, errors}`, which is
+exactly what `AuthenticateService.login` consumes before
+`fetchUserWithRolePermissions()`.
+
+**Not verified.** Registration against the live API (it writes a user row, so it
+was left alone), payment/callback flows, and any non-development host. Nothing in
+this section changes step 16: legacy CSS removal is still independent of the dev
+origin.
+
+### 36.13 Phase 5 step 16 and Phase 6 step 17 — legacy removal and acceptance gate (2026-12-08)
+
+**Fonts were relocated before anything was deleted.** The six `en-num` faces that
+`styles/base.css` declares left the vendor bundle for permanent, family-scoped
+paths, and only then did `public/assets/vendor/**` go:
+
+| From | To |
+|---|---|
+| `public/assets/vendor/fonts/farsi-fonts-en-num/iran-yekan-{400,500,700}.{woff2,woff}` | `public/assets/fonts/iran-yekan/` |
+| `public/assets/vendor/fonts/farsi-fonts-en-num/estedad-{400,500,700}.{woff2,woff}` | `public/assets/fonts/estedad/` |
+
+The six `@font-face` URLs in `src/styles/base.css` now point at
+`/assets/fonts/<family>/…`. The `fa-num` variants were **not** carried over: the
+face must never remap digits (§24.6e). The template bundle shipped no
+licence/attribution file, so none could be moved; `public/assets/fonts/SOURCE.md`
+records provenance, weights and the obligation to add the upstream licence before
+redistribution.
+
+**Deleted in step 16.**
+
+- `src/index.html`: the `<link>` to the legacy stylesheet, the two template
+  helper scripts (`assets/vendor/js/helpers.js`, `assets/js/config.js`), the
+  template `<html>` classes and the `data-theme` / `data-assets-path` /
+  `data-template` attributes, and `app.legacy` from the `@layer` declaration.
+- `public/assets/vendor/**` (all CSS incl. the 11 template stylesheets,
+  `boxicons` / `fontawesome` / `flag-icons` / both farsi font builds, vendor JS
+  and libs), `public/assets/css/app-legacy.css`, `public/assets/css/demo.css`,
+  `public/assets/js/{config,helpers}.js`,
+  `public/assets/fonts/IRANSans-web.woff`,
+  `public/assets/fonts/IranianSansRegular.ttf`.
+- `src/app/shared/components/data-list/**` and
+  `src/app/shared/components/permission/**` — both verified consumer-free
+  (grep guard run before the `rm`, and no barrel exported them) — which leaves
+  `src/app/shared/` without a `components/` directory.
+- `src/styles/legacy.css` (the documentation-only boundary) and
+  `src/styles/modern.css`.
+
+**Cascade.** `src/styles.css` declares
+`@layer app.tokens, app.base, app.components, app.utilities` and imports only
+`tokens.css`, `base.css`, `shell.css`. `modern.css` was unlayered only to
+out-specify template element rules, so its `.app-modern-root`
+typography/canvas/colour block is folded into `@layer app.base`, where component
+styles still override it and no `!important` was needed.
+
+**Favicon defect found while checking for 404s.** `index.html` pointed at
+`assets/img/favicon/favicon.ico`, which never existed in `public/` (the file is
+`public/favicon.ico`), so every load 404'd. The href is now `favicon.ico`.
+
+**Kept deliberately — `ToastService` is not dead code.** `ToastService`,
+`toastInterceptor` and `provideToastr` stay: they are live (permission and
+provider-profile guard denials, HTTP status → message mapping), and their
+stylesheet comes from `node_modules/ngx-toastr/toastr.css` through `angular.json`,
+not from the deleted vendor tree. Removing them would delete behaviour, not
+legacy.
+
+**One gate fix.** The dashboard's check-name map had no Persian label for the
+backend probe named `Endpoint` (the `Store WebApi` group's own `/health` check),
+so Latin leaked into the UI; it now maps to «نقطهٔ پایانی», and the screen has
+zero Latin words.
+
+**Commands, all after the final edit.**
+
+| Command | Result |
+|---|---|
+| `npx ng build` | **exit 0, 0 warnings** — the Beasties "Unable to locate stylesheet" warning left with the `<link>`; no dev/showcase chunk in the bundle |
+| `npx ng test --watch=false` | **49 files / 383 tests passed**, exit 0, no assertion changed |
+| `npx tsc -p tsconfig.app.json --noEmit --noUnusedLocals` | exit 0 |
+| `npx tsc -p tsconfig.spec.json --noEmit --noUnusedLocals` | exit 0 |
+| `grep -rniE "app-legacy\|assets/vendor\|boxicons\|data-list\|window.confirm" src` | no matches; no Bootstrap/Sneat utility class in any template either |
+
+**Live verification in the browser (`http://localhost:4200` → `https://localhost:7071`).**
+
+| Screen | Result |
+|---|---|
+| `/dashboard/index` | live cards only (no invented counters): «وضعیت کلی سامانه ناسالم», «نقطهٔ پایانی»، «فضای دیسک»، «ردیس»، «حافظهٔ سرور»، «پایگاه داده», Jalali «آخرین بررسی: ۱۷ آذر ۱۴۰۵، ۲۲:۲۹» |
+| `/dashboard/users/list` | four real users, Persian digits and Jalali dates; «فیلترها و ترتیب» sheet opens with Persian options and applying «قدیمی‌ترین» re-queried `orderBy=createdAt asc` (`200`), reordered the rows and showed the chip «تاریخ ایجاد · صعودی» |
+| row action sheet → `/dashboard/users/view/1` | «مشاهدهٔ کاربر» shows name, Persian phone, email, «کد ملی —», status, Jalali «۱۲ مهر ۱۴۰۵، ۱۶:۱۲» and «بازگشت به فهرست» |
+| `/dashboard/users/create` | «بازگشت», all six fields with Persian labels/hints, Persian validation fired on blur: «شمارهٔ موبایل حداکثر ۲۰ نویسه است.» with `aria-invalid="true"`; **not submitted**, so no row was written |
+| `/dashboard/user/sessions` | the real session list — device, origin, Jalali sign-in times — plus «برای پایان دادن به یک نشست، همان ردیف را انتخاب کنید.» |
+| `/dashboard/platform-fee` | `app-amount` renders «۱٬۰۰۰ ریال» from the record's own `IRR` (no ÷10), «آخرین به‌روزرسانی: ۲۷ آبان ۱۴۰۵، ۲۰:۳۳», currency select «تومان / ریال» with «ریال» selected |
+| drawer → «خروج از حساب» | `OPTIONS admin/Authentication/Logout` `204` → `POST` `200`; console `Information: Connection disconnected.`; landed on `/auth/login` with `document.cookie` empty; reload stayed logged out |
+| `/auth/login` (after removal) | captcha `200`, image read and answered, `OPTIONS LoginWithPassword 204` → `POST 200` → `GET GetUserWithRolePermissions 200` → `/dashboard/index`; SignalR negotiated (`204` + `200`) |
+
+**The dashboard's «ناسالم» is real backend state, not a frontend defect.**
+`GET /health-ui-api` returns the `Store WebApi` group as `Unhealthy` because its
+`Endpoint` probe calls `/health` and gets `404 NotFound`; the `ready` group
+(`sql-server`, `redis`, `disk-space`, `server-memory`) is `Healthy`. The screen
+renders that payload verbatim instead of inventing a green state, and the backend
+was not touched.
+
+**Fonts, network and viewports.**
+
+- `document.fonts.check('16px "IRAN Yekan"')` is `true` and the computed
+  `font-family` is `"IRAN Yekan", Estedad, Tahoma, sans-serif` on dashboard, users
+  list, user view, user create, sessions, platform fee and login. Estedad also
+  loads where a component asks for it (the sort chip).
+- A full reload produced **no 404**: every stylesheet, script, font and API call
+  answered `200`/`304`, including `/assets/fonts/iran-yekan/*.woff2`, and the
+  favicon now resolves.
+- **No horizontal overflow** (`scrollWidth == clientWidth`) at **320, 360, 390 and
+  430 px** on dashboard, users list, user view, user create, sessions, platform
+  fee and login. Measured with exact-width same-origin frames (scrollbar
+  suppressed, since a classic desktop scrollbar steals 15 px and would otherwise
+  emulate 305/345/375/415), and cross-checked on a real 320 px viewport where
+  `clientWidth` is 305 for the same reason: overflow 0 and no element outside the
+  box.
+
+**Still unverified after the gate** (all listed in §17): token expiry, revoked
+refresh token, concurrent 401s, permission enforcement and direct grants with a
+non-SuperAdmin account, SignalR force-logout from another session, and the write
+half of user management (create/edit/delete/disable) — the last one on purpose, so
+the development database is not polluted. Phase 7 was not started.

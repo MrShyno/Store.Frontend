@@ -1,0 +1,37 @@
+/* app-amount — design system §16.4, §4.2 rule 7.
+   Money uses the primary family at 700 and is never truncated. */
+
+@layer app.components {
+  :host {
+    display: inline-block;
+    font-family: var(--app-font-primary);
+    font-weight: var(--app-font-weight-bold);
+    color: var(--app-color-text);
+    white-space: nowrap;
+  }
+
+  :host(.app-amount--body) {
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-line-height-body);
+  }
+
+  :host(.app-amount--title) {
+    font-size: var(--app-font-size-title);
+    line-height: var(--app-line-height-title);
+  }
+
+  :host(.app-amount--headline) {
+    font-size: var(--app-font-size-headline);
+    line-height: var(--app-line-height-headline);
+  }
+
+  :host(.app-amount--display) {
+    font-size: var(--app-font-size-display);
+    line-height: var(--app-line-height-display);
+  }
+
+  .app-amount__value {
+    /* A number, its grouping and a possibly Latin unit stay one bidi run. */
+    unicode-bidi: isolate;
+  }
+}

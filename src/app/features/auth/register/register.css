@@ -1,159 +1,118 @@
-.login-container .form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 450px;
-  min-width: 350px;
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 20px;
-  position: relative;
-}
+/* app-register — design system §6.3, §6.4, §7.5.
+   The auth shell owns the canvas, the column and the inline padding; this file
+   only stacks the card's content and styles the captcha well. */
 
-.login-container .title {
-  font-size: 28px;
-  color: royalblue;
-  font-weight: 600;
-  letter-spacing: -1px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding-right: 30px;
-}
-
-.login-container .title::before,.title::after {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 16px;
-  border-radius: 50%;
-  right: 0px;
-  background-color: royalblue;
-}
-
-.login-container .title::before {
-  width: 18px;
-  height: 18px;
-  background-color: royalblue;
-}
-
-.login-container .title::after {
-  width: 18px;
-  height: 18px;
-  animation: pulse 1s linear infinite;
-}
-
-.login-container .message, .signin {
-  color: rgba(88, 87, 87, 0.822);
-  font-size: 12px;
-}
-
-.login-container .signin {
-  text-align: center;
-}
-
-.login-container .signin a {
-  color: royalblue;
-  cursor: pointer;
-}
-
-.login-container .signin a:hover {
-  text-decoration: underline royalblue;
-}
-
-.flex {
-  display: flex;
-  width: 100%;
-  gap: 6px;
-}
-
-.login-container .form label {
-  position: relative;
-}
-
-.login-container .form label .input {
-  width: stretch;
-  width: -webkit-fill-available;
-  padding: 10px 10px 20px 10px;
-  outline: 0;
-  border: 1px solid rgba(105, 105, 105, 0.397);
-  border-radius: 10px;
-}
-
-.login-container .form label .input + span {
-  position: absolute;
-  right: 10px;
-  top: 15px;
-  padding: 0 5px;
-  background: #fff;
-  color: grey;
-  font-size: 0.9em;
-  cursor: text;
-  transition: 0.3s ease;
-}
-
-.login-container .form label .input:placeholder-shown + span {
-  top: 15px;
-  font-size: 0.9em;
-}
-
-.login-container .form label .input:focus + span,
-.login-container .form label .input:valid + span {
-  top: 35px;
-  font-size: 0.7em;
-  font-weight: 600;
-}
-
-.login-container .form label .input:valid + span {
-  color: rgb(56, 56, 56);
-}
-
-.login-container .submit {
-  border: none;
-  outline: none;
-  cursor: pointer;
-  background-color: royalblue;
-  padding: 10px;
-  border-radius: 10px;
-  color: #fff;
-  font-size: 16px;
-  transition: transform 0.3s ease;
-}
-
-.submit:hover {
-  background-color: rgb(56, 90, 194);
-}
-
-.captcha-refresh {
-  border: none;
-  outline: none;
-  cursor: pointer;
-  border-radius: 0 4px 4px 0 ;
-  background-color: royalblue;
-  color: #fff;
-}
-.captcha-image{
-  border: 0.5px solid royalblue;
-  border-radius: 4px 0 0 4px;
-}
-
-@keyframes pulse {
-  from {
-    transform: scale(0.9);
-    opacity: 1;
+@layer app.components {
+  :host {
+    display: block;
   }
 
-  to {
-    transform: scale(1.8);
-    opacity: 0;
+  .register__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-5);
   }
-}
 
+  .register__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+  }
 
-button.submit:disabled {
-  opacity: 60%;
-}
+  .register__title {
+    margin: 0;
+    font-size: var(--app-font-size-headline);
+    font-weight: var(--app-font-weight-bold);
+    line-height: var(--app-line-height-headline);
+  }
 
-.error-message {
-  color: #ed001f;
+  .register__lede {
+    margin: 0;
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+  }
+
+  .register__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+  }
+
+  /* Server-side failure — visible, announced once, never the English message. */
+  .register__alert {
+    margin: 0;
+    padding: var(--app-space-3) var(--app-space-4);
+    border-radius: var(--app-radius-md);
+    background-color: var(--app-color-danger-soft);
+    color: var(--app-color-danger-ink);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .register__captcha {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+  }
+
+  /* The image sits in an inset well next to its 44 px refresh control. */
+  .register__captcha-media {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    min-block-size: var(--app-control-height);
+    padding-block: var(--app-space-1);
+    padding-inline: var(--app-space-3);
+    border-radius: var(--app-radius-control);
+    background-color: var(--app-color-surface-sunken);
+  }
+
+  .register__captcha-image {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    max-block-size: var(--app-control-height);
+    object-fit: contain;
+    border-radius: var(--app-radius-sm);
+  }
+
+  .register__captcha-empty {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+  }
+
+  .register__captcha-error {
+    margin: 0;
+    font-size: var(--app-font-size-caption);
+    line-height: var(--app-line-height-caption);
+    color: var(--app-color-danger);
+  }
+
+  .register__switch {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--app-space-1);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    color: var(--app-color-text-muted);
+  }
+
+  /* Inline text action: accent ink, underlined, 44 px tall target. */
+  .register__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--app-touch-min);
+    padding-inline: var(--app-space-1);
+    color: var(--app-color-accent-ink);
+    font-weight: var(--app-font-weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }

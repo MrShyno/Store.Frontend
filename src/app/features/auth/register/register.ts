@@ -1,270 +1,250 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import {
-  Component,
-  OnInit,
-  signal
-} from '@angular/core';
-
-import {
-  FormBuilder,
+  AbstractControl,
+  FormControl,
   FormGroup,
-  Validators,
-  ReactiveFormsModule
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators
 } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 
-import {
-  CommonModule
-} from '@angular/common';
+import { toApiErrorMessage } from '../../../core/api/api-error';
+import { AuthenticateService } from '../../../core/auth/auth-session.service';
+import { APP_IDENTITY } from '../../../core/config/app-identity';
+import { normalizeDigits } from '../../../shared/i18n/digits';
+import { Button } from '../../../shared/ui/button/button';
+import { Card } from '../../../shared/ui/card/card';
+import { IconButton } from '../../../shared/ui/icon-button/icon-button';
+import { SnackbarService } from '../../../shared/ui/snackbar/snackbar.service';
+import { TextField } from '../../../shared/ui/text-field/text-field';
 
-import {
-  Router,
-  RouterLink
-} from '@angular/router';
+type RegisterField =
+  | 'firstName'
+  | 'lastName'
+  | 'phone'
+  | 'password'
+  | 'confirmPassword'
+  | 'captchaAnswer';
 
-import {
-  AuthenticateService
-} from '../../../core/auth/auth-session.service';
+const VALIDATION_MESSAGES: Readonly<Record<RegisterField, Readonly<Record<string, string>>>> = {
+  firstName: {
+    required: 'نام را وارد کنید.',
+    maxlength: 'نام حداکثر ۵۰ نویسه است.'
+  },
+  lastName: {
+    required: 'نام خانوادگی را وارد کنید.',
+    maxlength: 'نام خانوادگی حداکثر ۵۰ نویسه است.'
+  },
+  phone: {
+    required: 'شمارهٔ تلفن را وارد کنید.'
+  },
+  password: {
+    required: 'رمز عبور را وارد کنید.',
+    minlength: 'رمز عبور باید حداقل ۸ نویسه باشد.'
+  },
+  confirmPassword: {
+    required: 'تکرار رمز عبور را وارد کنید.',
+    passwordMismatch: 'رمز عبور و تکرار رمز عبور یکسان نیستند.'
+  },
+  captchaAnswer: {
+    required: 'کد امنیتی را وارد کنید.',
+    maxlength: 'کد امنیتی حداکثر ۶ نویسه است.'
+  }
+};
 
-import {
-  ToastService
-} from '../../../core/services/toast.service';
+/** Group-level rule: the two password controls must hold the same value. */
+function passwordsMatch(group: AbstractControl): ValidationErrors | null {
+  const password = group.get('password')?.value;
+  const confirmPassword = group.get('confirmPassword')?.value;
 
+  if (password && confirmPassword && password !== confirmPassword) {
+    return { passwordMismatch: true };
+  }
+
+  return null;
+}
+
+/**
+ * Registration screen — design system §7.5, §6.3, §6.4, plan §26.7 step 15.
+ *
+ * The wire contract is unchanged: `ngOnInit` requests a captcha and the form
+ * posts `{ firstName, lastName, phone, password, captchaId, captchaAnswer }`
+ * through `AuthenticateService.register`, then returns to the sign-in screen.
+ * Digits are normalized at the submission boundary, so Persian digits are
+ * accepted while the payload stays Latin.
+ */
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    RouterLink
-  ],
+  imports: [ReactiveFormsModule, RouterLink, Button, Card, IconButton, TextField],
   templateUrl: './register.html',
-  styleUrls: ['./register.css']
+  styleUrl: './register.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Register implements OnInit {
+  private readonly authService = inject(AuthenticateService);
+  private readonly router = inject(Router);
+  private readonly snackbar = inject(SnackbarService);
 
-  registerForm: FormGroup;
+  /** Product name for the screen copy; never a literal in the template (§18.1). */
+  protected readonly appName = APP_IDENTITY.displayName;
 
-  isLoading = signal(false);
-  captchaLoading = signal(false);
+  readonly registerForm = new FormGroup(
+    {
+      firstName: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(50)]
+      }),
+      lastName: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(50)]
+      }),
+      phone: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(8)]
+      }),
+      confirmPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
+      captchaAnswer: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(6)]
+      }),
+      captchaId: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required]
+      })
+    },
+    { validators: [passwordsMatch] }
+  );
 
-  errorMessage = signal('');
-
-  captchaImage = signal('');
-  captchaId = signal('');
-
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthenticateService,
-    private router: Router,
-    private toast: ToastService
-  ) {
-    this.registerForm = this.fb.group({
-
-      firstName: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(50)
-        ]
-      ],
-
-      lastName: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(50)
-        ]
-      ],
-
-      phone: [
-        '',
-        [
-          Validators.required
-        ]
-      ],
-
-      password: [
-        '',
-        [
-          Validators.required,
-          Validators.minLength(8)
-        ]
-      ],
-
-      confirmPassword: [
-        '',
-        [
-          Validators.required
-        ]
-      ],
-
-      captchaAnswer: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(6)
-        ]
-      ],
-
-      captchaId: [
-        '',
-        [
-          Validators.required
-        ]
-      ]
-
-    });
-
-    this.registerForm.addValidators(
-      (form) => {
-
-        const password = form.get('password')?.value;
-        const confirmPassword = form.get('confirmPassword')?.value;
-
-        if (
-          password &&
-          confirmPassword &&
-          password !== confirmPassword
-        ) {
-          return {
-            passwordMismatch: true
-          };
-        }
-
-        return null;
-      }
-    );
-  }
+  protected readonly submitting = signal(false);
+  protected readonly captchaLoading = signal(false);
+  protected readonly captchaImage = signal('');
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly captchaError = signal<string | null>(null);
 
   ngOnInit(): void {
     this.generateCaptcha();
   }
 
-  generateCaptcha(): void {
-
+  protected generateCaptcha(): void {
     this.captchaLoading.set(true);
-    this.errorMessage.set('');
+    this.captchaError.set(null);
 
     this.authService.generateCaptcha().subscribe({
-
       next: (response) => {
+        this.captchaLoading.set(false);
 
-        if (
-          response.isSuccess &&
-          response.data
-        ) {
-
-          this.captchaId.set(
-            response.data.captchaId
-          );
-
-          this.captchaImage.set(
-            response.data.image
-          );
-
+        if (response.isSuccess && response.data) {
+          this.captchaImage.set(response.data.image);
           this.registerForm.patchValue({
             captchaId: response.data.captchaId,
             captchaAnswer: ''
           });
+          return;
         }
 
-        this.captchaLoading.set(false);
+        this.captchaImage.set('');
+        this.registerForm.patchValue({ captchaId: '', captchaAnswer: '' });
+        this.captchaError.set('دریافت کد امنیتی انجام نشد؛ دوباره تلاش کنید.');
       },
 
-      error: (error) => {
-
+      error: (error: unknown) => {
         this.captchaLoading.set(false);
-
         this.captchaImage.set('');
-        this.captchaId.set('');
-
-        this.registerForm.patchValue({
-          captchaId: '',
-          captchaAnswer: ''
-        });
-
-        this.toast.error(
-          error.error?.message ??
-          'دریافت کد امنیتی با خطا مواجه شد.'
-        );
+        this.registerForm.patchValue({ captchaId: '', captchaAnswer: '' });
+        this.captchaError.set(toApiErrorMessage(error));
       }
-
     });
   }
 
-  onSubmit(): void {
+  protected errorFor(field: RegisterField): string | null {
+    const control = this.registerForm.controls[field];
 
-    if (this.registerForm.invalid) {
+    if (!control.touched) {
+      return null;
+    }
 
-      this.registerForm.markAllAsTouched();
+    if (control.errors) {
+      const key = Object.keys(control.errors)[0];
 
+      return VALIDATION_MESSAGES[field][key] ?? null;
+    }
+
+    if (field === 'confirmPassword' && this.registerForm.hasError('passwordMismatch')) {
+      return VALIDATION_MESSAGES.confirmPassword['passwordMismatch'];
+    }
+
+    return null;
+  }
+
+  /** Normalizes the technical inputs when the field is left, not while typing. */
+  protected onTechnicalBlur(): void {
+    const phone = this.registerForm.controls.phone;
+    const value = normalizeDigits(phone.value).trim();
+
+    if (value !== phone.value) {
+      phone.setValue(value);
+    }
+  }
+
+  protected onSubmit(): void {
+    if (this.submitting()) {
       return;
     }
 
-    this.isLoading.set(true);
-    this.errorMessage.set('');
+    // Persian/Arabic digits become Latin before validation and before the payload.
+    this.normalizeInputs();
+    this.registerForm.markAllAsTouched();
 
-    const {
-      firstName,
-      lastName,
-      phone,
-      password,
-      captchaId,
-      captchaAnswer
-    } = this.registerForm.value;
+    if (this.registerForm.invalid) {
+      return;
+    }
+
+    this.errorMessage.set(null);
+    this.submitting.set(true);
+
+    const { firstName, lastName, phone, password, captchaId, captchaAnswer } =
+      this.registerForm.getRawValue();
 
     this.authService
-      .register(
-        firstName,
-        lastName,
-        phone,
-        password,
-        captchaId,
-        captchaAnswer
-      )
+      .register(firstName.trim(), lastName.trim(), phone, password, captchaId, captchaAnswer)
       .subscribe({
+        next: (response: { isSuccess?: boolean }) => {
+          this.submitting.set(false);
 
-        next: (response) => {
-
-          this.isLoading.set(false);
-
-          if (response.isSuccess) {
-
-            this.toast.success(
-              'حساب کاربری شما با موفقیت ایجاد شد.',
-              'ثبت نام موفق'
-            );
-
-            this.router.navigate([
-              '/auth/login'
-            ]);
+          if (response?.isSuccess === false) {
+            this.errorMessage.set('ساخت حساب انجام نشد؛ دوباره تلاش کنید.');
+            return;
           }
+
+          this.snackbar.show('حساب کاربری شما با موفقیت ایجاد شد.', { tone: 'success' });
+          void this.router.navigate(['/auth/login']);
         },
 
-        error: (error) => {
-
-          this.isLoading.set(false);
-
-          if (
-            error.error?.Errors?.length > 0
-          ) {
-
-            for (
-              const err of error.error.Errors
-            ) {
-              this.toast.error(err);
-            }
-
-          } else {
-
-            this.toast.error(
-              error.error?.message ??
-              'ثبت نام با خطا مواجه شد.'
-            );
-          }
-
+        error: (error: unknown) => {
+          this.submitting.set(false);
+          this.errorMessage.set(toApiErrorMessage(error));
           this.generateCaptcha();
         }
-
       });
+  }
+
+  private normalizeInputs(): void {
+    for (const name of ['phone', 'captchaAnswer'] as const) {
+      const control = this.registerForm.controls[name];
+      const value = normalizeDigits(control.value).trim();
+
+      if (value !== control.value) {
+        control.setValue(value);
+      }
+    }
   }
 }

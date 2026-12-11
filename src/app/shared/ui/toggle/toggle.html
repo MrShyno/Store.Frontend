@@ -1,0 +1,17 @@
+<label [class]="classes()">
+  <input
+    class="app-toggle__input"
+    type="checkbox"
+    role="switch"
+    [checked]="checked()"
+    [attr.aria-checked]="checked()"
+    [disabled]="disabled()"
+    (change)="onChange($event)"
+  />
+
+  <span class="app-toggle__track" aria-hidden="true">
+    <span class="app-toggle__thumb"></span>
+  </span>
+
+  <span class="app-toggle__label">{{ label() }}</span>
+</label>

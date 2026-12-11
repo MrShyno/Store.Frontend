@@ -1,0 +1,45 @@
+<app-sheet [open]="open()" (openChange)="open.set($event)" [title]="sheetTitle">
+  <div class="account-sheet__identity">
+    <app-avatar size="md" [name]="displayName()" />
+
+    <div class="account-sheet__identity-text">
+      <p class="account-sheet__name">{{ displayName() }}</p>
+
+      @if (phone()) {
+        <p class="account-sheet__phone" dir="ltr">{{ phone() }}</p>
+      }
+    </div>
+  </div>
+
+  <div class="account-sheet__rows">
+    @switch (state()) {
+      @case ('unknown') {
+        <app-skeleton variant="row" [rows]="1" />
+      }
+      @case ('error') {
+        <div class="account-sheet__retry">
+          <span class="account-sheet__retry-text">وضعیت حساب فروشنده دریافت نشد.</span>
+
+          <app-button size="sm" variant="ghost" (pressed)="retry()">تلاش دوباره</app-button>
+        </div>
+      }
+      @default {
+        @if (switchRow(); as row) {
+          <app-list-item
+            [title]="row.label"
+            [leadingIcon]="row.icon"
+            (activated)="activateRow(row)"
+          />
+        }
+      }
+    }
+
+    <app-list-item
+      title="خروج از حساب"
+      leadingIcon="logout"
+      trailing="none"
+      [destructive]="true"
+      (activated)="logoutAndRedirect()"
+    />
+  </div>
+</app-sheet>

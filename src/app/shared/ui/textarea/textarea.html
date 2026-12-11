@@ -1,0 +1,19 @@
+<app-field
+  [label]="label()"
+  [controlId]="controlId"
+  [hint]="hint()"
+  [error]="error()"
+  [required]="required()"
+>
+  <textarea
+    [class]="classes()"
+    [id]="controlId"
+    [formControl]="control()"
+    [rows]="rows()"
+    [attr.maxlength]="maxlength()"
+    [attr.placeholder]="placeholder()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="error() ? 'true' : null"
+    [attr.aria-required]="required() ? 'true' : null"
+  ></textarea>
+</app-field>
