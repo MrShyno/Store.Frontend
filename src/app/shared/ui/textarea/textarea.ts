@@ -30,6 +30,9 @@ export class Textarea {
   readonly rows = input(3);
   readonly maxlength = input<number | null>(null);
   readonly placeholder = input<string | null>(null);
+  readonly hideLabel = input(false);
+  /** One-row minimum for dense contexts such as a chat composer. */
+  readonly compact = input(false);
 
   protected readonly controlId = `app-textarea-${++nextTextareaId}`;
 
@@ -45,7 +48,17 @@ export class Textarea {
     return null;
   });
 
-  protected readonly classes = computed(
-    () => `app-textarea${this.error() ? ' app-textarea--invalid' : ''}`
-  );
+  protected readonly classes = computed(() => {
+    const classes = ['app-textarea'];
+
+    if (this.error()) {
+      classes.push('app-textarea--invalid');
+    }
+
+    if (this.compact()) {
+      classes.push('app-textarea--compact');
+    }
+
+    return classes.join(' ');
+  });
 }

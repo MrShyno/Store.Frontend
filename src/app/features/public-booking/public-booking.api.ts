@@ -12,7 +12,8 @@ import {
   PaymentRedirect,
   PaymentResult,
   PublicService,
-  PublicServiceProvider
+  PublicServiceProvider,
+  StartedConversation
 } from './public-booking.models';
 
 // The single envelope implementation lives in `core/api/envelope.ts`; these
@@ -86,6 +87,22 @@ export class PublicBookingApi {
   createBooking(request: CreateBookingRequest): Observable<PaymentRedirect> {
     return this.http
       .post<ApiResponse<PaymentRedirect>>('customer/bookings', request, this.silent)
+      .pipe(map(unwrapResponse));
+  }
+
+  /**
+   * `POST /customer/conversations` — starts or returns the direct conversation
+   * with the provider (Slice 7.7). The provider page uses only the returned
+   * `id`; the conversation screens own the full client in
+   * `features/communication`. `409` means the caller is the provider themself.
+   */
+  startConversation(providerSlug: string): Observable<StartedConversation> {
+    return this.http
+      .post<ApiResponse<StartedConversation>>(
+        'customer/conversations',
+        { providerSlug },
+        this.silent
+      )
       .pipe(map(unwrapResponse));
   }
 

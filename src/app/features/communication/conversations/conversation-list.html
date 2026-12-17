@@ -1,0 +1,77 @@
+<div class="conv-list">
+  <header class="conv-list__head">
+    <h1 class="conv-list__title">پیام‌ها</h1>
+
+    <app-icon-button
+      label="به‌روزرسانی پیام‌ها"
+      icon="refresh"
+      [loading]="refreshing()"
+      (pressed)="refresh()"
+    />
+  </header>
+
+  @if (state() === 'loading') {
+    <app-skeleton variant="card" />
+    <app-skeleton variant="row" [rows]="4" />
+  } @else if (state() === 'forbidden') {
+    <app-forbidden-state
+      message="دسترسی به پیام‌های این حساب مجاز نیست."
+      actionLabel="بازگشت به نوبت‌ها"
+      (action)="goHome()"
+    />
+  } @else if (state() === 'error') {
+    <app-error-state variant="page" [description]="error()!" (retry)="load()" />
+  } @else if (state() === 'empty') {
+    <app-empty-state
+      variant="first-use"
+      icon="message"
+      title="هنوز گفت‌وگویی ندارید."
+      description="برای شروع گفت‌وگو، از صفحهٔ ارائه‌دهنده گزینهٔ «گفت‌وگو با ارائه‌دهنده» را انتخاب کنید."
+    />
+  } @else {
+    <ul class="conv-list__items" aria-label="گفت‌وگوها">
+      @for (conversation of conversations(); track conversation.id) {
+        <li>
+          <app-card>
+            <button type="button" class="conv-row" (click)="open(conversation)">
+              <app-avatar size="md" [name]="nameOf(conversation)" />
+
+              <span class="conv-row__body">
+                <span class="conv-row__top">
+                  <span class="conv-row__name">{{ nameOf(conversation) }}</span>
+                  <span class="conv-row__time">{{ timeOf(conversation) }}</span>
+                </span>
+
+                <span class="conv-row__preview">{{ previewOf(conversation) }}</span>
+
+                <span class="conv-row__foot">
+                  <span class="conv-row__zone">به وقت شما</span>
+
+                  @if (hasUnread(conversation)) {
+                    <span class="conv-row__unread">
+                      <span class="conv-row__sr">پیام خوانده‌نشده:</span>
+                      <app-badge tone="info">{{ unreadLabel(conversation) }}</app-badge>
+                    </span>
+                  }
+                </span>
+              </span>
+            </button>
+          </app-card>
+        </li>
+      }
+    </ul>
+
+    @if (hasMore()) {
+      <app-button
+        variant="secondary"
+        [block]="true"
+        [loading]="loadingMore()"
+        (pressed)="loadMore()"
+      >
+        بارگذاری بیشتر
+      </app-button>
+    } @else {
+      <p class="conv-list__end">همهٔ گفت‌وگوها نمایش داده شد.</p>
+    }
+  }
+</div>

@@ -55,8 +55,7 @@ const SEGMENTS: readonly SegmentedOption[] = [
  * unread counter. The backend's English `title`/`message` are never rendered;
  * each known `NotificationType` has its own Persian copy (`notifications.labels`).
  *
- * Conversation references deliberately do not link yet — that route belongs to
- * Slice 7.7, so returning `null` avoids a dead link.
+ * Conversation references deep-link to `/customer/messages/:id` (Slice 7.7).
  */
 @Component({
   selector: 'app-notifications-page',

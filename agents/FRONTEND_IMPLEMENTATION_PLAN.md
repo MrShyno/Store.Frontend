@@ -2125,7 +2125,7 @@ The programme has seven distinct stages. The names below are canonical in this d
 | **Phase 4** | Design System **implementation** | tokens, base CSS, `shared/ui` primitives, `shared/forms`, area shells | 11–12 | Phase 2 document reviewed — **done 2026-12-06 (§36.6)** |
 | **Phase 5** | **Mobile Admin migration** | admin shell, users list/form, sessions, dashboard, platform fee, legacy CSS removal | 13–16 | Phase 4 green + Phase 3 admin move (step 10) — **done 2026-12-08 (§36.13)** |
 | **Phase 6** | Foundation acceptance gate | prompt's acceptance list, full test/build run, mobile viewport proof | 17 | Phases 3–5 — **done 2026-12-08 (§36.13)** |
-| **Phase 7** | Product feature implementation | public booking, customer, provider, communication | 18 | Phase 6 — **in progress; Slices 7.1–7.6 done 2026-12-12 (§36.14–§36.19)** |
+| **Phase 7** | Product feature implementation | public booking, customer, provider, communication | 18 | Phase 6 — **done 2026-12-17; Slices 7.1–7.7 (§36.14–§36.20)** |
 
 **Why this order, and how it maps to the mandate.** `FRONTEND_FOUNDATION_PROMPT.md` numbers the design-system *implementation* as Phase 3 and the app restructure as Phase 4. This plan runs the **structural** work first (steps 2–10) because it is mechanical, keeps URLs and behaviour identical, keeps the app shippable at every commit, and does not need the design language at all — while the rule that no token or primitive exists before the design-system document is reviewed is preserved absolutely. Renumbering only the phases that changed makes the sequence explicit instead of leaving "Phase 3" ambiguous between two different kinds of work.
 
@@ -3691,3 +3691,167 @@ centred at 900 px, and provider detail was 305 at 320 px; no console errors.
 6. **Provider lifecycle routes stay under `/customer`.** Cancel and reschedule are
    now provider actions too, but they are still served by
    `customer/bookings/{id}/…` (unchanged from §36.18 #6).
+
+### 36.20 Slice 7.7 — direct conversations, messages and image attachments (2026-12-17)
+
+**Scope.** `/customer/messages` and `/customer/messages/:id` (customer shell and
+detail shell), `/provider/messages` and `/provider/messages/:id` (provider shell
+and detail shell), the `/p/:slug` «گفت‌وگو با ارائه‌دهنده» CTA, and the
+`NewMessageReceived` notification deep link. This completes Phase 7 (Slices
+7.1–7.7). Group chats, typing indicators, edit/delete, reactions and SignalR
+message push remain out of scope.
+
+**Contracts verified read-only** against `D:/work/Projects/Store`:
+
+- `POST /api/v1/customer/conversations` body `{ providerSlug }` →
+  `ConversationDetailsDTO`; an existing pair returns the existing conversation
+  with the message «Conversation already exists.»; self → `409` «You cannot start
+  a conversation with yourself.»; unknown provider → `404`.
+- `GET /api/v1/customer/conversations?page&pageSize` →
+  `PagedResult<ConversationDTO>` with `id`, `customerUserId`, `providerUserId`,
+  `otherParticipantUserId`, `otherParticipantName`, `lastMessage`,
+  `lastMessageAt`, `unreadCount`, `createdAt`; ordered by latest activity. No
+  provider slug and no attachment flag.
+- `GET /{id}` → `ConversationDetailsDTO` (`id`, `customerUserId`,
+  `providerUserId`, `participants[{ userId, name }]`, `lastMessage { id,
+  senderUserId, content, createdAt, hasAttachments } | null`, `unreadCount`,
+  `createdAt`); non-participant → `404`.
+- `GET /{id}/messages?page&pageSize` (default 50) → `PagedResult<MessageDTO>`;
+  page 1 is the latest chunk, returned chronologically; `MessageDTO` carries
+  `attachments[{ id, originalFileName, contentType, fileSize }]`.
+- `POST /{id}/messages` body `{ content }` (max 2000 chars).
+- `POST /{id}/messages/attachments` multipart fields `content` (optional) and
+  `attachments` (files); limits 4 files, 5 MiB/file, JPEG/PNG/WebP magic bytes,
+  30 MiB request.
+- `POST /{id}/read` and `GET /{id}/unread-count` → `ResultDTO<DateTime>` /
+  `ResultDTO<int>`.
+- `GET /api/v1/customer/conversations/attachments/{attachmentId}` → binary
+  `File`, participant-only, `Content-Type` from the file, `Cache-Control:
+  private, no-store`, `X-Content-Type-Options: nosniff`.
+- Policies: `conversationsCreateConversation`, `conversationsGetMyConversations`,
+  `conversationsGetConversationById`, `messagesSendMessage`,
+  `messagesGetConversationMessages`, `messagesMarkConversationAsRead`,
+  `messagesGetUnreadMessageCount`, `messagesDownloadAttachment`.
+
+**Implemented.**
+
+- `features/communication` is an independent feature. Its public entry
+  `index.ts` exports only `ConversationListPage`, `ConversationPage` and
+  `createCommunicationRoutes`. `customer.routes.ts` and `provider.routes.ts`
+  mount the same factory twice (the provider mount adds
+  `providerProfileGuard`); neither imports the other's internals. The single
+  participant-scoped backend controller means both mounts call
+  `/customer/conversations`; this is documented at the top of
+  `communication.api.ts` (ADR-10).
+- The eight permission strings were added byte-identically to
+  `permission-names.ts`; `api-error.ts` maps conversation, message and
+  attachment backend errors to Persian.
+- `PageChromeService` in `core/ui` lets a detail page set the app-bar title and
+  one refresh action without importing a layout. Both detail layouts now read
+  route `data.title` / `data.backLink` (with their old booking/provider
+  defaults) and render the chrome action; the conversation page sets the
+  counterparty name and resets the override on destroy.
+- List page: server order only, avatar + name, text preview or «تصویر» for an
+  attachment-only last message, Jalali timestamp with «به وقت شما», unread badge
+  in Persian digits when `> 0`, explicit «به‌روزرسانی» plus focus/visibility
+  refresh, load-more with an explicit end state, and skeleton/first-use/error/
+  forbidden states.
+- Thread page: counterparty name in the detail app bar, back link to the
+  current area's list, no bottom nav, chronological bubbles (own dark on one
+  side, counterparty light on the other) with Jalali time and «به وقت شما»,
+  page 1 latest with a top «بارگذاری پیام‌های قدیمی‌تر» that prepends older pages,
+  `POST /{id}/read` gated by `messagesMarkConversationAsRead` and silent on
+  open and when refreshed messages bring a newer counterparty message, refresh
+  icon + focus/visibility refresh, and an honest «این گفت‌وگو یافت نشد.» for
+  non-participant `404`.
+- `AttachmentImage` loads every image as a `Blob` through `HttpClient`
+  (`withCredentials: true`, `SILENT_HTTP_ERRORS`), never a raw `<img src>` URL,
+  and owns its object URL lifetime (revoked on destroy and before a reload).
+  It renders a thumbnail, a lightbox sheet with «دانلود تصویر», a skeleton and
+  a retry state.
+- Composer: sticky bottom bar respecting `--app-keyboard-inset` and the safe
+  area, auto-growing `app-textarea` (2000 limit, counter from 1800), 44×44
+  attachment picker (`accept="image/jpeg,image/png,image/webp"`, `multiple`, the
+  native input is `hidden`), and a 44×44 RTL-mirrored send button with a
+  loading state. Client pre-checks reject a batch above 4 files, above 5 MiB per
+  file or outside JPEG/PNG/WebP and keep the existing selection; selected
+  thumbnails can be removed. Text-only sends use `POST /{id}/messages`; sends
+  with files use the multipart endpoint with progress events. A failed send
+  keeps the draft and files; a successful send clears the composer and refetches
+  the latest messages (no permanent optimistic message).
+- Cross-feature entry points use URL navigation only: `NewMessageReceived` deep
+  links to `/customer/messages/:id`; `/p/:slug` shows «گفت‌وگو با ارائه‌دهنده»
+  when signed in with `conversationsCreateConversation` and not on the user's own
+  provider profile, calls the new `PublicBookingApi.startConversation`, and
+  navigates to the thread (signed out goes through
+  `/auth/login?returnUrl=/p/:slug`; `409` self-conversation is shown in
+  Persian). Shared UI gained `Field.reserveMessages`, `Textarea.compact` and the
+  `download`, `image`, `paperclip` and `send` icons.
+
+**Tests.** Six new spec files (`communication.api`, `attachment-rules`,
+`attachment-image`, `conversation-list`, `conversation`, `communication.routes`)
+plus updated `notifications.spec.ts` and a rewritten `provider-page.spec.ts`.
+`npx ng test --watch=false`: **79 files / 591 tests pass** (40 tests in the
+communication specs). `npx ng build`: exit 0, **0 warnings**. Both
+`tsc --noEmit --noUnusedLocals` runs clean.
+
+**Live evidence** (`http://localhost:4200` → `https://localhost:7071`). Signed
+in as `09120000000`; opened `/p/karbon-demo-2` («Test User») and used
+«گفت‌وگو با ارائه‌دهنده»: `POST /customer/conversations` returned conversation
+`1` and the SPA landed on `/customer/messages/1`. Sent a real Persian message,
+then selected a 3,164-byte PNG and sent it with a caption: the multipart POST
+returned `200`, the client refetched messages, and `GET
+/customer/conversations/attachments/1` returned `200` `Content-Type: image/png`
+with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`;
+the thumbnail rendered from a blob URL and the lightbox sheet showed the image
+with «دانلود تصویر». `/customer/messages` listed the thread with the text
+preview, time, «به وقت شما» and the end state. Signed in through the API as
+`10003` (`09121112233`) and sent a Persian reply and an attachment-only PNG
+from the provider side: the customer list showed unread badge «۲» with the text
+preview, opening the thread fired `POST /customer/conversations/1/read` → `200`
+and showed the counterparty bubbles on the opposite side with the light tone;
+back on the list the badge was gone; after the provider's attachment-only
+message, pressing «به‌روزرسانی» showed «تصویر» with badge «۱», and opening the
+thread fired `POST /read` → `200` again and loaded attachments `1` and `2` via
+`GET /attachments/{id}` → `200`. The three provider messages produced
+`NewMessageReceived` notifications; clicking a «پیام تازه» row deep-linked to
+`/customer/messages/1`. `/provider/messages` rendered the same list in the
+provider shell with the provider bottom nav, and `/provider/messages/1` showed
+the thread with back link `/provider/messages` and no bottom nav.
+`/customer/messages/99999` rendered «این گفت‌وگو یافت نشد.» with the return
+action. Horizontal overflow was `0` on the list and thread at 320, 360, 390, 430
+and 900 px (the main column caps at 480 px at 900 px; composer widths
+296/336/358/398/448 px). No application console errors; the only failed
+requests were expected `401` token-refresh rotations, the deliberate 404 on the
+non-participant probe, and one test-only provider probe whose Persian body was
+mangled to `?` by the shell before being resent correctly.
+
+**Backend Improvement Opportunities (recorded, backend untouched).**
+
+1. **List and conversation DTOs omit provider context.** `ConversationDTO` has
+   `otherParticipantName` but no provider slug or avatar, and
+   `ConversationDetailsDTO` has no provider slug or avatar either. The client
+   cannot deep-link from a thread to `/p/{slug}` or show a real provider image
+   without another lookup.
+2. **Attachment-only previews are inferred.** `lastMessage` is the message
+   content string and there is no `hasAttachments` or attachment type on
+   `ConversationDTO`; the client shows «تصویر» when the preview is empty. A
+   caption-less non-image attachment would be mislabelled.
+3. **No message push or per-message read receipts.** Delivery is pull-only on
+   focus/visibility or an explicit refresh, and `POST /{id}/read` marks the
+   whole conversation (`ResultDTO<DateTime>`), so the UI cannot show which
+   message was read or offer real-time unread updates without SignalR push.
+4. **No thumbnail variant.** Every preview downloads the full protected
+   attachment blob; a smaller server-side variant would reduce mobile data.
+5. **Backend error text is English** for conversation/message/attachment rules
+   (already mapped to Persian on the client); structured error codes would be
+   safer than string matching.
+6. **Provider lifecycle routes stay under `/customer`.** As in §36.18 #6 and
+   §36.19 #6, the provider mount has to call `/customer/conversations` because
+   one participant-scoped controller serves both sides (ADR-10).
+7. **No message delete or attachment cleanup.** Dev and user mistakes (or
+   orphaned files) cannot be removed through the API; there is also no supported
+   way to grant `usersGetUserWithRolePermissions` to the seeded provider user
+   (`10003`) through the API for browser login, so provider-side UI testing
+   relied on that account's API token.
+

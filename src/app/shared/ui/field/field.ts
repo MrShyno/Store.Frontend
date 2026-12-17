@@ -32,6 +32,10 @@ export class Field {
   readonly hint = input<string | null>(null);
   readonly error = input<string | null>(null);
   readonly required = input(false);
+  /** Visually hides the label while keeping it associated for assistive technology. */
+  readonly hideLabel = input(false);
+  /** Reserves one caption line for hint/error; off for dense composer fields. */
+  readonly reserveMessages = input(true);
 
   protected readonly errorId = computed(() => fieldErrorId(this.controlId()));
   protected readonly hintId = computed(() => fieldHintId(this.controlId()));

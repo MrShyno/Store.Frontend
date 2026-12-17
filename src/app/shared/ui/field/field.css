@@ -26,12 +26,28 @@
     color: var(--app-color-danger);
   }
 
+  .app-field__label--hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .app-field__control {
     min-inline-size: 0;
   }
 
   .app-field__messages {
     min-block-size: calc(var(--app-font-size-caption) * var(--app-line-height-caption));
+  }
+
+  .app-field__messages--collapsed {
+    min-block-size: 0;
   }
 
   .app-field__hint,

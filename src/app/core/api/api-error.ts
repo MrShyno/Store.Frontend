@@ -66,7 +66,25 @@ const KNOWN_MESSAGES: Readonly<Record<string, string>> = {
   'duration must be between 1 and 1440 minutes.':
     'مدت سرویس باید بین ۱ تا ۱۴۴۰ دقیقه باشد.',
   'maximum price must be greater than or equal to minimum price.':
-    'حداکثر قیمت باید بزرگ‌تر یا مساوی حداقل قیمت باشد.'
+    'حداکثر قیمت باید بزرگ‌تر یا مساوی حداقل قیمت باشد.',
+  'you cannot start a conversation with yourself.':
+    'نمی‌توانید با خودتان گفت‌وگو شروع کنید.',
+  'provider not found.': 'ارائه‌دهنده پیدا نشد.',
+  'conversation not found.': 'این گفت‌وگو یافت نشد.',
+  'a message cannot be empty.': 'پیام نمی‌تواند خالی باشد.',
+  'a message cannot be longer than 2000 characters.':
+    'متن پیام نباید بیشتر از ۲۰۰۰ نویسه باشد.',
+  'a message must contain text or an attachment.':
+    'پیام باید متن یا تصویر داشته باشد.',
+  'a message can contain at most 4 attachments.':
+    'حداکثر ۴ تصویر در هر پیام می‌توانید بفرستید.',
+  'an attachment cannot be empty.': 'تصویر انتخاب‌شده خالی است.',
+  'an attachment cannot be larger than 5242880 bytes.':
+    'حجم هر تصویر نباید بیشتر از ۵ مگابایت باشد.',
+  'only jpeg, png and webp images are supported.':
+    'فقط تصویر JPEG، PNG یا WebP پشتیبانی می‌شود.',
+  'the message could not be sent.': 'ارسال پیام ناموفق بود؛ دوباره تلاش کنید.',
+  'the attachment content is unavailable.': 'محتوای تصویر در دسترس نیست.'
 };
 
 /** Status-based fallback, used when the message is unmapped. */

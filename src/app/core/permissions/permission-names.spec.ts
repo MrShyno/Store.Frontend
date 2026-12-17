@@ -46,7 +46,15 @@ describe('PERMISSIONS registry', () => {
       notificationsGetMyNotifications: 'notificationsGetMyNotifications',
       notificationsGetUnreadCount: 'notificationsGetUnreadCount',
       notificationsMarkAsRead: 'notificationsMarkAsRead',
-      notificationsMarkAllAsRead: 'notificationsMarkAllAsRead'
+      notificationsMarkAllAsRead: 'notificationsMarkAllAsRead',
+      conversationsCreateConversation: 'conversationsCreateConversation',
+      conversationsGetMyConversations: 'conversationsGetMyConversations',
+      conversationsGetConversationById: 'conversationsGetConversationById',
+      messagesSendMessage: 'messagesSendMessage',
+      messagesGetConversationMessages: 'messagesGetConversationMessages',
+      messagesMarkConversationAsRead: 'messagesMarkConversationAsRead',
+      messagesGetUnreadMessageCount: 'messagesGetUnreadMessageCount',
+      messagesDownloadAttachment: 'messagesDownloadAttachment'
     });
   });
 

@@ -47,7 +47,15 @@ export const PERMISSIONS = {
   notificationsGetMyNotifications: 'notificationsGetMyNotifications',
   notificationsGetUnreadCount: 'notificationsGetUnreadCount',
   notificationsMarkAsRead: 'notificationsMarkAsRead',
-  notificationsMarkAllAsRead: 'notificationsMarkAllAsRead'
+  notificationsMarkAllAsRead: 'notificationsMarkAllAsRead',
+  conversationsCreateConversation: 'conversationsCreateConversation',
+  conversationsGetMyConversations: 'conversationsGetMyConversations',
+  conversationsGetConversationById: 'conversationsGetConversationById',
+  messagesSendMessage: 'messagesSendMessage',
+  messagesGetConversationMessages: 'messagesGetConversationMessages',
+  messagesMarkConversationAsRead: 'messagesMarkConversationAsRead',
+  messagesGetUnreadMessageCount: 'messagesGetUnreadMessageCount',
+  messagesDownloadAttachment: 'messagesDownloadAttachment'
 } as const;
 
 export type PermissionName = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

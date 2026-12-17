@@ -45,7 +45,12 @@ export class CustomerLayout {
       permission: PERMISSIONS.notificationsGetMyNotifications,
       badge: this.unreadCount
     },
-    { label: 'پیام‌ها', icon: 'message', route: '/customer/messages' },
+    {
+      label: 'پیام‌ها',
+      icon: 'message',
+      route: '/customer/messages',
+      permission: PERMISSIONS.conversationsGetMyConversations
+    },
     { label: 'حساب', icon: 'user', route: '/customer/account' }
   ]);
 }

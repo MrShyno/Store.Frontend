@@ -17,10 +17,12 @@ export type IconName =
   | 'chevron-start'
   | 'clock'
   | 'close'
+  | 'download'
   | 'eye'
   | 'eye-off'
   | 'grid'
   | 'home'
+  | 'image'
   | 'inbox'
   | 'info'
   | 'layers'
@@ -32,11 +34,13 @@ export type IconName =
   | 'minus'
   | 'monitor'
   | 'palette'
+  | 'paperclip'
   | 'pencil'
   | 'phone'
   | 'plus'
   | 'refresh'
   | 'search'
+  | 'send'
   | 'sparkles'
   | 'star'
   | 'store'
@@ -76,6 +80,7 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
   'chevron-start': ['M9.5 5.5 16 12l-6.5 6.5'],
   clock: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z', 'M12 7.5V12l3.2 1.9'],
   close: ['M6.5 6.5 17.5 17.5', 'M17.5 6.5 6.5 17.5'],
+  download: ['M12 4v11', 'M7.5 10.5 12 15l4.5-4.5', 'M5 19.5h14'],
   eye: [
     'M2.8 12S6.4 5.8 12 5.8 21.2 12 21.2 12 17.6 18.2 12 18.2 2.8 12 2.8 12Z',
     'M12 9.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Z'
@@ -92,6 +97,11 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
     'M15 14h4.5a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1H15a1 1 0 0 1-1-1V15a1 1 0 0 1 1-1Z'
   ],
   home: ['M4 10.8 12 4.2l8 6.6V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8.2Z', 'M9.5 20v-5.2h5V20'],
+  image: [
+    'M5.5 5.5h13A1.5 1.5 0 0 1 20 7v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17V7a1.5 1.5 0 0 1 1.5-1.5Z',
+    'M8.5 10.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z',
+    'M4.5 16.5 9 12l4 4 2.5-2.5 4 4'
+  ],
   inbox: [
     'M4 13.5h4.2l1.5 2.8h4.6l1.5-2.8H20',
     'M4 13.5 6.6 5h10.8L20 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5.5Z'
@@ -122,6 +132,9 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
     'M9 18.5h6'
   ],
   pencil: ['M4.5 19.5h4L19 9a2.1 2.1 0 0 0-3-3L4.5 15.5v4Z', 'M14.5 7.5 17.5 10.5'],
+  paperclip: [
+    'M20 11.5 12.2 19.3a4.5 4.5 0 0 1-6.4-6.4l8.4-8.4a3 3 0 0 1 4.2 4.2l-8.1 8.1a1.5 1.5 0 0 1-2.1-2.1l7.4-7.4'
+  ],
   palette: [
     'M12 3.6a8.4 8.4 0 1 0 0 16.8c1.2 0 2-.9 2-2 0-1.5 1.1-2.4 2.8-2.4h1.1a2.9 2.9 0 0 0 2.9-2.9A8.4 8.4 0 0 0 12 3.6Z',
     'M8.4 9.4v.01',
@@ -136,6 +149,8 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
   plus: ['M12 5.5v13', 'M5.5 12h13'],
   refresh: ['M19.5 12a7.5 7.5 0 1 1-2.4-5.5', 'M19.5 4.5v4.4h-4.4'],
   search: ['M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z', 'M15.8 15.8 20 20'],
+  // RTL-oriented paper plane: the nose points to the inline end (left).
+  send: ['M3.5 12 20 4.5l-3.4 7.5L20 19.5 3.5 12Z', 'M7 12h13'],
   sparkles: [
     'M11.5 4 13 8.3 17.3 9.8 13 11.3 11.5 15.6 10 11.3 5.7 9.8 10 8.3 11.5 4Z',
     'M18 15.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z'

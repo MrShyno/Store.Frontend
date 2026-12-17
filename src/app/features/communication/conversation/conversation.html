@@ -1,0 +1,169 @@
+<div class="conv">
+  @if (state() === 'loading') {
+    <app-skeleton variant="card" />
+    <app-skeleton variant="row" [rows]="5" />
+  } @else if (state() === 'not-found') {
+    <app-empty-state
+      variant="no-results"
+      icon="lock"
+      title="این گفت‌وگو یافت نشد."
+      description="ممکن است گفت‌وگو حذف شده باشد یا شما در آن عضو نباشید."
+      actionLabel="بازگشت به پیام‌ها"
+      (action)="goToMessages()"
+    />
+  } @else if (state() === 'forbidden') {
+    <app-forbidden-state
+      message="دسترسی به این گفت‌وگو برای این حساب مجاز نیست."
+      actionLabel="بازگشت به پیام‌ها"
+      (action)="goToMessages()"
+    />
+  } @else if (state() === 'error') {
+    <app-error-state variant="page" [description]="error()!" (retry)="load()" />
+  } @else {
+    <header class="conv__peer">
+      <app-avatar size="sm" [name]="counterpartyName()" />
+      <span class="conv__peer-name">{{ counterpartyName() }}</span>
+    </header>
+
+    @if (hasOlder()) {
+      <app-button
+        variant="secondary"
+        size="sm"
+        [block]="true"
+        [loading]="loadingOlder()"
+        (pressed)="loadOlder()"
+      >
+        بارگذاری پیام‌های قدیمی‌تر
+      </app-button>
+    } @else if (messages().length > 0) {
+      <p class="conv__start">ابتدای گفت‌وگو</p>
+    }
+
+    @if (messages().length === 0) {
+      <app-empty-state
+        variant="first-use"
+        icon="message"
+        title="هنوز پیامی در این گفت‌وگو نیست."
+        description="اولین پیام را بنویسید تا گفت‌وگو شروع شود."
+      />
+    } @else {
+      <ol class="conv__thread" aria-label="پیام‌های گفت‌وگو">
+        @for (message of messages(); track message.id) {
+          <li class="conv__row" [class.conv__row--own]="isOwn(message)">
+            <div class="conv__bubble" [class.conv__bubble--own]="isOwn(message)">
+              @if (message.content) {
+                <p class="conv__text">{{ message.content }}</p>
+              }
+
+              @if (message.attachments.length > 0) {
+                <div class="conv__attachments">
+                  @for (attachment of message.attachments; track attachment.id) {
+                    <app-attachment-image [attachment]="attachment" />
+                  }
+                </div>
+              }
+
+              <time class="conv__time" [attr.datetime]="message.createdAt">
+                {{ timeOf(message.createdAt) }}
+                <span class="conv__zone">به وقت شما</span>
+              </time>
+            </div>
+          </li>
+        }
+      </ol>
+
+      <div #threadEnd class="conv__end" aria-hidden="true"></div>
+    }
+
+    <div class="conv__composer">
+      @if (selectedFiles().length > 0) {
+        <ul class="conv__selected" aria-label="تصاویر انتخاب‌شده">
+          @for (item of selectedFiles(); track item.key) {
+            <li class="conv__selected-item">
+              @if (item.previewUrl) {
+                <img
+                  class="conv__selected-thumb"
+                  [src]="item.previewUrl"
+                  [alt]="item.file.name"
+                />
+              } @else {
+                <app-icon name="image" [size]="20" />
+              }
+
+              <span class="conv__selected-meta">
+                <span class="conv__selected-name">{{ item.file.name }}</span>
+                <span class="conv__selected-size">{{ sizeOf(item.file) }}</span>
+              </span>
+
+              <app-icon-button
+                label="حذف تصویر"
+                icon="close"
+                (pressed)="removeSelected(item.key)"
+              />
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="conv__input-row">
+        <input
+          #fileInput
+          class="conv__file-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          hidden
+          (change)="onFilesSelected($event)"
+        />
+
+        <app-icon-button
+          label="افزودن تصویر"
+          icon="paperclip"
+          variant="tonal"
+          [disabled]="sending()"
+          (pressed)="openFilePicker(fileInput)"
+        />
+
+        <div class="conv__input">
+          <app-textarea
+            [control]="contentControl"
+            label="متن پیام"
+            [hideLabel]="true"
+            [compact]="true"
+            [rows]="1"
+            [maxlength]="maxLength"
+            placeholder="پیام خود را بنویسید…"
+          />
+        </div>
+
+        <app-icon-button
+          label="ارسال پیام"
+          icon="send"
+          variant="tonal"
+          [loading]="sending()"
+          [disabled]="!canSend()"
+          (pressed)="send()"
+        />
+      </div>
+
+      @if (uploadProgress() !== null && sending()) {
+        <div class="conv__progress" role="status" aria-live="polite">
+          <span>در حال ارسال… {{ uploadPercentLabel() }}٪</span>
+          <progress [value]="uploadProgress() ?? 0" max="100"></progress>
+        </div>
+      }
+
+      @if (showCounter()) {
+        <p class="conv__counter">{{ counterLabel() }}</p>
+      }
+
+      @if (attachmentError()) {
+        <p class="conv__error" role="alert">{{ attachmentError() }}</p>
+      }
+
+      @if (sendError()) {
+        <p class="conv__error" role="alert">{{ sendError() }}</p>
+      }
+    </div>
+  }
+</div>

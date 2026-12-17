@@ -82,8 +82,9 @@ export function notificationPresentation(
  *
  * Booking references resolve to the owning area: a provider-facing paid-booking
  * type opens `/provider/bookings/:id`, every other booking type opens
- * `/customer/bookings/:id`. Conversation links wait for Slice 7.7 — returning
- * `null` now avoids a dead link.
+ * `/customer/bookings/:id`. A `NewMessageReceived` notification opens the
+ * conversation thread in the customer mount, because the notifications screen
+ * itself lives in `/customer/notifications` (Slice 7.7).
  */
 export function notificationDeepLink(notification: AppNotification): string | null {
   if (
@@ -98,6 +99,14 @@ export function notificationDeepLink(notification: AppNotification): string | nu
     return providerFacing
       ? `/provider/bookings/${notification.referenceId}`
       : `/customer/bookings/${notification.referenceId}`;
+  }
+
+  if (
+    notification.type === 'NewMessageReceived' &&
+    notification.referenceId !== null &&
+    notification.referenceId > 0
+  ) {
+    return `/customer/messages/${notification.referenceId}`;
   }
 
   return null;

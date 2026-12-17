@@ -63,7 +63,8 @@ describe('NotificationsPage', () => {
       providers: [
         provideRouter([
           { path: 'customer/bookings/:id', component: BlankPage },
-          { path: 'provider/bookings/:id', component: BlankPage }
+          { path: 'provider/bookings/:id', component: BlankPage },
+          { path: 'customer/messages/:id', component: BlankPage }
         ]),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -157,6 +158,20 @@ describe('NotificationsPage', () => {
 
     expect(unread.refresh).toHaveBeenCalled();
     expect(router.url).toBe('/customer/bookings/7');
+  });
+
+  it('deep-links a NewMessageReceived notification to the conversation thread', async () => {
+    await setup();
+
+    const rows = fixture.nativeElement.querySelectorAll(
+      '.notif-item'
+    ) as NodeListOf<HTMLButtonElement>;
+
+    rows[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/customer/messages/5');
   });
 
   it('marks all notifications read and reloads the list and badge', async () => {

@@ -6,18 +6,20 @@ import { providerProfileGuard } from '../../core/guards/provider-profile.guard';
 import { PERMISSIONS } from '../../core/permissions/permission-names';
 import { ProviderDetailLayout } from '../../layouts/provider-detail-layout/provider-detail-layout';
 import { ProviderLayout } from '../../layouts/provider-layout/provider-layout';
+import { createCommunicationRoutes } from '../communication';
 
 /**
- * Provider area routes — Slices 7.4 and 7.5, plan §23, §25.4a, design system §10.
+ * Provider area routes — Slices 7.4, 7.5 and 7.7, plan §23, §25.4a, ADR-10.
  *
  * `/provider` is mounted from `app.routes.ts` behind `authenticateGuard`.
  * Onboarding is deliberately outside `providerProfileGuard`: an account
  * without a profile must be able to reach it, and a provider who opens it is
  * redirected to the profile page.
  *
- * `bookings`, `services` and `schedule` are the three working bottom-nav tabs;
- * `messages` (Slice 7.7) is not registered yet, so its entry resolves to the
- * app's own not-found page, never to a placeholder screen.
+ * `bookings`, `services`, `schedule` and `messages` are the four bottom-nav
+ * tabs. Messages are the provider mount of the shared `communication`
+ * feature; the provider profile guard runs first so an account without a
+ * profile still lands on onboarding.
  */
 export const PROVIDER_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'bookings' },
@@ -141,5 +143,14 @@ export const PROVIDER_ROUTES: Routes = [
           import('./services/service-form/service-form').then((m) => m.ServiceFormPage)
       }
     ]
-  }
+  },
+  // Communication is one independent feature mounted twice (ADR-10); this is
+  // the provider mount of the same components and API client.
+  ...createCommunicationRoutes({
+    listLayout: ProviderLayout,
+    detailLayout: ProviderDetailLayout,
+    messagesBase: '/provider/messages',
+    homePath: '/provider/bookings',
+    guards: [providerProfileGuard]
+  })
 ];

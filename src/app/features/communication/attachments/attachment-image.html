@@ -1,0 +1,36 @@
+@if (loading()) {
+  <div class="att-image att-image--loading" aria-busy="true">
+    <app-skeleton variant="card" />
+    <span class="att-image__sr">در حال بارگذاری تصویر…</span>
+  </div>
+} @else if (failed() || !url()) {
+  <div class="att-image att-image--failed" role="alert">
+    <app-icon name="image" [size]="20" />
+    <span class="att-image__failed-text">تصویر بارگذاری نشد.</span>
+    <app-button size="sm" variant="secondary" (pressed)="load()">تلاش دوباره</app-button>
+  </div>
+} @else {
+  <button
+    type="button"
+    class="att-image__thumb"
+    [attr.aria-label]="openLabel()"
+    (click)="openViewer()"
+  >
+    <img class="att-image__img" [src]="url()!" [alt]="alt()" />
+  </button>
+
+  <app-sheet [open]="viewerOpen()" title="تصویر پیوست" (dismissed)="viewerOpen.set(false)">
+    <img class="att-image__full" [src]="url()!" [alt]="alt()" />
+
+    <div sheetActions>
+      <app-button
+        variant="secondary"
+        [block]="true"
+        iconStart="download"
+        (pressed)="download()"
+      >
+        دانلود تصویر
+      </app-button>
+    </div>
+  </app-sheet>
+}

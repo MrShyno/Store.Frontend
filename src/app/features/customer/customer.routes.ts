@@ -4,17 +4,16 @@ import { hasPermissionGuard } from '../../core/guards/permission.guard';
 import { PERMISSIONS } from '../../core/permissions/permission-names';
 import { CustomerDetailLayout } from '../../layouts/customer-detail-layout/customer-detail-layout';
 import { CustomerLayout } from '../../layouts/customer-layout/customer-layout';
+import { createCommunicationRoutes } from '../communication';
 
 /**
- * Customer area routes — Slices 7.3 and 7.6, plan §23, §25.4.
+ * Customer area routes — Slices 7.3, 7.6 and 7.7, plan §23, §25.4, ADR-10.
  *
  * `/customer` is mounted once from `app.routes.ts` behind `authenticateGuard`.
  * Bookings require `bookingsGetCustomerBookings`; notifications require
- * `notificationsGetMyNotifications`. A denial returns to the customer's own
+ * `notificationsGetMyNotifications`; messages are the customer mount of the
+ * shared `communication` feature. A denial returns to the customer's own
  * list, not the admin dashboard.
- *
- * `پیام‌ها`/`حساب` remain Slice 7.7 and resolve to the app's not-found page
- * until then; no placeholder screen is registered.
  */
 export const CUSTOMER_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'bookings' },
@@ -62,5 +61,13 @@ export const CUSTOMER_ROUTES: Routes = [
           )
       }
     ]
-  }
+  },
+  // Communication is one independent feature mounted twice (ADR-10); this is
+  // the customer mount. The public entry is the only import allowed.
+  ...createCommunicationRoutes({
+    listLayout: CustomerLayout,
+    detailLayout: CustomerDetailLayout,
+    messagesBase: '/customer/messages',
+    homePath: '/customer/bookings'
+  })
 ];

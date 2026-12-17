@@ -145,3 +145,12 @@ export interface PaymentResult {
   readonly verifiedAt: string | null;
   readonly expiresAt: string | null;
 }
+
+/**
+ * `ConversationDetailsDTO` read by the provider page's «گفت‌وگو با
+ * ارائه‌دهنده» CTA. The provider page only needs the conversation id; the
+ * canonical conversation client lives in `features/communication`.
+ */
+export interface StartedConversation {
+  readonly id: number;
+}

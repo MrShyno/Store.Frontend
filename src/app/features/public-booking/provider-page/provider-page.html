@@ -22,6 +22,24 @@
       </div>
     </header>
 
+    @if (canStartConversation()) {
+      <section class="pb-contact" aria-label="ارتباط با ارائه‌دهنده">
+        <app-button
+          variant="secondary"
+          [block]="true"
+          iconStart="message"
+          [loading]="startingConversation()"
+          (pressed)="startConversation()"
+        >
+          گفت‌وگو با ارائه‌دهنده
+        </app-button>
+
+        @if (conversationError()) {
+          <p class="pb-contact__error" role="alert">{{ conversationError() }}</p>
+        }
+      </section>
+    }
+
     <section class="pb-services" aria-labelledby="pb-services-title">
       <h2 class="pb-section-title" id="pb-services-title">خدمات</h2>
 

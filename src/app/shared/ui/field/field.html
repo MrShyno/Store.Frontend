@@ -1,5 +1,9 @@
 <div class="app-field">
-  <label class="app-field__label" [attr.for]="controlId()">
+  <label
+    class="app-field__label"
+    [class.app-field__label--hidden]="hideLabel()"
+    [attr.for]="controlId()"
+  >
     <span class="app-field__label-text">{{ label() }}</span>
 
     @if (required()) {
@@ -11,7 +15,12 @@
     <ng-content />
   </div>
 
-  <div class="app-field__messages" role="status" aria-live="polite">
+  <div
+    class="app-field__messages"
+    [class.app-field__messages--collapsed]="!reserveMessages()"
+    role="status"
+    aria-live="polite"
+  >
     @if (error()) {
       <p class="app-field__error" [id]="errorId()">{{ error() }}</p>
     } @else if (hint()) {

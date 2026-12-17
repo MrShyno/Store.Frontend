@@ -41,6 +41,16 @@
     box-shadow: 0 0 0 3px var(--app-color-focus-ring);
   }
 
+  .app-textarea--compact {
+    min-block-size: calc(
+      var(--app-font-size-body) * var(--app-line-height-control) + 2 * var(--app-space-2)
+    );
+    max-block-size: calc(
+      5 * var(--app-font-size-body) * var(--app-line-height-control) + 2 * var(--app-space-2)
+    );
+    padding-block: var(--app-space-2);
+  }
+
   .app-textarea--invalid {
     border-color: var(--app-color-danger);
     background-color: var(--app-color-danger-soft);
