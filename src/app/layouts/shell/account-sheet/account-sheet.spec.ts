@@ -70,13 +70,13 @@ describe('AccountSheet', () => {
 
     expect(fixture.nativeElement.textContent).toContain('سارا احمدی');
     expect(fixture.nativeElement.textContent).toContain('۰۹۱۲۱۲۳۴۵۶۷');
-    expect(fixture.nativeElement.textContent).toContain('رفتن به بخش فروشنده');
+    expect(fixture.nativeElement.textContent).toContain('رفتن به بخش ارائه‌دهنده');
   });
 
   it('switches to the provider area and closes the sheet', async () => {
     const fixture = await createSheet('customer');
 
-    (buttonWithText(fixture, 'رفتن به بخش فروشنده') as HTMLButtonElement).click();
+    (buttonWithText(fixture, 'رفتن به بخش ارائه‌دهنده') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(access.switchTo).toHaveBeenCalledWith('provider');
@@ -99,7 +99,7 @@ describe('AccountSheet', () => {
     const fixture = await createSheet('customer');
 
     expect(fixture.nativeElement.textContent).toContain('ارائه‌دهنده شوید');
-    expect(fixture.nativeElement.textContent).not.toContain('رفتن به بخش فروشنده');
+    expect(fixture.nativeElement.textContent).not.toContain('رفتن به بخش ارائه‌دهنده');
   });
 
   it('shows one skeleton row while the probe is unresolved', async () => {
@@ -108,7 +108,7 @@ describe('AccountSheet', () => {
     const fixture = await createSheet('customer');
 
     expect(fixture.nativeElement.querySelector('app-skeleton')).not.toBeNull();
-    expect(fixture.nativeElement.textContent).not.toContain('رفتن به بخش فروشنده');
+    expect(fixture.nativeElement.textContent).not.toContain('رفتن به بخش ارائه‌دهنده');
   });
 
   it('shows a compact retry row after a failed probe and retries on demand', async () => {
@@ -116,7 +116,7 @@ describe('AccountSheet', () => {
 
     const fixture = await createSheet('customer');
 
-    expect(fixture.nativeElement.textContent).toContain('وضعیت حساب فروشنده دریافت نشد.');
+    expect(fixture.nativeElement.textContent).toContain('وضعیت حساب ارائه‌دهنده دریافت نشد.');
 
     (buttonWithText(fixture, 'تلاش دوباره') as HTMLButtonElement).click();
 

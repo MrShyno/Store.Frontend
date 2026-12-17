@@ -1,0 +1,278 @@
+@if (state() === 'loading') {
+  <app-skeleton variant="card" />
+  <app-skeleton variant="row" [rows]="4" />
+} @else if (state() === 'forbidden') {
+  <app-forbidden-state
+    message="دسترسی به این نوبت برای این حساب مجاز نیست."
+    actionLabel="بازگشت به نوبت‌ها"
+    (action)="goBack()"
+  />
+} @else if (state() === 'not-found') {
+  <app-empty-state
+    variant="no-results"
+    title="این نوبت پیدا نشد."
+    description="ممکن است نوبت حذف شده باشد یا به حساب دیگری تعلق داشته باشد."
+    actionLabel="بازگشت به نوبت‌ها"
+    (action)="goBack()"
+  />
+} @else if (state() === 'error') {
+  <app-error-state variant="page" [description]="error()!" (retry)="load(false)" />
+} @else if (booking(); as item) {
+  <div class="pr-booking-detail">
+    <app-card>
+      <div class="pr-booking-detail__head">
+        <div>
+          <h1 class="pr-booking-detail__name">{{ customerName() }}</h1>
+          <p class="pr-booking-detail__service">{{ item.serviceName }}</p>
+        </div>
+
+        <app-badge [tone]="statusTone()">{{ statusLabel() }}</app-badge>
+      </div>
+
+      <dl class="pr-booking-detail__facts">
+        <div class="pr-booking-detail__fact">
+          <dt>تاریخ</dt>
+          <dd>{{ dateLabel() }}</dd>
+        </div>
+
+        <div class="pr-booking-detail__fact">
+          <dt>ساعت</dt>
+          <dd>{{ timeLabel() }}</dd>
+        </div>
+
+        <div class="pr-booking-detail__fact">
+          <dt>مدت</dt>
+          <dd>{{ durationLabel() }}</dd>
+        </div>
+
+        <div class="pr-booking-detail__fact">
+          <dt>محدودهٔ قیمت</dt>
+          <dd class="pr-booking-detail__price">
+            <app-amount [amount]="item.minPrice" [currency]="item.currency" />
+
+            @if (item.maxPrice > item.minPrice) {
+              <span>تا</span>
+              <app-amount [amount]="item.maxPrice" [currency]="item.currency" />
+            }
+          </dd>
+        </div>
+
+        <div class="pr-booking-detail__fact">
+          <dt>ثبت نوبت</dt>
+          <dd>{{ createdAtLabel() }}</dd>
+        </div>
+      </dl>
+
+      <p class="pr-booking-detail__zone">زمان‌ها {{ zoneLabel() }} نمایش داده می‌شوند.</p>
+    </app-card>
+
+    <app-card>
+      <div class="pr-booking-detail__card">
+        <h2 class="pr-booking-detail__title">تماس با خریدار</h2>
+
+        <a class="pr-booking-detail__phone" [href]="'tel:' + item.customerPhone" dir="ltr">
+          {{ item.customerPhone }}
+        </a>
+      </div>
+    </app-card>
+
+    @if (actionError(); as message) {
+      <p class="pr-booking-detail__error" role="alert">{{ message }}</p>
+    }
+
+    @if (canConfirm() || canComplete() || canMarkNoShow() || canCancel() || canReschedule()) {
+      <app-card>
+        <div class="pr-booking-detail__card">
+          <h2 class="pr-booking-detail__title">اقدام‌ها</h2>
+
+          @if (canReschedule()) {
+            <app-button variant="secondary" [block]="true" (pressed)="openReschedule()">
+              تغییر زمان نوبت
+            </app-button>
+          }
+
+          @if (canConfirm()) {
+            <app-button
+              [block]="true"
+              [loading]="running() === 'confirm'"
+              (pressed)="confirmOpen.set(true)"
+            >
+              تأیید نوبت
+            </app-button>
+          }
+
+          @if (canComplete()) {
+            <app-button
+              [block]="true"
+              [loading]="running() === 'complete'"
+              (pressed)="completeOpen.set(true)"
+            >
+              ثبت انجام نوبت
+            </app-button>
+          }
+
+          @if (canMarkNoShow()) {
+            <app-button
+              variant="danger"
+              [block]="true"
+              [loading]="running() === 'no-show'"
+              (pressed)="noShowOpen.set(true)"
+            >
+              ثبت عدم حضور
+            </app-button>
+          }
+
+          @if (canCancel()) {
+            <app-button variant="danger" [block]="true" (pressed)="openCancel()">
+              لغو نوبت
+            </app-button>
+          }
+        </div>
+      </app-card>
+    }
+
+    @if (canReadHistory() && history().length > 0) {
+      <app-card>
+        <div class="pr-booking-detail__card">
+          <h2 class="pr-booking-detail__title">تاریخچهٔ نوبت</h2>
+
+          <ul class="pr-booking-detail__history">
+            @for (entry of history(); track entry.id) {
+              <li class="pr-booking-detail__entry">
+                <span class="pr-booking-detail__entry-action">{{ actionLabel(entry) }}</span>
+
+                @if (statusChange(entry); as change) {
+                  <span class="pr-booking-detail__entry-meta">{{ change }}</span>
+                }
+
+                @if (entry.reason) {
+                  <span class="pr-booking-detail__entry-meta">{{ entry.reason }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </app-card>
+    }
+  </div>
+}
+
+<app-dialog
+  [(open)]="confirmOpen"
+  title="تأیید نوبت"
+  message="این نوبت برای خریدار تأیید می‌شود و در برنامهٔ شما می‌ماند."
+  confirmLabel="تأیید نوبت"
+  (confirmed)="confirm()"
+/>
+
+<app-dialog
+  [(open)]="completeOpen"
+  title="ثبت انجام نوبت"
+  message="پس از ثبت، این نوبت بسته می‌شود و دیگر قابل تغییر نیست."
+  confirmLabel="ثبت انجام"
+  (confirmed)="complete()"
+/>
+
+<app-dialog
+  [(open)]="noShowOpen"
+  variant="destructive"
+  title="ثبت عدم حضور"
+  message="عدم حضور خریدار ثبت می‌شود و این نوبت بسته می‌شود. این کار قابل بازگشت نیست."
+  confirmLabel="ثبت عدم حضور"
+  (confirmed)="markNoShow()"
+/>
+
+<app-sheet [open]="cancelOpen()" title="لغو نوبت" (dismissed)="cancelOpen.set(false)">
+  <div class="pr-booking-detail__form">
+    <p class="pr-booking-detail__note">
+      لغو نوبت بازگشت‌پذیر نیست و زمان آن آزاد می‌شود. خریدار در صورت امکان اعلان می‌گیرد.
+    </p>
+
+    <app-textarea
+      label="دلیل لغو (اختیاری)"
+      [control]="cancelReason"
+      [rows]="3"
+      [maxlength]="500"
+    />
+
+    @if (actionError(); as message) {
+      <p class="pr-booking-detail__error" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <div sheetActions class="pr-booking-detail__sheet-actions">
+    <app-button variant="ghost" [block]="true" (pressed)="cancelOpen.set(false)">
+      انصراف
+    </app-button>
+    <app-button
+      variant="danger"
+      [block]="true"
+      [loading]="cancelling()"
+      (pressed)="confirmCancel()"
+    >
+      لغو نوبت
+    </app-button>
+  </div>
+</app-sheet>
+
+<app-sheet
+  [open]="rescheduleOpen()"
+  title="تغییر زمان نوبت"
+  (dismissed)="rescheduleOpen.set(false)"
+>
+  <div class="pr-booking-detail__form">
+    <p class="pr-booking-detail__note">
+      زمان‌های آزاد از برنامهٔ همین ارائه‌دهنده خوانده می‌شوند؛ زمان انتخاب‌شده هنگام ثبت دوباره
+      بررسی می‌شود.
+    </p>
+
+    <app-select label="تاریخ جدید" [control]="rescheduleDate" [options]="dateOptions()" />
+
+    @if (slotsLoading()) {
+      <app-skeleton variant="row" [rows]="3" />
+    } @else if (slotsError(); as message) {
+      <app-error-state [description]="message" (retry)="retrySlots()" />
+    } @else if (slots().length === 0) {
+      <p class="pr-booking-detail__note">برای این تاریخ زمان آزادی ثبت نشده است.</p>
+    } @else {
+      <div class="pr-booking-detail__slots" role="group" aria-label="زمان‌های آزاد">
+        @for (slot of slots(); track slot.startUtc) {
+          <button
+            type="button"
+            class="pr-slot"
+            [class.pr-slot--selected]="selectedSlot()?.startUtc === slot.startUtc"
+            [attr.aria-pressed]="selectedSlot()?.startUtc === slot.startUtc"
+            (click)="selectSlot(slot)"
+          >
+            {{ slotLabel(slot) }}
+          </button>
+        }
+      </div>
+    }
+
+    <app-textarea
+      label="دلیل تغییر (اختیاری)"
+      [control]="rescheduleReason"
+      [rows]="2"
+      [maxlength]="500"
+    />
+
+    @if (rescheduleError(); as message) {
+      <p class="pr-booking-detail__error" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <div sheetActions class="pr-booking-detail__sheet-actions">
+    <app-button variant="ghost" [block]="true" (pressed)="rescheduleOpen.set(false)">
+      انصراف
+    </app-button>
+    <app-button
+      [block]="true"
+      [loading]="rescheduling()"
+      [disabled]="selectedSlot() === null"
+      (pressed)="submitReschedule()"
+    >
+      ثبت زمان جدید
+    </app-button>
+  </div>
+</app-sheet>

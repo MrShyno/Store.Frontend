@@ -2125,7 +2125,7 @@ The programme has seven distinct stages. The names below are canonical in this d
 | **Phase 4** | Design System **implementation** | tokens, base CSS, `shared/ui` primitives, `shared/forms`, area shells | 11–12 | Phase 2 document reviewed — **done 2026-12-06 (§36.6)** |
 | **Phase 5** | **Mobile Admin migration** | admin shell, users list/form, sessions, dashboard, platform fee, legacy CSS removal | 13–16 | Phase 4 green + Phase 3 admin move (step 10) — **done 2026-12-08 (§36.13)** |
 | **Phase 6** | Foundation acceptance gate | prompt's acceptance list, full test/build run, mobile viewport proof | 17 | Phases 3–5 — **done 2026-12-08 (§36.13)** |
-| **Phase 7** | Product feature implementation | public booking, customer, provider, communication | 18 | Phase 6 |
+| **Phase 7** | Product feature implementation | public booking, customer, provider, communication | 18 | Phase 6 — **in progress; Slices 7.1–7.6 done 2026-12-12 (§36.14–§36.19)** |
 
 **Why this order, and how it maps to the mandate.** `FRONTEND_FOUNDATION_PROMPT.md` numbers the design-system *implementation* as Phase 3 and the app restructure as Phase 4. This plan runs the **structural** work first (steps 2–10) because it is mechanical, keeps URLs and behaviour identical, keeps the app shippable at every commit, and does not need the design language at all — while the rule that no token or primitive exists before the design-system document is reviewed is preserved absolutely. Renumbering only the phases that changed makes the sequence explicit instead of leaving "Phase 3" ambiguous between two different kinds of work.
 
@@ -2226,6 +2226,8 @@ Earlier versions of this plan implied that the auth answers gated the whole prog
 | Q-P1-10 — is `Payment:ResultPageUrl` registered per environment? | first end-to-end payment test in that environment | building the payment-result page |
 | Q-P1-11 — accepted `timeZoneId` catalogue/platform (IANA vs Windows) | the provider onboarding **zone picker** and **any browser-side conversion from a provider `TimeZoneId`** (§24.6a); a text input plus API-supplied offsets is the fallback | everything that renders API-supplied local values or offsets (§24.6), Jalali formatting, and all of Phases 3–5 |
 | Q-P1-12 — does registration complete a session immediately? | only the register branch of the booking handoff (§28.5 rule 6) | the login branch, and the rest of the funnel |
+| Q-P1-11 evidence (2026-12-11) | **partial:** the running Windows server accepted the IANA id `Asia/Tehran` on `CreateProfile` and echoed it from availability; one identifier is proven, not the full catalogue. The picker stays gated (§36.15). | — |
+| Q-P1-12 evidence (2026-12-11) | **answered for the running backend:** `RegisterHandler` writes the user and default role and returns «Registered successfully now try to login.» with no tokens or cookies, so registration does **not** start a session (§36.15). | — |
 
 Rules that follow:
 
@@ -3114,3 +3116,578 @@ refresh token, concurrent 401s, permission enforcement and direct grants with a
 non-SuperAdmin account, SignalR force-logout from another session, and the write
 half of user management (create/edit/delete/disable) — the last one on purpose, so
 the development database is not polluted. Phase 7 was not started.
+
+### 36.14 Phase 7 slice 7.1 — public provider profile and availability (2026-12-11)
+
+**Scope.** Anonymous `/p/:slug` and `/p/:slug/availability` under `PublicLayout`,
+wired lazily from `app.routes.ts` with `BookingFlowState` provided on the `/p`
+route (§24.2 rule 6). No guard, no `/auth/**`, `/dashboard/**` or `/dev/**` route
+changed, no dependency added and no backend file touched. The root `""` redirect
+still goes to the admin dashboard until the customer/public landing slice exists.
+
+**Backend contract verified read-only in `D:\work\Projects\Store` on 2026-12-11.**
+
+- `PublicServiceProviderDTO(Slug, ProviderName, TimeZoneId, BookingPolicy)` — no
+  user id, phone, email or account state is returned.
+- `PublicServiceDTO(Id, Name, Description?, DurationMinutes, MinPrice, MaxPrice,
+  Currency?)`; only active services are returned.
+- `AvailableSlotsDTO(ProviderSlug, ServiceId, Date, TimeZoneId, DurationMinutes,
+  SlotIntervalMinutes, Slots)` and `AvailableSlotDTO(StartUtc, EndUtc, StartTime,
+  EndTime, StartOffset, EndOffset)`.
+- `ServiceProvidersController` (`api/v{version}/public/service-providers/{slug}[/services|/availability]`,
+  `[AllowAnonymous]`); `GetAvailableSlotsHandler` answers `404` for an unknown
+  provider/service, `400` for a past or out-of-window `DateOnly`, and otherwise
+  computes every slot server-side.
+
+**Implemented.** `features/public-booking/`: `public-booking.models.ts`,
+`public-booking.api.ts` (single envelope unwrap, `ApiEnvelopeError`, silent HTTP
+context so the page owns its states), `booking-flow.state.ts` (route-scoped
+`provider`/`service`/`date`/`slot`), `public-booking.routes.ts`,
+`provider-page/` and `availability/` (template + CSS). `shared/utils/calendar.ts`
+gained `formatJalaliWeekday` and `formatJalaliMonthDay` for the date strip.
+
+**Behaviour.** The provider page renders the active provider, each service with
+Persian duration and its advertised `minPrice`/`maxPrice` through `app-amount` in
+the service’s own currency (single amount when min = max), and a note that the
+provider sets the final price. Selecting a service navigates to
+`/p/:slug/availability?serviceId=…`. Availability renders only the backend’s
+`StartTime`/`EndTime` verbatim with one «به وقت ارائه‌دهنده» label, never passes
+`TimeZoneId` to `Intl`, and refetches on a date change through `switchMap`. The
+sticky «ادامه» is disabled until a slot is chosen and writes the selection into
+the flow state (Slice 7.2 owns the handoff); nothing is submitted.
+
+**Checks (2026-12-11).**
+
+- `npx tsc --noEmit --noUnusedLocals` (app and spec configs): exit `0`, `0` errors.
+- `npx ng test --watch=false`: **53 files / 411 tests passed**, exit `0`
+  (383 baseline + 28 new: API 7, flow state 5, provider page 7, availability 9).
+- `npx ng build`: exit `0`, **0 warnings**, initial `467.84 kB` (`128.34 kB`
+  transfer); new lazy chunks `provider-page` `9.72 kB` and `availability` `14.19 kB`.
+
+**Live verification (`http://localhost:4200` → `https://localhost:7071`,
+read-only).** At 320, 360, 390 and 430 px on `/p/unknown-slug` and
+`/p/unknown-slug/availability?serviceId=1`: horizontal overflow `0`, no Latin UI
+word, computed family `"IRAN Yekan", Estedad, Tahoma, sans-serif` and
+`document.fonts.check('16px "IRAN Yekan"') === true`. The first pass showed the
+global 404 toast over the not-found page; the three public calls now carry
+`SILENT_HTTP_ERRORS`, and the re-check showed only the page’s own Persian copy.
+
+**Not verified — backend data.** The development database currently holds
+`0` `ServiceProviderProfiles` and `0` `Services` (read-only query; `4` users).
+No populated provider page or real slot list could be shown, and no row was
+written to create one. Populated rendering, the date switch, verbatim local times
+and the Windows `TimeZoneId` case are covered by the component tests only, not by
+a live screen.
+
+**Polish from the Step 17 report.** The users-list sort option already reads
+«قدیمی‌ترین» with the ZWNJ, so no change was needed.
+
+### 36.15 Phase 7 slice 7.2 — booking confirmation, auth handoff and payment result (2026-12-11)
+
+**Scope.** `/p/:slug/book` under `PublicLayout`, anonymous `/payment/result`,
+the booking-intent helpers, `bookingsCreateBooking` in the permission registry,
+and the availability CTA handoff. No `/customer/**`, `/provider/**`,
+notification or messaging route was added, no backend file was edited and no
+dependency was added. Root `""` still redirects to the admin dashboard.
+
+**Backend contract verified read-only in `D:\work\Projects\Store` on 2026-12-11.**
+
+- `CreateBookingRequest(ProviderSlug, ServiceId, DateOnly Date, TimeOnly StartTime)`
+  on `POST api/v1/customer/bookings`; the handler derives duration, end time,
+  price, fee and status, and answers `404`/`409`/`400` for a missing provider or
+  service, an inactive one, or a slot that is no longer offered.
+- `PaymentRedirectDTO(BookingId, PaymentId, PublicReference?, Amount, Currency,
+  PaymentStatus, BookingStatus, ExpiresAt, RedirectUrl)`.
+- `PaymentResultDTO(PublicReference, PaymentStatus, BookingStatus, Amount,
+  Currency, ReferenceId?, IsPaid, IsPending, RequiresReconciliation, VerifiedAt?,
+  ExpiresAt?)` on `GET api/v1/payments/status/{reference}` (`[AllowAnonymous]`,
+  `404` for an unknown reference, no booking id in the projection).
+- `RegisterHandler` completes no session (Q-P1-12): it returns the created user
+  and the message «Registered successfully now try to login.»
+
+**Temporary development data (created through the live admin API, not SQL).**
+
+| Entity | Id | Values |
+|---|---|---|
+| `ServiceProviderProfile` | `1` | slug `karbon-demo`, user `1`, `Asia/Tehran`, default policy, active |
+| `Service` | `1` | «کوتاهی مو», 45 min, `350,000`–`550,000` `IRT` |
+| `Service` | `2` | «اصلاح ریش و سبیل», 30 min, `200,000`–`300,000` `IRT` |
+| `WorkingTimeRange` | `1`–`7` | Sunday–Saturday, `09:00`–`18:00` |
+
+These rows exist only for visual checks; delete them (or reuse the slug) when
+they are no longer useful. The first service create call sent the Persian names
+as `?` because of the shell encoding, and a UTF-8 `UpdateService` call corrected
+both rows; the public endpoint then returned the correct names.
+
+**Implemented.** `booking-intent.ts` (strict slug/`serviceId`/date/time parse,
+canonical path, login/register detours built through `sanitizeReturnUrl`,
+`TimeOnly` → `HH:mm`), `browser-redirect.ts` (injectable gateway handoff),
+`booking-page/` and `payment-result/`, API methods `createBooking` and
+`getPaymentStatus` (both silent), `HttpService.post`'s optional `HttpContext`,
+`?:slug/book` in the booking routes and the `/payment/result` route in
+`app.routes.ts`. The availability CTA now navigates to the booking page with
+`serviceId`, `date` and `startTime`; login and register keep a validated
+`returnUrl` across their mutual links, and register returns to login with it.
+
+**Behaviour.** The booking page re-fetches provider, services and fresh
+availability on every entry and only enables the action when the backend still
+offers the exact start time; nothing is auto-submitted and nothing is stored in
+`localStorage`/`sessionStorage`. Anonymous: «ورود و ادامهٔ رزرو» with the intent
+in `returnUrl`. Signed in: `POST /customer/bookings` with exactly
+`{providerSlug, serviceId, date, startTime}`, double-submit disabled, then the
+injected redirect goes to `PaymentRedirectDTO.redirectUrl`. `409` (and a fresh
+read without the slot) shows «این نوبت دیگر در دسترس نیست.» with «انتخاب زمان
+دیگر»; `401` repeats the login detour; `404` discards the intent. The result
+page renders only from `PaymentResultDTO`: paid, pending with ~3 s polling
+(≤ 60 s, paused when hidden, resumed on visibility, manual «بررسی دوباره» after
+the bound), reconciliation with no retry, failed, expired, cancelled and
+invalid/`404`. `error=invalid` adds the copy hint only; the reference is shown
+Latin, `dir="ltr"`, selectable and muted.
+
+**Checks (2026-12-11).**
+
+- `npx tsc --noEmit --noUnusedLocals` (app and spec configs): exit `0`, `0` errors.
+- `npx ng test --watch=false`: **56 files / 443 tests passed**, exit `0`
+  (411 before this slice + 32 new: intent 6, booking page 10, payment result 15,
+  availability handoff 1).
+- `npx ng build`: exit `0`, **0 warnings**. New lazy chunks: `payment-result`
+  `18.20 kB`, `booking-page` `16.23 kB`.
+
+**Live verification (`http://localhost:4200` → `https://localhost:7071`).**
+Populated `/p/karbon-demo` and `/p/karbon-demo/availability?serviceId=1` show
+both real services, Persian durations, the advertised ranges and the backend’s
+`16:30`/`17:00` slots with one «به وقت ارائه‌دهنده» label. `/p/karbon-demo/book`
+with `startTime=17:00` shows the restored banner and summary; with `18:00` it
+shows the slot-gone warning and only «انتخاب زمان دیگر». The anonymous CTA read
+«ورود و ادامهٔ رزرو»; after signing in through the login screen with the booking
+`returnUrl`, it returned to the same page and read «تأیید و پرداخت». The submit
+was **not** pressed, so no payment attempt or gateway transaction was created.
+`/payment/result` with no reference and with `?reference=unknown-ref-123` (live
+`404`) both render the invalid-link state with no global toast.
+
+At 320, 360, 390 and 430 px the booking and payment pages have horizontal
+overflow `0` and no Latin UI copy (the temporary provider name is API data); at
+900 px the content column is `448 px`, inside the cap.
+
+**One live fix.** The sticky action on the booking page used the translucent
+gradient from the availability page, so the note behind it showed through the
+action area; it now has an opaque canvas background and a subtle top shadow.
+
+**Not verified — live payment states.** The database holds no booking or
+payment row, so paid, pending, reconciliation, failed, expired and cancelled
+were exercised by tests only. The gateway redirect itself was not followed.
+
+**Next.** Slice 7.3 (`/customer/bookings` and the customer area) is not started.
+
+### 36.16 Phase 7 slice 7.3 — customer area and customer bookings (2026-12-11)
+
+**Scope.** Lazy `/customer` area behind `authenticateGuard`, its bookings list and
+detail, the six customer booking/payment permissions, a shared envelope helper,
+and one duplicate-snackbar fix. No `/provider/**`, notification, messaging or
+account route, no backend file and no dependency. Root `""` still redirects to
+the admin dashboard.
+
+**Backend contract verified read-only and live on 2026-12-11.**
+
+- `GET /api/v1/customer/bookings` — `status`, `paymentStatus`, `from`, `to`,
+  `upcoming`, `page`, `pageSize` (clamped 1–100), `sortDirection`; end-exclusive
+  instants; `PagedResult<CustomerBookingDTO>`.
+- `CustomerBookingDTO(BookingId, StartAtUtc, EndAtUtc, BookingStatus, CreatedAt,
+  ProviderName, ProviderBusinessName?, ProviderTimeZoneId, StartLocal?, EndLocal?,
+  ServiceId, ServiceName, DurationMinutes, PlatformFeeAmount, PlatformFeeCurrency?,
+  PaymentStatus?, PaymentReference?)` — **no** `providerSlug`, advertised price
+  range or payment-hold instant.
+- `GET /{id}/history` → `BookingHistoryDTO(Id, Action, PreviousStatus?, NewStatus?,
+  Previous/NewStartAtUtc?, Previous/NewEndAtUtc?, ChangedByUserId?, ChangedByName?,
+  Reason?, CreatedAt)`; `BookingHistoryAction` = `Created, Confirmed, Cancelled,
+  Rescheduled, Completed, NoShow, PaymentPending, PaymentReceived, PaymentFailed,
+  PaymentExpired`.
+- `POST /{id}/cancel` body `CancelBookingBody(Reason?)` → `BookingDTO`; terminal
+  booking and a passed cancellation window answer `409` with English messages.
+- `POST /{id}/reschedule` body `RescheduleBookingBody(DateOnly Date, TimeOnly
+  StartTime, Reason?)` → `BookingDTO`; the server recomputes duration, windows and
+  availability and answers `409` for a slot that is taken or outside the window.
+- `GET /{id}/payment` → `PaymentStatusDTO` (latest attempt, `expiresAt` hold,
+  `isPaid`, `requiresReconciliation`, `failureMessage`); `POST /{id}/payment/retry`
+  → `PaymentRedirectDTO` and only while `AwaitingPayment` with a live hold.
+- No `GET /customer/bookings/{id}` exists anywhere in the controller.
+
+**Live test rows (created through the API, not SQL).** Booking `1` «کوتاهی مو»
+2026-12-14 09:00, and booking `2` «اصلاح ریش و سبیل» 2026-12-15 10:00, both
+`AwaitingPayment` with a failed ZarinPal attempt (`IRR` 1,000, references
+`17e6fb32…`, `0407dc4b…`). Booking `1` was rescheduled in the browser to
+2026-12-15 09:00 and booking `2` was cancelled with a reason.
+
+**Implemented.** `core/api/envelope.ts` (the single `unwrapResponse` /
+`ApiEnvelopeError`; `public-booking.api.ts` re-exports it), `core/browser/
+browser-redirect.ts` (moved out of the public feature so both areas share it),
+`features/customer/customer.routes.ts`, `layouts/customer-detail-layout/`
+(back action, no bottom nav), `features/customer/customer-bookings/`:
+`customer-bookings.models.ts`, `.api.ts` (all six routes, silent contexts),
+`.labels.ts` (shared status maps + `Cancelled` payment + ten history labels),
+`booking-lookup.service.ts` (cached row; otherwise a bounded newest-first scan of
+the customer's own list, three pages of 100), `bookings-list/` and
+`booking-detail/`. All six permissions added to `PERMISSIONS`; `hasPermissionGuard`
+gained an optional denial target; eleven new backend messages mapped to Persian.
+
+**Behaviour.** The list sends only the chosen filters, renders the provider's
+stored wall clock with one «به وقت ارائه‌دهنده» label, the platform fee in the
+record's own currency, and the payment status as a second badge. States: skeleton,
+first-use, no-results with filter chips, retryable error, forbidden, explicit
+end-of-list, «بارگذاری بیشتر». The detail screen reads appointment data from the
+list projection and history/payment live; cancel and reschedule post the minimal
+body, re-read booking, history and payment on success, and keep the sheet open
+with Persian copy on `409`. Retry appears only for `AwaitingPayment` with an open
+hold and is never shown for `RequiresReconciliation`. UTC instants that the API
+serializes without a designator are read as UTC (domain contract) and rendered
+«به وقت شما».
+
+**Checks (2026-12-11).**
+
+- `npx tsc --noEmit --noUnusedLocals` (app and spec configs): exit `0`.
+- `npx ng test --watch=false`: **59 files / 473 tests passed**, exit `0`
+  (443 before + 30 new: API 8, list 10, detail 12).
+- `npx ng build`: exit `0`, **0 warnings**; lazy `booking-detail` 28.59 kB,
+  `bookings-list` 16.18 kB, `customer-routes` 10.39 kB.
+
+**Live verification (`http://localhost:4200` → `https://localhost:7071`).**
+Signed in as `09120000000`, `/customer/bookings` lists both real bookings with
+Persian Jalali dates, provider-local ranges, badges and «۱٬۰۰۰ ریال»;
+`/customer/bookings/1` shows the summary, payment attempt, hold «به وقت شما» and
+history. Reschedule posted `2026-12-15 09:00` (a first attempt with `09:30` was
+rejected by the server because it overlapped booking `2` and rendered «این زمان
+برای این نوبت در دسترس نیست.» with the sheet kept open); the page then showed the
+new date and a «تغییر زمان» history row. Cancel posted a reason for booking `2`,
+which became «لغوشده» and lost both actions. `/payment/result?reference=17e6…`
+renders the real failed state. Overflow `0` at 320/360/390/430 px, column `480 px`
+at 900 px, single snackbar host, no Latin UI copy except the API's provider name.
+
+**Fix outside the slice.** `app.html` and `app-shell-frame` both rendered
+`app-snackbar`, so every shell screen showed each message twice; the shell host
+was removed and the single root host remains.
+
+**Not verified.** Paid, pending, reconciliation and expired payment states need a
+successful gateway transaction, which the dev ZarinPal sandbox rejects; they stay
+test-covered only.
+
+**Backend improvement opportunities (recorded, not worked around).**
+
+1. **No `GET /customer/bookings/{id}`.** The detail screen must scan the list
+   (cached row, else ≤ 300 records) and cannot support an authoritative deep link.
+2. **`CustomerBookingDTO` has no `providerSlug`.** Reschedule cannot call the
+   public availability endpoint, so it offers a provider-local date and time and
+   lets the server validate instead of showing real free slots.
+3. **No advertised `minPrice`/`maxPrice`/`currency` in `CustomerBookingDTO`.** The
+   detail cannot show the service price range, although `BookingDTO` already has it.
+4. **No `paymentHoldExpiresAt` in `CustomerBookingDTO`.** The hold is read from
+   the payment attempt, which costs a second request.
+5. **UTC instants serialized without `Z`** (`startAtUtc`, `createdAt`,
+   `expiresAt`, history times); the client appends `Z` on the documented contract.
+6. **No cutoff flags.** Cancel/reschedule buttons are always offered for a
+   non-terminal booking and rely on the server's `409` to explain a passed window.
+7. **Inconsistent payment projections.** Retry answers `PaymentRedirectDTO` while
+   the read answers `PaymentStatusDTO`; both are handled, but one shape would be
+   simpler.
+
+### 36.17 Slice 7.4 — provider onboarding, profile and services (2026-12-11)
+
+**Scope.** `/provider/onboarding`, `/provider/profile`, `/provider/services`,
+`/provider/services/create`, `/provider/services/edit/:id`. Nothing from
+schedules, provider bookings, notifications or messaging was started.
+
+**Contracts verified read-only** (`Admins/ServiceProviderController`,
+`Admins/ServiceController`, their requests, validators and Gridify maps):
+
+| Route | Request | Answer |
+| --- | --- | --- |
+| `POST admin/ServiceProvider/CreateProfile` | `slug`, `timeZoneId`, optional `bookingPolicy` | `ServiceProviderProfileDTO` |
+| `GET admin/ServiceProvider/GetMyProfile` | — | `ServiceProviderProfileDTO` (`404` without one) |
+| `PUT admin/ServiceProvider/UpdateProfile` | `timeZoneId`, `bookingPolicy` | profile |
+| `POST admin/ServiceProvider/ActivateProfile` / `DeactivateProfile` | empty | profile |
+| `PUT admin/ServiceProvider/ChangeSlug` | `{ slug }` | profile |
+| `GET admin/Service/GetAllServices` | `filter`, `orderBy`, `page`, `pageSize` (default 10) | paged `ServiceDTO` |
+| `GET admin/Service/GetServiceById/{id}` | — | `ServiceDTO` |
+| `POST admin/Service/CreateService` | `name`, `description`, `durationMinutes`, `minPrice`, `maxPrice`, `currency` | `ServiceDTO` |
+| `PUT admin/Service/UpdateService/{id}` | same body, id in the route | `ServiceDTO` |
+| `POST admin/Service/ActivateServiceById` / `DeactivateServiceById` | `{ serviceId }` | `ServiceDTO` |
+
+Permissions: `serviceProviders{CreateProfile,GetProfile,UpdateProfile,ActivateProfile,DeactivateProfile,ChangeSlug}`
+and `services{CreateService,GetAllServices,GetServiceById,UpdateService,ActivateServiceById,DeactivateServiceById}`.
+Gridify maps `Name`, `Description`, `IsActive`, `CreatedAt`. Validation: slug
+`^[a-z0-9]+(?:-[a-z0-9]+)*$` 3–100; duration 1–1440; prices ≥ 0 and
+`maxPrice >= minPrice`; slot interval 5–480; notice/cutoffs 0–10080; advance
+1–365. The profile has no business name, bio or address fields — the screens
+show only what the DTO has.
+
+**Files.** New: `features/provider/provider.models.ts`,
+`provider-profile.api.ts`, `provider-services.api.ts`, `provider.routes.ts`,
+`onboarding/` (page + spec), `profile/` (page + spec),
+`services/service-list/` and `services/service-form/` (pages + specs),
+`layouts/provider-detail-layout/`, `core/guards/provider-onboarding.guard.ts`
+(+ spec), API specs for both clients. Changed:
+`core/permissions/permission-names.ts` (+ spec, 12 names),
+`core/api/http.service.ts` (`put` accepts a silent `HttpContext`),
+`core/api/api-error.ts` (Persian mappings for slug/time zone/policy/service
+messages), `app.routes.ts` (`/provider`), `core/auth/area-paths.ts`
+(`PROVIDER_HOME_PATH = /provider/services`, since bookings arrive in 7.5),
+`layouts/shell/account-sheet/` copy («ارائه‌دهنده» instead of «فروشنده»),
+`shared/i18n/labels.ts` and `customer-bookings.labels.ts` «لغو‌شده» ZWNJ.
+
+**Behaviour.** Onboarding is outside `providerProfileGuard`; a provider who
+opens it is redirected to `/provider/profile`. The form posts only
+`slug`/`timeZoneId` and (when the advanced section is opened) the policy, maps
+`409` onto the slug field and `400` onto the time zone, then invalidates the
+probe, toasts and lands on the profile page. The profile page shows the
+activation banner, the full `/p/{slug}` link with copy and preview, a slug sheet
+with inline `409`, and a time-zone/policy form that re-renders from the PUT
+answer. The services list uses Gridify (`Name=*…`, `IsActive=…`,
+`createdAt|name asc|desc`), currency from each record, load-more, row sheet and
+a confirm dialog for deactivation; the form enforces the cross-field price rule
+and normalises Persian digits before submit.
+
+**Checks.** `tsc --noEmit --noUnusedLocals` for `tsconfig.app.json` and
+`tsconfig.spec.json`: both exit 0. `npx ng test --watch=false`: 66 files, 507
+tests, all pass (473 before the slice; the reschedule sheet now also asserts
+its honest «free slots are not previewed here» copy). `npx ng build`: exit 0, 0 warnings.
+
+**Live verification** (`http://localhost:4200` → `https://localhost:7071`).
+Signed in as `09120000000`: `/provider/services` listed the two seeded services
+with «۴۵ دقیقه», the 350,000–550,000 IRT range and «فعال»; created service `3`
+«تست سرویس ۷.۴» (30 min, 300,000–400,000 IRT) after the form rejected
+`maxPrice < minPrice` inline; edited it to «…ویرایش‌شده»; deactivated and
+reactivated it from the row sheet with the dialog and refetched list.
+`/provider/profile` showed the active banner and
+`http://localhost:4200/p/karbon-demo`, copied it with a Persian confirmation,
+rejected an occupied slug (`karbon-demo-2`, owned by profile `2`) inline with
+«این نشانی عمومی قبلاً استفاده شده است.», saved slot interval `20` and
+re-rendered `20` from the PUT answer, then deactivated (inactive banner) and
+reactivated the profile. `/provider/onboarding` as an existing provider
+redirected to `/provider/profile`. Account-sheet switching ran
+`/provider/profile → /customer/bookings` with the provider entry present.
+Overflow `0` at 320, 360, 390 and 430 px on list, profile and form; at 900 px the
+page stays a centred column and does not overflow. No application console
+errors; the only failed requests were the expected pre-login `401` probes and
+the deliberate `409`.
+
+**Backend improvement opportunities (recorded, not worked around).**
+
+1. **`usersGetUserWithRolePermissions` is missing from the `User` role
+   (blocking).** Login calls `admin/Users/GetUserWithRolePermissions`, whose
+   policy is absent from `RolePermissionSeeder.UserRolePermissionNames`. A
+   freshly created non-admin user (ids `10003`, `10004`) authenticates but gets
+   `403` on that call, so the SPA never establishes a session and bounces to
+   `/auth/login`. The customer-only onboarding path therefore could not be
+   driven end to end in the browser; the guard redirect and form behaviour are
+   test-covered only. Add the permission to the `User` role (or make the
+   endpoint self-scoped).
+2. **`CreateProfile` returns an already active profile.** The live answer had
+   `isActive: true` with no activation call, so onboarding lands on the active
+   banner, not the inactive one the design assumed. Decide whether creation
+   should start inactive and document it.
+3. **No `businessName`/`bio`/address on the profile.** The public page and the
+   management page can only present the slug and the policy; a provider cannot
+   describe the business.
+4. **No endpoint to grant or update user permissions.** There is no supported
+   way to repair the role gap for an existing test account through the API.
+5. **`Activate/DeactivateProfile` and `Activate/DeactivateServiceById` answer
+   with the entity but do not expose a state machine.** The client keeps its own
+   dialog copy; it cannot know a server-side rule (for example a minimum of one
+   active service) before calling.
+6. **No profile-image or storefront fields** for the provider area, and no
+   `updatedAt` formatter contract (the DTO sends it without `Z`).
+
+### 36.18 Slice 7.5 — provider working schedule, exceptions and bookings (2026-12-12)
+
+**Scope.** `/provider/schedule` (weekly ranges, schedule exceptions) and
+`/provider/bookings` + `/provider/bookings/:id` (list, detail, lifecycle
+actions). `PROVIDER_HOME_PATH` returns to `/provider/bookings`, and `/provider`
+redirects there. Messages stay out (Slice 7.7).
+
+**Contracts verified read-only** against `D:/work/Projects/Store`:
+
+- `Admins/WorkingScheduleController`: `GetMySchedule`, `AddWorkingTimeRange`,
+  `UpdateWorkingTimeRange/{id}`, `EnableWorkingTimeRangeById` and
+  `DisableWorkingTimeRangeById` (body field `rangeId`), `GetExceptions?from=&to=`
+  (`DateOnly`), `SetException`, `RemoveException/{id}`; policies
+  `schedules*`.
+- `WorkingScheduleDTO`, `WorkingTimeRangeDTO`, `ScheduleExceptionDTO`,
+  `ScheduleExceptionRangeDTO`, and the six request records.
+- `Admins/ProviderBookingController.GetProviderBookings` with `status`,
+  `fromDate`, `toDate`, `upcoming`, `page`, `pageSize`, `sortDirection`, and
+  `ProviderBookingDTO` (`BookingId … CreatedAt`).
+- `Customer/BookingController` `confirm`, `complete`, `mark-no-show`
+  (`Body? { reason }`, so `{}` is valid), policies `bookings*`.
+- `JsonStringEnumConverter` is registered (`WebApiServiceExtensions`), so
+  `dayOfWeek` is `"Saturday"` and `status` is `"Pending"`; `TimeOnly` is
+  `HH:mm:ss` and `DateOnly` is `YYYY-MM-DD`.
+- `GetBookingHistoryHandler` accepts the provider as an owner, so the detail
+  page reads `/customer/bookings/{id}/history`.
+
+**Implemented.**
+
+- `provider.models.ts` gained the schedule, exception and provider-booking DTOs.
+- `provider-schedule.api.ts` (8 routes) and `provider-bookings.api.ts` (list,
+  `findBooking` scan, confirm, complete, no-show, history).
+- `provider-time.ts`: UTC-instant normalization, provider-zone rendering from
+  `GetMyProfile().timeZoneId` with an honest viewer-zone fallback, and
+  zone-free `DateOnly` helpers.
+- `schedule/`: segmented «برنامهٔ هفتگی» | «استثناها و تعطیلی‌ها», seven days
+  from Saturday, verbatim `TimeOnly` ranges with active/inactive badges, add and
+  edit in a sheet (`startTime < endTime`, inline `409`), enable/disable in a row
+  sheet, a 60-day exception window, closed/custom-hours exceptions, and removal
+  behind a destructive dialog. Every mutation refetches.
+- `bookings/booking-list/`: server paging, status/upcoming/sort filters with
+  chips, five states, provider-zone time labels.
+- `bookings/booking-detail/`: summary, `tel:` contact, confirm/complete/no-show
+  behind dialogs with `409` copy, and history. `ProviderDetailLayout` now reads
+  `title` and `backLink` from route `data`, so the booking detail returns to
+  `/provider/bookings` and hides the bottom nav (§7.5).
+- Permissions: the 12 `schedules*` and provider `bookings*` names added to
+  `permission-names.ts`, byte-identical to the policy names.
+- `HttpService.delete` accepts a silent `HttpContext`, like `put`.
+
+**Tests.** 3 new spec files: schedule (weekday order and verbatim ranges, add
+payload, overlapping `409` inline, `start < end`, disable payload, blocked
+disable copy, exception window and rendering, closed versus custom-hours
+payloads), booking list (query parameters, filters, forbidden, empty), booking
+detail (provider-zone rendering, confirm and no-show payloads with refetch,
+`409` copy). `ng test` → 69 files / 524 tests pass. `ng build` exit 0, 0
+warnings. Both `tsc --noEmit` runs clean.
+
+**Live evidence (dev API, user `09120000000`, profile `karbon-demo`).**
+`GetMySchedule`, `GetExceptions`, `GetProviderBookings` (with `status` and
+`upcoming` filters) and `GetMyProfile` returned the expected shapes. A Saturday
+range was added, edited, disabled and enabled (`{ rangeId }`); an overlapping add
+and a disabled-range conflict answered `409`; an end-before-start request
+answered `400`; a closed exception was set, replaced with custom hours, and
+removed. In the SPA: `/provider` → `/provider/bookings`, list and detail render
+provider-local Jalali times with «به وقت ارائه‌دهنده», the detail back link is
+`/provider/bookings` with no bottom nav, an exception was created and deleted
+through the sheet and dialog, and overflow is 0 at 320/360/390/430 px with the
+480 px cap centred at 900 px.
+
+**Backend Improvement Opportunities (recorded, backend untouched).**
+
+1. **No provider-scoped booking read by id.** The detail page scans
+   `GetProviderBookings` newest-first (max 5 × 100 rows). A
+   `GET admin/ProviderBooking/{id}` would remove the scan and the not-found race.
+2. **`ProviderBookingDTO` has no local-time fields.** It sends only
+   `StartAtUtc`/`EndAtUtc`; the UI must convert with the profile's `timeZoneId`,
+   and a Windows-style id degrades to the viewer's zone. `StartLocal`/`EndLocal`
+   (as `CustomerBookingDTO` has) would make provider screens consistent.
+3. **No payment status, platform fee or duration** on `ProviderBookingDTO`, so
+   the provider cannot see whether the booking was paid; duration is derived from
+   the two instants.
+4. **No delete for a working time range.** A range can only be disabled, so test
+   or obsolete ranges stay in the schedule forever.
+5. **Schedule validation errors break the envelope.** `400` answers from the
+   FluentValidation pipeline use PascalCase `{Data,IsSuccess,Status,Message,Errors}`
+   with `Message: null`, while handlers return camelCase `ResultDTO`. The client
+   can only fall back to a status message. One envelope shape would fix it.
+6. **Lifecycle routes live under `/customer`.** `confirm`, `complete` and
+   `mark-no-show` are provider actions served by `Customer/BookingController`;
+   provider URLs would document the permission model better.
+7. **Dev payment sandbox still fails**, so confirm/complete/no-show could not be
+   exercised live end to end (no paid booking exists); their payloads and refetch
+   are covered by unit tests only.
+
+### 36.19 Slice 7.6 — in-app notifications and unread badge (2026-12-12)
+
+**Scope.** `/customer/notifications` inside `CustomerLayout`, the live unread
+count on the «اعلان‌ها» bottom-nav item, and the provider cancel/reschedule
+actions that were missing from `/provider/bookings/:id` (Slice 7.5 follow-up).
+Conversations and messages stay out (Slice 7.7).
+
+**Contracts verified read-only** against `D:/work/Projects/Store`:
+
+- `Customer/NotificationController`: `GET /` (`isRead`, `page`, `pageSize`),
+  `GET /unread-count`, `POST /{id}/read`, `POST /read-all`; policies
+  `notificationsGetMyNotifications`, `notificationsGetUnreadCount`,
+  `notificationsMarkAsRead`, `notificationsMarkAllAsRead`.
+- `NotificationDTO`: `Id, Type, Title, Message, ReferenceType, ReferenceId,
+  IsRead, ReadAt, CreatedAt`; `unread-count` and `read-all` answer
+  `ResultDTO<int>`, `{id}/read` answers the updated DTO.
+- `NotificationType`: `BookingPaidAwaitingConfirmation`, `BookingPaidConfirmed`,
+  `BookingConfirmed`, `BookingCancelled`, `BookingRescheduled`,
+  `BookingCompleted`, `NewMessageReceived`.
+- Cancel/reschedule handlers: the owning provider may cancel any non-terminal
+  booking and reschedule within the reschedule window; `Cancelled`, `Completed`
+  and `NoShow` are terminal. The provider DTO carries `serviceId`, so real
+  availability is reachable through the public provider endpoint with the
+  profile `slug`.
+- `BookingNotificationFactory` and `MessageNotificationFactory` write English
+  `title`/`message` (verified in source).
+
+**Implemented.**
+
+- Four `notifications*` permission strings added byte-identically; the route is
+  guarded by `notificationsGetMyNotifications` and denies to
+  `/customer/bookings`.
+- `notifications.api.ts` (four routes, silent), `notifications.models.ts`,
+  `notifications.labels.ts` (Persian title/summary/icon/tone per type, and a
+  booking deep-link resolver) and `notifications-unread.service.ts`.
+- The unread facade owns the only shared value: it refreshes on session start,
+  window `focus`, `visibilitychange`, and after each read action; it clears on
+  logout and keeps the last value on a silent failure. `CustomerLayout` reads it
+  and `BottomNav` renders a Persian badge (`۹۹+` above 99) with a count in the
+  link's accessible name.
+- The page has «همه» | «خوانده‌نشده» | «خوانده‌شده» (mapped to an omitted /
+  `false` / `true` `isRead`), «خواندن همه» when unread > 0, «به‌روزرسانی»,
+  unread/read row treatment (badge text, not colour alone), Jalali timestamp
+  with «به وقت شما», load-more plus explicit end, and the loading, first-use,
+  no-results, error and forbidden states.
+- The backend's English `title`/`message` are never rendered; the page shows the
+  Persian type copy instead. Conversation references return no link until
+  Slice 7.7, so there is no dead link.
+- Provider detail gained «تغییر زمان نوبت» (real availability slots from
+  `/public/service-providers/{slug}/availability`, provider-local date, optional
+  reason) and «لغو نوبت» (destructive sheet, optional reason). Both are
+  permission-gated, report `409` in Persian, and refetch booking and history.
+- Fresh-eyes cleanup: the provider duration now uses the shared
+  `asUtcInstant`; the dead `vi` import in the booking-list spec is removed.
+
+**Tests.** 3 new spec files and 2 extended ones: notifications API (params,
+empty body, integer answers), unread facade (session start, focus, silent
+failure, logout), notifications page (Persian copy instead of English, filter,
+mark-one + deep link, mark-all + reload, load-more, forbidden), provider
+cancel/reschedule payloads and refetch, bottom-nav capped badge. `ng test` →
+**73 files / 545 tests pass**. `ng build` exit 0, **0 warnings**. Both
+`tsc --noEmit --noUnusedLocals` runs clean.
+
+**Live evidence (dev API, user `09120000000`, profile `karbon-demo`).** The two
+existing notifications (an earlier customer cancel and reschedule) rendered with
+Persian type copy and «به وقت شما». Marking one read through the API moved the
+unread count 2 → 1; in the SPA the unread filter showed only that row, «خواندن
+همه» moved the badge to 0, showed the snackbar, and the empty filtered state;
+switching to «همه» showed both read rows. A read row deep-linked to
+`/customer/bookings/2`. On `/provider/bookings/1` the reschedule sheet loaded
+real slots for 2026-12-15 and moved the booking 9:00 → 10:00 with a reason; the
+cancel sheet then cancelled it with a reason. Status became «لغو‌شده», the
+action card disappeared, and history gained both entries. Overflow was 0 at
+320/360/390/430 px (305/345/375/415) for notifications, the column was 480 px
+centred at 900 px, and provider detail was 305 at 320 px; no console errors.
+
+**Backend Improvement Opportunities (recorded, backend untouched).**
+
+1. **Notification text is hard-coded English.** `BookingNotificationFactory`
+   and `MessageNotificationFactory` build `title`/`message` in English, embed a
+   provider-zone timestamp, and expose no localised fields. The UI must ignore
+   them and render its own Persian type copy, so the service name, exact time
+   and reason are not shown. Localised fields (or a message key plus arguments)
+   would let the client keep that context.
+2. **A self-booking action notifies the actor.** When the same user is customer,
+   provider and actor, `OtherParty` falls through to both distinct parties and
+   creates one notification for the actor. Live provider reschedule/cancel
+   produced notifications 3 and 4 for the acting user (unread 0 → 2). The guide
+   describes notifying only the party that did not make the change, so this is
+   untested or undocumented behaviour.
+3. **`referenceType` is a free string** (`"Booking"`, `"Conversation"`) with no
+   enum, and `referenceId` has no documented route mapping. The client hard-codes
+   the booking deep links.
+4. **`NotificationDTO.IsRead` duplicates `ReadAt`.** Two read markers can drift;
+   the entity already derives `IsRead` from `ReadAt`, so the DTO could expose one.
+5. **No type filter and no bulk delete.** The list can filter only by read state;
+   a busy account cannot narrow by category or clear old rows.
+6. **Provider lifecycle routes stay under `/customer`.** Cancel and reschedule are
+   now provider actions too, but they are still served by
+   `customer/bookings/{id}/…` (unchanged from §36.18 #6).

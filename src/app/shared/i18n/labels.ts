@@ -87,7 +87,7 @@ export const BOOKING_STATUS_LABELS: LabelMap<BookingStatusValue> = {
   AwaitingPayment: 'در انتظار پرداخت',
   Confirmed: 'تأییدشده',
   Completed: 'انجام‌شده',
-  Cancelled: 'لغوشده',
+  Cancelled: 'لغو‌شده',
   NoShow: 'عدم حضور'
 } as const;
 

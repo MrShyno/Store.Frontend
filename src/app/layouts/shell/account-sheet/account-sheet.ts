@@ -74,7 +74,7 @@ export class AccountSheet {
 
     if (state === 'provider') {
       return {
-        label: this.area() === 'provider' ? 'رفتن به بخش خریدار' : 'رفتن به بخش فروشنده',
+        label: this.area() === 'provider' ? 'رفتن به بخش خریدار' : 'رفتن به بخش ارائه‌دهنده',
         icon: 'store',
         action: 'switch'
       };

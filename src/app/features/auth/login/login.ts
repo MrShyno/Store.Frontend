@@ -87,6 +87,15 @@ export class Login implements OnInit {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly captchaError = signal<string | null>(null);
 
+  /** Register keeps a validated booking return URL (Slice 7.2, plan §28.5). */
+  protected get registerQueryParams(): { returnUrl: string } | null {
+    const returnUrl = sanitizeReturnUrl(
+      this.route.snapshot.queryParamMap.get('returnUrl')
+    );
+
+    return returnUrl ? { returnUrl } : null;
+  }
+
   ngOnInit(): void {
     this.generateCaptcha();
   }

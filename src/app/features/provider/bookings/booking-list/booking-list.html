@@ -1,0 +1,119 @@
+<div class="pr-bookings">
+  <header class="pr-bookings__head">
+    <h1 class="pr-bookings__title">نوبت‌ها</h1>
+  </header>
+
+  <div class="pr-bookings__toolbar">
+    <app-button variant="secondary" size="sm" (pressed)="openFilters()">
+      فیلترها و ترتیب
+    </app-button>
+
+    <div class="pr-bookings__chips">
+      @for (chip of chips(); track chip.key) {
+        <app-chip
+          variant="input"
+          [label]="chip.label"
+          [removable]="true"
+          (removed)="removeChip(chip.key)"
+        />
+      }
+    </div>
+  </div>
+
+  @if (forbidden()) {
+    <app-forbidden-state
+      message="دسترسی به نوبت‌های ارائه‌دهنده برای این حساب مجاز نیست."
+      (action)="goHome()"
+    />
+  } @else if (error(); as message) {
+    <app-error-state [description]="message" (retry)="load()" />
+  } @else if (loading()) {
+    <app-skeleton variant="row" [rows]="6" />
+  } @else if (isEmpty()) {
+    @if (hasFilters()) {
+      <app-empty-state
+        variant="no-results"
+        title="نوبتی با این فیلترها پیدا نشد."
+        description="وضعیت یا ترتیب نمایش را تغییر دهید."
+        actionLabel="پاک کردن فیلترها"
+        (action)="clearFilters()"
+      />
+    } @else {
+      <app-empty-state
+        variant="first-use"
+        title="هنوز نوبتی ثبت نشده است."
+        description="نوبت‌های خریداران پس از ثبت در این صفحه نمایش داده می‌شوند."
+      />
+    }
+  } @else {
+    <p class="pr-bookings__note">زمان‌ها {{ zoneLabel() }} نمایش داده می‌شوند.</p>
+
+    <ul class="pr-bookings__items">
+      @for (booking of bookings(); track booking.bookingId) {
+        <li>
+          <app-card>
+            <button class="pr-booking" type="button" (click)="openBooking(booking)">
+              <span class="pr-booking__top">
+                <span class="pr-booking__customer">{{ customerName(booking) }}</span>
+
+                <app-badge [tone]="statusTone(booking)">{{ statusLabel(booking) }}</app-badge>
+              </span>
+
+              <span class="pr-booking__service">{{ booking.serviceName }}</span>
+
+              <span class="pr-booking__when">
+                {{ dateLabel(booking) }} · {{ timeLabel(booking) }}
+              </span>
+
+              <span class="pr-booking__meta">
+                {{ durationLabel(booking) }}
+
+                <span class="pr-booking__price">
+                  <app-amount [amount]="booking.minPrice" [currency]="booking.currency" />
+
+                  @if (rangeSeparator(booking); as separator) {
+                    <span class="pr-booking__note-text">{{ separator }}</span>
+                    <app-amount [amount]="booking.maxPrice" [currency]="booking.currency" />
+                  }
+                </span>
+              </span>
+            </button>
+          </app-card>
+        </li>
+      }
+    </ul>
+
+    @if (canLoadMore()) {
+      <app-button
+        variant="secondary"
+        [block]="true"
+        [loading]="loadingMore()"
+        (pressed)="loadMore()"
+      >
+        بارگذاری بیشتر
+      </app-button>
+    } @else if (allLoaded()) {
+      <p class="pr-bookings__end">همهٔ نوبت‌ها نمایش داده شد.</p>
+    }
+  }
+</div>
+
+<app-sheet [(open)]="filtersOpen" title="فیلترها و ترتیب">
+  <div class="pr-bookings__filters">
+    <app-select label="وضعیت نوبت" [control]="statusControl" [options]="statusOptions" />
+    <app-select label="ترتیب نمایش" [control]="sortControl" [options]="sortOptions" />
+
+    <app-toggle
+      label="فقط نوبت‌های آینده"
+      [checked]="upcomingControl()"
+      (checkedChange)="upcomingControl.set($event)"
+    />
+  </div>
+
+  <div sheetActions class="pr-bookings__sheet-actions">
+    <app-button variant="ghost" [block]="true" (pressed)="clearFilters()">
+      پاک کردن فیلترها
+    </app-button>
+    <app-button [block]="true" (pressed)="applyFilters()">اعمال</app-button>
+  </div>
+</app-sheet>

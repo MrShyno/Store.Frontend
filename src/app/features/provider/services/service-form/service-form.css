@@ -1,0 +1,37 @@
+/* app-service-form-page — Slice 7.4. Content only. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .pr-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-3);
+    padding-block-end: var(--app-space-4);
+  }
+
+  .pr-form__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+    padding: var(--app-space-4);
+  }
+
+  .pr-form__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+  }
+
+  .pr-form__error {
+    margin: 0;
+    padding: var(--app-space-3) var(--app-space-4);
+    border-radius: var(--app-radius-control);
+    background-color: var(--app-color-danger-soft);
+    color: var(--app-color-danger-ink);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+}

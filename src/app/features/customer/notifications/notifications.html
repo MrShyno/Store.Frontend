@@ -1,0 +1,118 @@
+<div class="notif">
+  <header class="notif__head">
+    <h1 class="notif__title">اعلان‌ها</h1>
+
+    <app-icon-button
+      label="به‌روزرسانی اعلان‌ها"
+      icon="refresh"
+      [loading]="loading()"
+      (pressed)="refresh()"
+    />
+  </header>
+
+  <app-segmented
+    [options]="segments"
+    [value]="segment()"
+    mode="radio"
+    label="فیلتر اعلان‌ها"
+    (valueChange)="selectSegment($event)"
+  />
+
+  @if (canMarkAll() && hasUnread()) {
+    <div class="notif__toolbar">
+      <app-button
+        size="sm"
+        variant="secondary"
+        [loading]="markingAll()"
+        (pressed)="markAllAsRead()"
+      >
+        خواندن همه
+      </app-button>
+    </div>
+  }
+
+  @if (state() === 'loading') {
+    <app-skeleton variant="card" />
+    <app-skeleton variant="row" [rows]="4" />
+  } @else if (state() === 'forbidden') {
+    <app-forbidden-state
+      message="دسترسی به اعلان‌های این حساب مجاز نیست."
+      actionLabel="بازگشت به نوبت‌ها"
+      (action)="goHome()"
+    />
+  } @else if (state() === 'error') {
+    <app-error-state variant="page" [description]="error()!" (retry)="load()" />
+  } @else if (state() === 'empty') {
+    <app-empty-state
+      variant="first-use"
+      icon="bell"
+      title="هنوز اعلانی ندارید."
+      description="با ثبت یا تغییر نوبت، اعلان‌های مربوط به آن اینجا نمایش داده می‌شوند."
+    />
+  } @else if (state() === 'no-results') {
+    <app-empty-state
+      variant="no-results"
+      title="اعلانی با این فیلتر پیدا نشد."
+      description="فیلتر دیگری را انتخاب کنید یا همهٔ اعلان‌ها را ببینید."
+      actionLabel="نمایش همه"
+      (action)="selectSegment('all')"
+    />
+  } @else {
+    <ul class="notif__items" [attr.aria-label]="unreadCountLabel() + ' اعلان خوانده‌نشده'">
+      @for (notification of notifications(); track notification.id) {
+        <li>
+          <app-card>
+            <button
+              type="button"
+              class="notif-item"
+              [class.notif-item--unread]="!notification.isRead"
+              (click)="open(notification)"
+            >
+              <span
+                class="notif-item__icon"
+                [attr.data-tone]="toneOf(notification)"
+                aria-hidden="true"
+              >
+                <app-icon [name]="iconOf(notification)" [size]="20" />
+              </span>
+
+              <span class="notif-item__body">
+                <span class="notif-item__top">
+                  <span class="notif-item__name">{{ titleOf(notification) }}</span>
+
+                  @if (!notification.isRead) {
+                    <app-badge tone="info">خوانده‌نشده</app-badge>
+                  } @else {
+                    <span class="notif-item__read">{{ badgeOf(notification) }}</span>
+                  }
+                </span>
+
+                <span class="notif-item__text">{{ descriptionOf(notification) }}</span>
+
+                <span class="notif-item__time">
+                  {{ timeOf(notification) }}
+                  <span class="notif-item__zone">به وقت شما</span>
+                </span>
+              </span>
+
+              <app-icon name="chevron-end" [size]="18" />
+            </button>
+          </app-card>
+        </li>
+      }
+    </ul>
+
+    @if (hasMore()) {
+      <app-button
+        variant="secondary"
+        [block]="true"
+        [loading]="loadingMore()"
+        (pressed)="loadMore()"
+      >
+        بارگذاری بیشتر
+      </app-button>
+    } @else {
+      <p class="notif__end">همهٔ اعلان‌ها نمایش داده شد.</p>
+    }
+  }
+</div>

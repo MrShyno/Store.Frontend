@@ -82,7 +82,11 @@
 
       <p class="login__switch">
         حساب ندارید؟
-        <a class="login__link" routerLink="/auth/register">ساخت حساب</a>
+        <a
+          class="login__link"
+          routerLink="/auth/register"
+          [queryParams]="registerQueryParams"
+        >ساخت حساب</a>
       </p>
     </div>
   </app-card>

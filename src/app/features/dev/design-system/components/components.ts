@@ -176,7 +176,7 @@ import { Toggle } from '../../../../shared/ui/toggle/toggle';
           <app-badge tone="neutral">پیش‌نویس</app-badge>
           <app-badge tone="success" icon="check">تأییدشده</app-badge>
           <app-badge tone="warning" icon="clock">در انتظار</app-badge>
-          <app-badge tone="danger" icon="close">لغوشده</app-badge>
+          <app-badge tone="danger" icon="close">لغو‌شده</app-badge>
           <app-badge tone="info" icon="info">اطلاع</app-badge>
         </div>
 

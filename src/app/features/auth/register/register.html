@@ -106,7 +106,11 @@
 
       <p class="register__switch">
         قبلاً حساب ساخته‌اید؟
-        <a class="register__link" routerLink="/auth/login">ورود</a>
+        <a
+          class="register__link"
+          routerLink="/auth/login"
+          [queryParams]="loginQueryParams"
+        >ورود</a>
       </p>
     </div>
   </app-card>

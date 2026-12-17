@@ -1,0 +1,95 @@
+<div class="pb-availability">
+  @if (invalid()) {
+    <app-empty-state
+      variant="no-results"
+      icon="calendar"
+      title="این خدمت دیگر در دسترس نیست."
+      description="به صفحهٔ ارائه‌دهنده بازگردید و خدمت دیگری انتخاب کنید."
+      actionLabel="بازگشت به صفحهٔ ارائه‌دهنده"
+      (action)="goToProvider()"
+    />
+  } @else if (loading() && !service()) {
+    <app-skeleton variant="card" />
+    <app-skeleton variant="row" [rows]="4" />
+  } @else if (error() && !service()) {
+    <app-error-state variant="page" [description]="error()!" (retry)="retry()" />
+  } @else {
+    <app-button
+      class="pb-availability__back"
+      variant="ghost"
+      iconStart="chevron-start"
+      (pressed)="goToProvider()"
+    >
+      بازگشت
+    </app-button>
+
+    @if (service(); as selected) {
+      <header class="pb-availability__service">
+        <h1 class="pb-availability__name">{{ selected.name }}</h1>
+        <p class="pb-availability__meta">
+          {{ weekday(selectedDate()) }}
+          <span aria-hidden="true">·</span>
+          {{ selectedDateLabel() }}
+        </p>
+      </header>
+    }
+
+    <div class="pb-dates" role="group" aria-label="انتخاب تاریخ">
+      @for (date of dates(); track date) {
+        <button
+          class="pb-date"
+          [class.pb-date--active]="date === selectedDate()"
+          type="button"
+          [attr.aria-pressed]="date === selectedDate()"
+          (click)="selectDate(date)"
+        >
+          <span class="pb-date__weekday">{{ weekday(date) }}</span>
+          <span class="pb-date__day">{{ monthDay(date) }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="pb-slots__head">
+      <h2 class="pb-slots__title">زمان‌های موجود</h2>
+      <span class="pb-slots__zone">به وقت ارائه‌دهنده</span>
+    </div>
+
+    @if (loading()) {
+      <app-skeleton variant="row" [rows]="3" />
+    } @else if (error()) {
+      <app-error-state variant="inline" [description]="error()!" (retry)="retry()" />
+    } @else if (slots().length === 0) {
+      <app-empty-state
+        variant="no-results"
+        icon="clock"
+        title="زمانی برای این تاریخ موجود نیست."
+        description="تاریخ دیگری را انتخاب کنید."
+      />
+    } @else {
+      <div class="pb-slots" role="group" aria-label="زمان‌های موجود">
+        @for (slot of slots(); track slot.startUtc) {
+          <button
+            class="pb-slot"
+            [class.pb-slot--active]="slot === selectedSlot()"
+            type="button"
+            [attr.aria-pressed]="slot === selectedSlot()"
+            (click)="selectSlot(slot)"
+          >
+            <span class="pb-slot__start">{{ startTime(slot) }}</span>
+            <span class="pb-slot__range">{{ timeRange(slot) }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="pb-cta">
+        <app-button
+          [block]="true"
+          [disabled]="!selectedSlot()"
+          (pressed)="continueToBooking()"
+        >
+          ادامه
+        </app-button>
+      </div>
+    }
+  }
+</div>

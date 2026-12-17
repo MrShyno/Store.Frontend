@@ -1,0 +1,105 @@
+@if (step() === 'intro') {
+  <section class="pr-onboarding" aria-labelledby="pr-onboarding-title">
+    <div class="pr-onboarding__hero">
+      <h1 class="pr-onboarding__title" id="pr-onboarding-title">ارائه‌دهنده شوید</h1>
+      <p class="pr-onboarding__body">
+        با ساخت پروفایل، خدمات و زمان‌های آزاد خود را معرفی کنید و نوبت بگیرید.
+      </p>
+      <p class="pr-onboarding__body">
+        پس از ساخت پروفایل، تا زمانی که آن را فعال نکنید صفحهٔ عمومی شما در دسترس
+        خریداران نیست.
+      </p>
+    </div>
+
+    <div class="pr-onboarding__actions">
+      <app-button [block]="true" (pressed)="start()">شروع</app-button>
+      <app-button variant="ghost" [block]="true" (pressed)="cancel()">فعلاً نه</app-button>
+    </div>
+  </section>
+} @else {
+  <div class="pr-onboarding">
+    <header class="pr-onboarding__header">
+      <h1 class="pr-onboarding__title">ساخت پروفایل ارائه‌دهنده</h1>
+      <p class="pr-onboarding__body">
+        نشانی عمومی همان مسیری است که خریداران با آن صفحهٔ شما را می‌بینند.
+      </p>
+    </header>
+
+    @if (formError(); as message) {
+      <p class="pr-onboarding__error" role="alert">{{ message }}</p>
+    }
+
+    <app-card>
+      <div class="pr-onboarding__fields">
+        <app-text-field
+          label="نشانی عمومی"
+          kind="text"
+          dir="ltr"
+          [control]="slug"
+          [required]="true"
+          [error]="slugMessage()"
+          hint="مثال: karbon-demo — فقط حروف کوچک انگلیسی، عدد و خط تیره"
+          [maxlength]="100"
+          (blurred)="normalizedOnBlur()"
+        />
+
+        <app-text-field
+          label="شناسهٔ منطقهٔ زمانی"
+          kind="text"
+          dir="ltr"
+          [control]="timeZoneId"
+          [required]="true"
+          [error]="timeZoneError()"
+          hint="همان شناسه‌ای که سرور می‌پذیرد؛ مثال: Asia/Tehran"
+          [maxlength]="100"
+          (blurred)="normalizedOnBlur()"
+        />
+      </div>
+    </app-card>
+
+    <app-card>
+      <div class="pr-onboarding__section">
+        <div class="pr-onboarding__section-head">
+          <div>
+            <h2 class="pr-onboarding__section-title">تنظیمات پیشرفته</h2>
+            <p class="pr-onboarding__hint">قواعد رزرو؛ اگر تغییری ندهید مقادیر پیش‌فرض می‌ماند.</p>
+          </div>
+
+          <app-button variant="ghost" size="sm" (pressed)="toggleAdvanced()">
+            {{ advanced() ? 'بستن' : 'باز کردن' }}
+          </app-button>
+        </div>
+
+        @if (advanced()) {
+          <div class="pr-onboarding__fields">
+            @for (input of policyInputs; track input.key) {
+              <app-text-field
+                [label]="input.label"
+                kind="numeric"
+                [control]="input.control"
+                [hint]="input.hint"
+              />
+            }
+
+            <app-toggle
+              label="تأیید نوبت توسط ارائه‌دهنده"
+              [checked]="requiresConfirmation()"
+              (checkedChange)="requiresConfirmation.set($event)"
+            />
+
+            @if (policyError(); as message) {
+              <p class="pr-onboarding__error" role="alert">{{ message }}</p>
+            }
+          </div>
+        }
+      </div>
+    </app-card>
+
+    <div class="pr-onboarding__actions">
+      <app-button [block]="true" [loading]="submitting()" (pressed)="submit()">
+        ساخت پروفایل
+      </app-button>
+      <app-button variant="ghost" [block]="true" (pressed)="cancel()">انصراف</app-button>
+    </div>
+  </div>
+}

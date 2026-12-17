@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
@@ -76,6 +76,27 @@ describe('BottomNav', () => {
 
     expect(labels).toEqual(['نوبت‌ها', 'اعلان‌ها', 'پیام‌ها', 'حساب']);
     expect(fixture.nativeElement.querySelector('nav')).not.toBeNull();
+  });
+
+  it('renders a capped Persian unread badge and hides it at zero', () => {
+    const badge = signal(120);
+    const fixture = TestBed.createComponent(BottomNav);
+    fixture.componentRef.setInput('items', [
+      { ...items[1], badge }
+    ]);
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector('.app-bottom-nav__item') as HTMLElement;
+    const count = fixture.nativeElement.querySelector('.app-bottom-nav__badge') as HTMLElement;
+
+    expect(count.textContent?.trim()).toBe('۹۹+');
+    expect(link.getAttribute('aria-label')).toContain('۹۹+ اعلان خوانده‌نشده');
+
+    badge.set(0);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.app-bottom-nav__badge')).toBeNull();
+    expect(link.getAttribute('aria-label')).toBeNull();
   });
 
   it('renders nothing when every item is permission-gated and denied', () => {

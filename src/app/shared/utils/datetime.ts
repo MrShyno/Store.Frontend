@@ -29,6 +29,19 @@ export interface TimeOnlyValue {
   readonly minute: number;
 }
 
+/**
+ * A UTC instant the API serialized without a designator (`2026-12-12T09:00:00`).
+ * `new Date()` would read that as phone-local, so `Z` is added. A value that
+ * already carries a zone is untouched.
+ */
+export function asUtcInstant(value: string | null | undefined): string | null {
+  if (!value) {
+    return null;
+  }
+
+  return /(Z|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}Z`;
+}
+
 /** Parses an instant. Anything unparseable is `null`, never `Invalid Date`. */
 export function parseInstant(value: string | Date | null | undefined): Date | null {
   if (value === null || value === undefined) {

@@ -1,0 +1,141 @@
+/* app-provider-booking-list-page — Slice 7.5. Content only. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .pr-bookings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-3);
+  }
+
+  .pr-bookings__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--app-space-3);
+  }
+
+  .pr-bookings__title {
+    margin: 0;
+    font-size: var(--app-font-size-headline);
+    font-weight: var(--app-font-weight-bold);
+    line-height: var(--app-line-height-headline);
+  }
+
+  .pr-bookings__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--app-space-2);
+  }
+
+  .pr-bookings__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+  }
+
+  .pr-bookings__note,
+  .pr-bookings__end {
+    margin: 0;
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .pr-bookings__end {
+    padding-block: var(--app-space-3);
+    text-align: center;
+  }
+
+  .pr-bookings__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pr-booking {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    inline-size: 100%;
+    padding: var(--app-space-4);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .pr-booking__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--app-space-3);
+  }
+
+  .pr-booking__customer {
+    min-inline-size: 0;
+    font-size: var(--app-font-size-body);
+    font-weight: var(--app-font-weight-medium);
+    line-height: var(--app-line-height-title);
+    overflow-wrap: anywhere;
+  }
+
+  .pr-booking__service {
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .pr-booking__when {
+    margin-block-start: var(--app-space-1);
+    font-size: var(--app-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--app-line-height-sm);
+  }
+
+  .pr-booking__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--app-space-2);
+    margin-block-start: var(--app-space-1);
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-caption);
+  }
+
+  .pr-booking__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--app-space-1);
+    font-size: var(--app-font-size-sm);
+  }
+
+  .pr-booking__note-text {
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-caption);
+  }
+
+  .pr-bookings__filters,
+  .pr-bookings__sheet-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-3);
+    inline-size: 100%;
+  }
+
+  .pr-bookings__sheet-actions {
+    flex-direction: row-reverse;
+    gap: var(--app-space-2);
+  }
+}

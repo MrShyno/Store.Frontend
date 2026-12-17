@@ -1,0 +1,271 @@
+@if (state() === 'loading') {
+  <app-skeleton variant="card" />
+  <app-skeleton variant="row" [rows]="4" />
+  <app-skeleton variant="card" />
+} @else if (state() === 'forbidden') {
+  <app-forbidden-state
+    message="دسترسی به این نوبت برای این حساب مجاز نیست."
+    actionLabel="بازگشت به صفحهٔ اصلی"
+    (action)="goHome()"
+  />
+} @else if (state() === 'not-found') {
+  <app-empty-state
+    variant="no-results"
+    icon="calendar"
+    title="این نوبت پیدا نشد."
+    description="این نوبت در فهرست نوبت‌های شما نیست یا حذف شده است."
+    actionLabel="بازگشت به نوبت‌ها"
+    (action)="goToBookings()"
+  />
+} @else if (state() === 'error') {
+  <app-error-state variant="page" [description]="error()!" (retry)="load(false)" />
+} @else if (booking(); as item) {
+  <div class="cb-detail">
+    @if (actionError(); as message) {
+      <p class="cb-detail__error" role="alert">{{ message }}</p>
+    }
+
+    <app-card>
+      <div class="cb-detail__summary">
+        <div class="cb-detail__head">
+          <h2 class="cb-detail__service">{{ item.serviceName }}</h2>
+          <app-badge [tone]="statusTone()">{{ statusLabel() }}</app-badge>
+        </div>
+
+        <p class="cb-detail__provider">{{ item.providerName }}</p>
+
+        <dl class="cb-rows">
+          <div class="cb-row">
+            <dt>تاریخ</dt>
+            <dd>{{ dateLabel() }}</dd>
+          </div>
+
+          <div class="cb-row">
+            <dt>زمان</dt>
+            <dd>
+              {{ timeRange() }}
+              <span class="cb-row__note">به وقت ارائه‌دهنده</span>
+            </dd>
+          </div>
+
+          <div class="cb-row">
+            <dt>مدت</dt>
+            <dd>{{ durationLabel() }}</dd>
+          </div>
+
+          <div class="cb-row">
+            <dt>هزینهٔ رزرو پلتفرم</dt>
+            <dd class="cb-row__amount">
+              <app-amount
+                [amount]="item.platformFeeAmount"
+                [currency]="item.platformFeeCurrency"
+              />
+            </dd>
+          </div>
+        </dl>
+
+        <p class="cb-detail__note">
+          هزینهٔ رزرو پلتفرم جدا از مبلغ خدمت است؛ مبلغ خدمت را مستقیم به ارائه‌دهنده
+          بپردازید.
+        </p>
+      </div>
+    </app-card>
+
+    <section class="cb-detail__section" aria-labelledby="cb-payment-title">
+      <h3 class="cb-detail__title" id="cb-payment-title">پرداخت</h3>
+
+      <app-card>
+        <div class="cb-detail__summary">
+          @if (payment(); as p) {
+            <div class="cb-detail__head">
+              <span class="cb-detail__note">آخرین تلاش پرداخت</span>
+
+              @if (paymentLabel(); as label) {
+                <app-badge [tone]="paymentTone()">{{ label }}</app-badge>
+              }
+            </div>
+
+            <dl class="cb-rows">
+              <div class="cb-row">
+                <dt>مبلغ</dt>
+                <dd class="cb-row__amount">
+                  <app-amount [amount]="p.amount" [currency]="p.currency" />
+                </dd>
+              </div>
+
+              @if (p.expiresAt) {
+                <div class="cb-row">
+                  <dt>مهلت پرداخت</dt>
+                  <dd>
+                    {{ holdLabel() }}
+                    <span class="cb-row__note">به وقت شما</span>
+                  </dd>
+                </div>
+              }
+
+              @if (p.publicReference) {
+                <div class="cb-row">
+                  <dt>شناسهٔ پرداخت</dt>
+                  <dd class="cb-row__code" dir="ltr">{{ p.publicReference }}</dd>
+                </div>
+              }
+
+              @if (p.referenceId) {
+                <div class="cb-row">
+                  <dt>کد پیگیری درگاه</dt>
+                  <dd class="cb-row__code" dir="ltr">{{ p.referenceId }}</dd>
+                </div>
+              }
+            </dl>
+
+            @if (p.requiresReconciliation) {
+              <p class="cb-detail__note">
+                این پرداخت در حال بررسی است و نیازی به تلاش دوباره ندارد.
+              </p>
+            } @else if (p.paymentStatus === 'Failed') {
+              <p class="cb-detail__note">پرداخت انجام نشد؛ می‌توانید دوباره تلاش کنید.</p>
+            }
+
+            @if (canRetryPayment()) {
+              <app-button
+                [block]="true"
+                [loading]="retrying()"
+                (pressed)="retryPayment()"
+              >
+                ادامه یا تلاش مجدد پرداخت
+              </app-button>
+            }
+          } @else {
+            <p class="cb-detail__note">برای این نوبت پرداختی ثبت نشده است.</p>
+          }
+        </div>
+      </app-card>
+    </section>
+
+    @if (canCancel() || canReschedule()) {
+      <div class="cb-detail__actions">
+        @if (canReschedule()) {
+          <app-button variant="secondary" [block]="true" (pressed)="openReschedule()">
+            تغییر زمان نوبت
+          </app-button>
+        }
+
+        @if (canCancel()) {
+          <app-button variant="danger" [block]="true" (pressed)="openCancel()">
+            لغو نوبت
+          </app-button>
+        }
+      </div>
+    }
+
+    <section class="cb-detail__section" aria-labelledby="cb-history-title">
+      <h3 class="cb-detail__title" id="cb-history-title">تاریخچه</h3>
+
+      @if (history().length === 0) {
+        <p class="cb-detail__note">تاریخچه‌ای برای این نوبت ثبت نشده است.</p>
+      } @else {
+        <ol class="cb-timeline">
+          @for (entry of history(); track entry.id) {
+            <li class="cb-timeline__item">
+              <span class="cb-timeline__dot" aria-hidden="true"></span>
+
+              <div class="cb-timeline__body">
+                <div class="cb-timeline__head">
+                  <span class="cb-timeline__action">{{ actionLabel(entry) }}</span>
+                  <span class="cb-timeline__time">{{ viewerTime(entry.createdAt) }}</span>
+                </div>
+
+                @if (statusChange(entry); as change) {
+                  <p class="cb-timeline__meta">{{ change }}</p>
+                }
+
+                @if (timeChange(entry); as change) {
+                  <p class="cb-timeline__meta">{{ change }}</p>
+                }
+
+                @if (entry.reason) {
+                  <p class="cb-timeline__reason">{{ entry.reason }}</p>
+                }
+
+                <p class="cb-timeline__zone">به وقت شما</p>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
+    <app-sheet [title]="'لغو نوبت'" [open]="cancelOpen()" (dismissed)="cancelOpen.set(false)">
+      <div class="cb-form">
+        <p class="cb-detail__note">
+          لغو نوبت بازگشت‌پذیر نیست. اگر مهلت لغو گذشته باشد، سرور درخواست را رد می‌کند.
+        </p>
+
+        <app-textarea
+          label="دلیل لغو (اختیاری)"
+          [control]="cancelReason"
+          [rows]="3"
+          [maxlength]="500"
+        />
+      </div>
+
+      <div sheetActions class="cb-form__actions">
+        <app-button variant="ghost" [block]="true" (pressed)="cancelOpen.set(false)">
+          انصراف
+        </app-button>
+        <app-button
+          variant="danger"
+          [block]="true"
+          [loading]="cancelling()"
+          (pressed)="confirmCancel()"
+        >
+          لغو نوبت
+        </app-button>
+      </div>
+    </app-sheet>
+
+    <app-sheet
+      [title]="'تغییر زمان نوبت'"
+      [open]="rescheduleOpen()"
+      (dismissed)="rescheduleOpen.set(false)"
+    >
+      <div class="cb-form">
+        <p class="cb-detail__note">
+          فهرست زمان‌های آزاد در این صفحه نمایش داده نمی‌شود؛ زمان انتخابی هنگام ثبت با
+          برنامهٔ ارائه‌دهنده بررسی می‌شود.
+        </p>
+
+        <app-select label="تاریخ جدید" [control]="rescheduleDate" [options]="dateOptions()" />
+
+        <app-text-field
+          label="ساعت شروع"
+          kind="text"
+          [control]="rescheduleTime"
+          [error]="timeError()"
+          hint="به وقت ارائه‌دهنده، مثلاً ۰۹:۳۰. اگر این زمان آزاد نباشد، پیام خطا نمایش داده می‌شود."
+          [enterKeyHint]="'done'"
+        />
+
+        <app-textarea
+          label="دلیل تغییر (اختیاری)"
+          [control]="rescheduleReason"
+          [rows]="2"
+          [maxlength]="500"
+        />
+
+        @if (rescheduleError(); as message) {
+          <p class="cb-detail__error" role="alert">{{ message }}</p>
+        }
+      </div>
+
+      <div sheetActions class="cb-form__actions">
+        <app-button variant="ghost" [block]="true" (pressed)="rescheduleOpen.set(false)">
+          انصراف
+        </app-button>
+        <app-button [block]="true" [loading]="rescheduling()" (pressed)="submitReschedule()">
+          ثبت زمان جدید
+        </app-button>
+      </div>
+    </app-sheet>
+  </div>
+}

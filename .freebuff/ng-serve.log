@@ -1,0 +1,432 @@
+[33m❯[39m Building...
+[32m✔[39m Building...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m         [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m          [2m | [22m [36m67.47 kB[39m[2m | [22m
+[32mchunk-CJDTYSZT.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m33.84 kB[39m[2m | [22m
+[32mchunk-ZC3N2QJQ.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m21.99 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m        [2m | [22m [36m15.66 kB[39m[2m | [22m
+[32mchunk-S7UZTHFF.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m12.73 kB[39m[2m | [22m
+[32mchunk-BLYNVBCE.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m10.75 kB[39m[2m | [22m
+[32mchunk-DCU5Y47G.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m9.01 kB[39m[2m | [22m
+[32mchunk-WEIXU3VR.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m7.84 kB[39m[2m | [22m
+[32mchunk-TRNZG6G4.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m6.19 kB[39m[2m | [22m
+[32mchunk-IVCQKNUG.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m5.88 kB[39m[2m | [22m
+[32mchunk-ALI3S6XM.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m5.63 kB[39m[2m | [22m
+[32mchunk-THKIA34Z.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m3.30 kB[39m[2m | [22m
+[32mchunk-ZENQRV2K.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.85 kB[39m[2m | [22m
+[32mchunk-MZ4JZ7B6.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.48 kB[39m[2m | [22m
+[32mchunk-A3GFVIZJ.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.33 kB[39m[2m | [22m
+[32mchunk-NGVOFQI5.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.21 kB[39m[2m | [22m
+[32mchunk-CBICAWBJ.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.08 kB[39m[2m | [22m
+[32mchunk-Q5WSQOJY.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.99 kB[39m[2m | [22m
+[32mchunk-WBJ6CWFE.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.78 kB[39m[2m | [22m
+[32mchunk-5WAMHAFE.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.47 kB[39m[2m | [22m
+[32mchunk-NAHM7UKY.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.16 kB[39m[2m | [22m
+[32mchunk-GCIBKYAB.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.16 kB[39m[2m | [22m
+[32mchunk-YZS5P5MG.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.12 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m938 bytes[39m[2m | [22m
+[32mchunk-QZXYMKWN.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m338 bytes[39m[2m | [22m
+[32mchunk-KJATEWSM.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m230 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m [2m | [22m[1m222.42 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m         [2m | [22m [1mRaw size[22m
+[32mchunk-QWMJ7ILR.js[39m  [2m | [22m[2mschedule[22m      [2m | [22m [36m75.08 kB[39m[2m | [22m
+[32mchunk-NEIY6JII.js[39m  [2m | [22m[2mbooking-detail[22m[2m | [22m [36m71.55 kB[39m[2m | [22m
+[32mchunk-SYXK3CFZ.js[39m  [2m | [22m[2mpayment-result[22m[2m | [22m [36m53.63 kB[39m[2m | [22m
+[32mchunk-BYDWX2C7.js[39m  [2m | [22m[2muser-list[22m     [2m | [22m [36m51.14 kB[39m[2m | [22m
+[32mchunk-FS4HVTNP.js[39m  [2m | [22m[2mservice-list[22m  [2m | [22m [36m48.04 kB[39m[2m | [22m
+[32mchunk-FEDBPJFP.js[39m  [2m | [22m[2mbooking-detail[22m[2m | [22m [36m47.32 kB[39m[2m | [22m
+[32mchunk-KADIYHR5.js[39m  [2m | [22m[2mprofile[22m       [2m | [22m [36m45.81 kB[39m[2m | [22m
+[32mchunk-M2PORDBK.js[39m  [2m | [22m[2mbooking-page[22m  [2m | [22m [36m42.22 kB[39m[2m | [22m
+[32mchunk-GFZYSVV7.js[39m  [2m | [22m[2mbookings-list[22m [2m | [22m [36m42.05 kB[39m[2m | [22m
+[32mchunk-PXXM4BPI.js[39m  [2m | [22m[2mbooking-list[22m  [2m | [22m [36m40.53 kB[39m[2m | [22m
+[32mchunk-IF2P7QVS.js[39m  [2m | [22m[2mavailability[22m  [2m | [22m [36m36.60 kB[39m[2m | [22m
+[32mchunk-MTR5QDOR.js[39m  [2m | [22m[2monboarding[22m    [2m | [22m [36m33.19 kB[39m[2m | [22m
+[32mchunk-YEB76SW4.js[39m  [2m | [22m[2mcomponents[22m    [2m | [22m [36m31.70 kB[39m[2m | [22m
+[32mchunk-YYH34DPI.js[39m  [2m | [22m[2mform[22m          [2m | [22m [36m31.52 kB[39m[2m | [22m
+[32mchunk-2FBCAGLY.js[39m  [2m | [22m[2mregister[22m      [2m | [22m [36m29.94 kB[39m[2m | [22m
+[2m...and 52 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [5.915 seconds] - 2026-12-12T18:54:27.661Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m4200[22m/[39m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m67.47 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-43Q7YW5O.js[39m  [2m | [22m[2mschedule[22m       [2m | [22m[36m75.13 kB[39m[2m | [22m
+[32mchunk-6U7Q7U54.js[39m  [2m | [22m[2mprovider-routes[22m[2m | [22m[36m16.15 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.217 seconds] - 2026-12-12T18:55:59.472Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [3.818 seconds] - 2026-12-12T19:17:04.233Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'notificationsGetUnreadCount' does not exist on type '{ readonly usersGetAllUsers: "usersGetAllUsers"; readonly usersCreateUser: "usersCreateUser"; readonly usersUpdateUser: "usersUpdateUser"; readonly usersGetUserById: "usersGetUserById"; ... 35 more ...; readonly bookingsMarkBookingAsNoShow: "bookingsMarkBookingAsNoShow"; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/customer/notifications/notifications-unread.service.ts:70:45:
+[37m      70 │ ...his.auth.hasPermission(PERMISSIONS.[32mnotificationsGetUnreadCount[37m)) {
+         ╵                                       [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'notificationsMarkAsRead' does not exist on type '{ readonly usersGetAllUsers: "usersGetAllUsers"; readonly usersCreateUser: "usersCreateUser"; readonly usersUpdateUser: "usersUpdateUser"; readonly usersGetUserById: "usersGetUserById"; ... 35 more ...; readonly bookingsMarkBookingAsNoShow: "bookingsMarkBookingAsNoShow"; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/customer/notifications/notifications.ts:104:16:
+[37m      104 │     PERMISSIONS.[32mnotificationsMarkAsRead[37m
+          ╵                 [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'notificationsMarkAllAsRead' does not exist on type '{ readonly usersGetAllUsers: "usersGetAllUsers"; readonly usersCreateUser: "usersCreateUser"; readonly usersUpdateUser: "usersUpdateUser"; readonly usersGetUserById: "usersGetUserById"; ... 35 more ...; readonly bookingsMarkBookingAsNoShow: "bookingsMarkBookingAsNoShow"; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/customer/notifications/notifications.ts:108:46:
+[37m      108 │ ...> this.auth.hasPermission(PERMISSIONS.[32mnotificationsMarkAllAsRead[37m)
+          ╵                                          [32m~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m         [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m          [2m | [22m [36m67.47 kB[39m[2m | [22m
+[32mchunk-CJDTYSZT.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m33.84 kB[39m[2m | [22m
+[32mchunk-ZC3N2QJQ.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m21.99 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m        [2m | [22m [36m15.66 kB[39m[2m | [22m
+[32mchunk-S7UZTHFF.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m12.73 kB[39m[2m | [22m
+[32mchunk-BLYNVBCE.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m10.75 kB[39m[2m | [22m
+[32mchunk-DCU5Y47G.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m9.01 kB[39m[2m | [22m
+[32mchunk-WEIXU3VR.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m7.84 kB[39m[2m | [22m
+[32mchunk-TRNZG6G4.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m6.19 kB[39m[2m | [22m
+[32mchunk-IVCQKNUG.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m5.88 kB[39m[2m | [22m
+[32mchunk-ALI3S6XM.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m5.63 kB[39m[2m | [22m
+[32mchunk-THKIA34Z.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m3.30 kB[39m[2m | [22m
+[32mchunk-ZENQRV2K.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.85 kB[39m[2m | [22m
+[32mchunk-3ATBA6F4.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.73 kB[39m[2m | [22m
+[32mchunk-A3GFVIZJ.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.33 kB[39m[2m | [22m
+[32mchunk-NGVOFQI5.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.21 kB[39m[2m | [22m
+[32mchunk-CBICAWBJ.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.08 kB[39m[2m | [22m
+[32mchunk-Q5WSQOJY.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.99 kB[39m[2m | [22m
+[32mchunk-WBJ6CWFE.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.78 kB[39m[2m | [22m
+[32mchunk-5WAMHAFE.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.47 kB[39m[2m | [22m
+[32mchunk-NAHM7UKY.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.16 kB[39m[2m | [22m
+[32mchunk-GCIBKYAB.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.16 kB[39m[2m | [22m
+[32mchunk-YZS5P5MG.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.12 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m938 bytes[39m[2m | [22m
+[32mchunk-QZXYMKWN.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m338 bytes[39m[2m | [22m
+[32mchunk-KJATEWSM.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m230 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m [2m | [22m[1m222.67 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m         [2m | [22m [1mRaw size[22m
+[32mchunk-BMYGJDMC.js[39m  [2m | [22m[2mschedule[22m      [2m | [22m [36m75.13 kB[39m[2m | [22m
+[32mchunk-IPHU7ORG.js[39m  [2m | [22m[2mbooking-detail[22m[2m | [22m [36m71.55 kB[39m[2m | [22m
+[32mchunk-PZFPHBN7.js[39m  [2m | [22m[2mpayment-result[22m[2m | [22m [36m53.63 kB[39m[2m | [22m
+[32mchunk-RMVOIAZG.js[39m  [2m | [22m[2muser-list[22m     [2m | [22m [36m51.14 kB[39m[2m | [22m
+[32mchunk-JUI2GISJ.js[39m  [2m | [22m[2mservice-list[22m  [2m | [22m [36m48.04 kB[39m[2m | [22m
+[32mchunk-WE3FW2ZM.js[39m  [2m | [22m[2mbooking-detail[22m[2m | [22m [36m47.32 kB[39m[2m | [22m
+[32mchunk-KADIYHR5.js[39m  [2m | [22m[2mprofile[22m       [2m | [22m [36m45.81 kB[39m[2m | [22m
+[32mchunk-4GJV26WK.js[39m  [2m | [22m[2mnotifications[22m [2m | [22m [36m43.45 kB[39m[2m | [22m
+[32mchunk-BRBTGIXI.js[39m  [2m | [22m[2mbooking-page[22m  [2m | [22m [36m42.22 kB[39m[2m | [22m
+[32mchunk-GFZYSVV7.js[39m  [2m | [22m[2mbookings-list[22m [2m | [22m [36m42.05 kB[39m[2m | [22m
+[32mchunk-PFUKRXH2.js[39m  [2m | [22m[2mbooking-list[22m  [2m | [22m [36m40.53 kB[39m[2m | [22m
+[32mchunk-FCRE2OB4.js[39m  [2m | [22m[2mavailability[22m  [2m | [22m [36m36.60 kB[39m[2m | [22m
+[32mchunk-MTR5QDOR.js[39m  [2m | [22m[2monboarding[22m    [2m | [22m [36m33.19 kB[39m[2m | [22m
+[32mchunk-JNDJNVYP.js[39m  [2m | [22m[2mcomponents[22m    [2m | [22m [36m31.70 kB[39m[2m | [22m
+[32mchunk-YYH34DPI.js[39m  [2m | [22m[2mform[22m          [2m | [22m [36m31.52 kB[39m[2m | [22m
+[2m...and 53 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [1.924 seconds] - 2026-12-12T19:17:06.194Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m         [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m          [2m | [22m[36m67.50 kB[39m[2m | [22m
+[32mchunk-XM3SGWLI.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m35.54 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m         [2m | [22m[1mRaw size[22m
+[32mchunk-27RGDSSK.js[39m  [2m | [22m[2mschedule[22m      [2m | [22m[36m75.13 kB[39m[2m | [22m
+[32mchunk-ENCZT5WQ.js[39m  [2m | [22m[2mbooking-detail[22m[2m | [22m[36m71.55 kB[39m[2m | [22m
+[32mchunk-KF263TKX.js[39m  [2m | [22m[2mpayment-result[22m[2m | [22m[36m53.63 kB[39m[2m | [22m
+[32mchunk-IJRD7YPE.js[39m  [2m | [22m[2muser-list[22m     [2m | [22m[36m51.14 kB[39m[2m | [22m
+[32mchunk-JX3BDPMI.js[39m  [2m | [22m[2mservice-list[22m  [2m | [22m[36m48.04 kB[39m[2m | [22m
+[32mchunk-RFUKMHWK.js[39m  [2m | [22m[2mbooking-detail[22m[2m | [22m[36m47.32 kB[39m[2m | [22m
+[32mchunk-PF4KTFFI.js[39m  [2m | [22m[2mnotifications[22m [2m | [22m[36m43.45 kB[39m[2m | [22m
+[32mchunk-N7HTMPRH.js[39m  [2m | [22m[2mbooking-page[22m  [2m | [22m[36m42.22 kB[39m[2m | [22m
+[32mchunk-LXI64ZON.js[39m  [2m | [22m[2mbookings-list[22m [2m | [22m[36m42.05 kB[39m[2m | [22m
+[32mchunk-OVPODTAO.js[39m  [2m | [22m[2mbooking-list[22m  [2m | [22m[36m40.53 kB[39m[2m | [22m
+[32mchunk-YDPE5ANT.js[39m  [2m | [22m[2mavailability[22m  [2m | [22m[36m36.60 kB[39m[2m | [22m
+[32mchunk-NFUUP4VT.js[39m  [2m | [22m[2mform[22m          [2m | [22m[36m31.52 kB[39m[2m | [22m
+[32mchunk-4EQVG4I4.js[39m  [2m | [22m[2mprovider-page[22m [2m | [22m[36m27.36 kB[39m[2m | [22m
+[32mchunk-47BP3SCG.js[39m  [2m | [22m[2msample[22m        [2m | [22m[36m27.21 kB[39m[2m | [22m
+[32mchunk-NYIA2U4V.js[39m  [2m | [22m[2mplatform-fee[22m  [2m | [22m[36m26.69 kB[39m[2m | [22m
+[2m...and 14 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [3.042 seconds] - 2026-12-12T19:17:09.272Z
+
+Page reload sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m67.50 kB[39m[2m | [22m
+[32mchunk-OIULSQ26.js[39m  [2m | [22m[2m-[22m              [2m | [22m[36m36.52 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-2QDDNUCU.js[39m  [2m | [22m[2mprovider-routes[22m[2m | [22m[36m16.15 kB[39m[2m | [22m
+[32mchunk-QXWEXQY3.js[39m  [2m | [22m[2mcustomer-routes[22m[2m | [22m[36m12.00 kB[39m[2m | [22m
+[32mchunk-LFEJ7LTK.js[39m  [2m | [22m[2mdesign-system[22m  [2m | [22m [36m3.71 kB[39m[2m | [22m
+[32mchunk-ZOAWTMPU.js[39m  [2m | [22m[2mpublic-layout[22m  [2m | [22m [36m2.87 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.643 seconds] - 2026-12-12T19:17:11.946Z
+
+Component update sent to client(s).
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.881 seconds] - 2026-12-12T19:17:13.870Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.193 seconds] - 2026-12-12T19:17:29.873Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.676 seconds] - 2026-12-12T19:17:31.034Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.322 seconds] - 2026-12-12T19:17:45.165Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.720 seconds] - 2026-12-12T19:19:01.491Z
+
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: Select is not used within the template of ProviderBookingDetailPage[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/provider/bookings/booking-detail/booking-detail.ts:83:4:
+[37m      83 │     [32mSelect[37m,
+         ╵     [32m~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: Sheet is not used within the template of ProviderBookingDetailPage[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/provider/bookings/booking-detail/booking-detail.ts:84:4:
+[37m      84 │     [32mSheet[37m,
+         ╵     [32m~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: Textarea is not used within the template of ProviderBookingDetailPage[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/features/provider/bookings/booking-detail/booking-detail.ts:86:4:
+[37m      86 │     [32mTextarea[37m
+         ╵     [32m~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.095 seconds] - 2026-12-12T19:19:41.070Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [2.641 seconds] - 2026-12-12T19:19:45.190Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.565 seconds] - 2026-12-12T19:23:03.751Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.445 seconds] - 2026-12-12T19:23:06.090Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.474 seconds] - 2026-12-12T19:23:06.865Z
+
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2322: Type 'Signal<readonly BottomNavItem[]>' is not assignable to type 'readonly BottomNavItem[]'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layouts/customer-layout/customer-layout.html:5:32:
+[37m      5 │ ...-frame [brand]="true" [32m[navItems]="navItems"[37m [pageAction]="accoun...
+        ╵                          [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component CustomerLayout.
+
+    src/app/layouts/customer-layout/customer-layout.ts:28:15:
+[37m      28 │   templateUrl: [32m'./customer-layout.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[33m❯[39m Changes detected. Rebuilding...
+[32m✔[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m         [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m          [2m | [22m [36m67.50 kB[39m[2m | [22m
+[32mchunk-FSDHRLER.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m36.53 kB[39m[2m | [22m
+[32mchunk-ZC3N2QJQ.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m21.99 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m        [2m | [22m [36m15.66 kB[39m[2m | [22m
+[32mchunk-S7UZTHFF.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m12.73 kB[39m[2m | [22m
+[32mchunk-BLYNVBCE.js[39m  [2m | [22m[2m-[22m             [2m | [22m [36m10.75 kB[39m[2m | [22m
+[32mchunk-DCU5Y47G.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m9.01 kB[39m[2m | [22m
+[32mchunk-WEIXU3VR.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m7.84 kB[39m[2m | [22m
+[32mchunk-TRNZG6G4.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m6.19 kB[39m[2m | [22m
+[32mchunk-IVCQKNUG.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m5.88 kB[39m[2m | [22m
+[32mchunk-ALI3S6XM.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m5.63 kB[39m[2m | [22m
+[32mchunk-THKIA34Z.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m3.30 kB[39m[2m | [22m
+[32mchunk-ZENQRV2K.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.85 kB[39m[2m | [22m
+[32mchunk-3ATBA6F4.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.73 kB[39m[2m | [22m
+[32mchunk-A3GFVIZJ.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.33 kB[39m[2m | [22m
+[32mchunk-NGVOFQI5.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.21 kB[39m[2m | [22m
+[32mchunk-CBICAWBJ.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m2.08 kB[39m[2m | [22m
+[32mchunk-Q5WSQOJY.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.99 kB[39m[2m | [22m
+[32mchunk-WBJ6CWFE.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.78 kB[39m[2m | [22m
+[32mchunk-5WAMHAFE.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.47 kB[39m[2m | [22m
+[32mchunk-NAHM7UKY.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.16 kB[39m[2m | [22m
+[32mchunk-GCIBKYAB.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.16 kB[39m[2m | [22m
+[32mchunk-YZS5P5MG.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.12 kB[39m[2m | [22m
+[32mchunk-KYHGGDNN.js[39m  [2m | [22m[2m-[22m             [2m | [22m  [36m1.07 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m938 bytes[39m[2m | [22m
+[32mchunk-QZXYMKWN.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m338 bytes[39m[2m | [22m
+[32mchunk-KJATEWSM.js[39m  [2m | [22m[2m-[22m             [2m | [22m[36m230 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m [2m | [22m[1m226.46 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m         [2m | [22m [1mRaw size[22m
+[32mchunk-27RGDSSK.js[39m  [2m | [22m[2mschedule[22m      [2m | [22m [36m75.13 kB[39m[2m | [22m
+[32mchunk-NMGFI4GH.js[39m  [2m | [22m[2mbooking-detail[22m[2m | [22m [36m74.89 kB[39m[2m | [22m
+[32mchunk-ENCZT5WQ.js[39m  [2m | [22m[2mbooking-detail[22m[2m | [22m [36m71.55 kB[39m[2m | [22m
+[32mchunk-KF263TKX.js[39m  [2m | [22m[2mpayment-result[22m[2m | [22m [36m53.63 kB[39m[2m | [22m
+[32mchunk-IJRD7YPE.js[39m  [2m | [22m[2muser-list[22m     [2m | [22m [36m51.14 kB[39m[2m | [22m
+[32mchunk-JX3BDPMI.js[39m  [2m | [22m[2mservice-list[22m  [2m | [22m [36m48.04 kB[39m[2m | [22m
+[32mchunk-KADIYHR5.js[39m  [2m | [22m[2mprofile[22m       [2m | [22m [36m45.81 kB[39m[2m | [22m
+[32mchunk-N7HTMPRH.js[39m  [2m | [22m[2mbooking-page[22m  [2m | [22m [36m42.22 kB[39m[2m | [22m
+[32mchunk-LXI64ZON.js[39m  [2m | [22m[2mbookings-list[22m [2m | [22m [36m42.05 kB[39m[2m | [22m
+[32mchunk-RMXYVKTB.js[39m  [2m | [22m[2mbooking-list[22m  [2m | [22m [36m40.53 kB[39m[2m | [22m
+[32mchunk-S6MRTBSX.js[39m  [2m | [22m[2mnotifications[22m [2m | [22m [36m39.95 kB[39m[2m | [22m
+[32mchunk-YDPE5ANT.js[39m  [2m | [22m[2mavailability[22m  [2m | [22m [36m36.60 kB[39m[2m | [22m
+[32mchunk-MTR5QDOR.js[39m  [2m | [22m[2monboarding[22m    [2m | [22m [36m33.19 kB[39m[2m | [22m
+[32mchunk-JNDJNVYP.js[39m  [2m | [22m[2mcomponents[22m    [2m | [22m [36m31.70 kB[39m[2m | [22m
+[32mchunk-NFUUP4VT.js[39m  [2m | [22m[2mform[22m          [2m | [22m [36m31.52 kB[39m[2m | [22m
+[2m...and 53 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [0.361 seconds] - 2026-12-12T19:24:09.602Z
+
+Page reload sent to client(s).

@@ -189,6 +189,39 @@ export function formatJalaliAt(
   }
 }
 
+const weekdayFormatter = new Intl.DateTimeFormat('fa-IR', {
+  calendar: 'persian',
+  timeZone: 'UTC',
+  weekday: 'long'
+});
+
+const monthDayFormatter = new Intl.DateTimeFormat('fa-IR', {
+  calendar: 'persian',
+  timeZone: 'UTC',
+  month: 'long',
+  day: 'numeric'
+});
+
+/**
+ * Jalali weekday of a calendar value, read as its own wall clock:
+ * `'2026-12-05'` → «شنبه». Used by the date strip; no zone conversion.
+ */
+export function formatJalaliWeekday(value: string | Date | null | undefined): string {
+  const date = parseDisplayDate(value);
+
+  return date ? weekdayFormatter.format(date) : EMPTY_LABEL;
+}
+
+/**
+ * Jalali day and month without the year: `'2026-12-05'` → «۱۴ آذر». Used by
+ * the compact date strip; no zone conversion.
+ */
+export function formatJalaliMonthDay(value: string | Date | null | undefined): string {
+  const date = parseDisplayDate(value);
+
+  return date ? toPersianDigits(monthDayFormatter.format(date)) : EMPTY_LABEL;
+}
+
 /**
  * Jalali rendering of a calendar value or provider-local wall clock, with no
  * zone conversion: `'2026-12-05'` → «۱۴ آذر ۱۴۰۵», `'09:30'` → «۹:۳۰».

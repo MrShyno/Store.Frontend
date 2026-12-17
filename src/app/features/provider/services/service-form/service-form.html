@@ -1,0 +1,73 @@
+@if (state() === 'loading') {
+  <app-skeleton variant="card" />
+  <app-skeleton variant="row" [rows]="3" />
+} @else if (state() === 'error') {
+  <app-error-state variant="page" [description]="loadError()!" (retry)="retry()" />
+} @else {
+  <div class="pr-form">
+    @if (formError(); as message) {
+      <p class="pr-form__error" role="alert">{{ message }}</p>
+    }
+
+    <app-card>
+      <div class="pr-form__fields">
+        <app-text-field
+          label="نام سرویس"
+          kind="text"
+          [control]="name"
+          [required]="true"
+          [error]="nameMessage()"
+          [maxlength]="200"
+          (blurred)="normalizedOnBlur()"
+        />
+
+        <app-textarea
+          label="توضیحات"
+          [control]="description"
+          hint="اختیاری — جزئیات سرویس برای خریداران"
+        />
+      </div>
+    </app-card>
+
+    <app-card>
+      <div class="pr-form__fields">
+        <app-text-field
+          label="مدت سرویس (دقیقه)"
+          kind="numeric"
+          [control]="durationMinutes"
+          [required]="true"
+          [error]="durationMessage()"
+          hint="بین ۱ تا ۱۴۴۰ دقیقه"
+          (blurred)="normalizedOnBlur()"
+        />
+
+        <app-text-field
+          label="حداقل قیمت"
+          kind="numeric"
+          [control]="minPrice"
+          [required]="true"
+          (blurred)="normalizedOnBlur()"
+        />
+
+        <app-text-field
+          label="حداکثر قیمت"
+          kind="numeric"
+          [control]="maxPrice"
+          [required]="true"
+          [error]="priceError()"
+          (blurred)="normalizedOnBlur()"
+        />
+
+        <app-select label="واحد قیمت" [control]="currency" [options]="currencyOptions" />
+      </div>
+    </app-card>
+
+    <div class="pr-form__actions">
+      <app-button [block]="true" [loading]="submitting()" (pressed)="submit()">
+        {{ isEdit() ? 'ذخیرهٔ تغییرات' : 'ساخت سرویس' }}
+      </app-button>
+
+      <app-button variant="ghost" [block]="true" (pressed)="cancel()">انصراف</app-button>
+    </div>
+  </div>
+}

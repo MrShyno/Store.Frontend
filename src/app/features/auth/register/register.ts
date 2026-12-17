@@ -7,9 +7,10 @@ import {
   ValidationErrors,
   Validators
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { toApiErrorMessage } from '../../../core/api/api-error';
+import { sanitizeReturnUrl } from '../../../core/auth/area-entry';
 import { AuthenticateService } from '../../../core/auth/auth-session.service';
 import { APP_IDENTITY } from '../../../core/config/app-identity';
 import { normalizeDigits } from '../../../shared/i18n/digits';
@@ -85,6 +86,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 export class Register implements OnInit {
   private readonly authService = inject(AuthenticateService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly snackbar = inject(SnackbarService);
 
   /** Product name for the screen copy; never a literal in the template (§18.1). */
@@ -129,6 +131,15 @@ export class Register implements OnInit {
   protected readonly captchaImage = signal('');
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly captchaError = signal<string | null>(null);
+
+  /** Registration does not sign the user in; the validated return URL survives. */
+  protected get loginQueryParams(): { returnUrl: string } | null {
+    const returnUrl = sanitizeReturnUrl(
+      this.route?.snapshot.queryParamMap.get('returnUrl')
+    );
+
+    return returnUrl ? { returnUrl } : null;
+  }
 
   ngOnInit(): void {
     this.generateCaptcha();
@@ -226,7 +237,14 @@ export class Register implements OnInit {
           }
 
           this.snackbar.show('حساب کاربری شما با موفقیت ایجاد شد.', { tone: 'success' });
-          void this.router.navigate(['/auth/login']);
+
+          const queryParams = this.loginQueryParams;
+
+          if (queryParams) {
+            void this.router.navigate(['/auth/login'], { queryParams });
+          } else {
+            void this.router.navigate(['/auth/login']);
+          }
         },
 
         error: (error: unknown) => {

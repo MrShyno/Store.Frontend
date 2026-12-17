@@ -23,7 +23,50 @@ const KNOWN_MESSAGES: Readonly<Record<string, string>> = {
   'the platform settings were changed by another request. reload and try again.':
     'تنظیمات پلتفرم توسط درخواست دیگری تغییر کرده است؛ دوباره بارگذاری کنید.',
   'only irr (rial) and irt (toman) platform fees can be paid through zarinpal.':
-    'فقط مبلغ به ریال یا تومان قابل پرداخت است.'
+    'فقط مبلغ به ریال یا تومان قابل پرداخت است.',
+  'the payment gateway did not accept the payment request. please try again.':
+    'درگاه پرداخت درخواست را نپذیرفت؛ دوباره تلاش کنید.',
+  'this booking can no longer be cancelled.': 'این نوبت دیگر قابل لغو نیست.',
+  'the cancellation window for this booking has passed.': 'مهلت لغو این نوبت گذشته است.',
+  'this booking can no longer be rescheduled.': 'این نوبت دیگر قابل تغییر زمان نیست.',
+  'the rescheduling window for this booking has passed.':
+    'مهلت تغییر زمان این نوبت گذشته است.',
+  'the new appointment time must differ from the current one.':
+    'زمان جدید باید با زمان فعلی متفاوت باشد.',
+  'the requested date is in the past.': 'تاریخ انتخاب‌شده گذشته است.',
+  'the requested date is beyond the maximum advance booking period.':
+    'تاریخ انتخاب‌شده بیش از حد دور است.',
+  'the selected time is not available for this booking.':
+    'این زمان برای این نوبت در دسترس نیست.',
+  'the selected time was just taken by another booking. refresh availability and try again.':
+    'این زمان همین حالا رزرو شد؛ زمان دیگری انتخاب کنید.',
+  'this booking is no longer waiting for payment. please create a new booking.':
+    'این نوبت دیگر در انتظار پرداخت نیست.',
+  'this booking already has a completed payment.': 'پرداخت این نوبت قبلاً انجام شده است.',
+  "the selected start time does not exist in the provider's time zone on that date.":
+    'این ساعت در منطقهٔ زمانی ارائه‌دهنده در آن تاریخ وجود ندارد.',
+  'this booking slug is already taken.': 'این نشانی عمومی قبلاً استفاده شده است.',
+  'this user already owns a service provider profile.':
+    'برای این حساب قبلاً پروفایل ارائه‌دهنده ساخته شده است.',
+  'time zone must be a valid iana or system time zone identifier.':
+    'شناسهٔ منطقهٔ زمانی معتبر نیست.',
+  'slug must contain lowercase letters, numbers and single hyphens only.':
+    'نشانی عمومی فقط می‌تواند شامل حروف کوچک انگلیسی، عدد و خط تیرهٔ تنها باشد.',
+  'slot interval must be between 5 and 480 minutes.':
+    'فاصلهٔ زمانی نوبت‌ها باید بین ۵ تا ۴۸۰ دقیقه باشد.',
+  'minimum booking notice must be between 0 and 10080 minutes.':
+    'حداقل زمان اطلاع قبلی باید بین ۰ تا ۱۰۰۸۰ دقیقه باشد.',
+  'maximum advance booking period must be between 1 and 365 days.':
+    'حداکثر بازهٔ رزرو از پیش باید بین ۱ تا ۳۶۵ روز باشد.',
+  'cancellation cutoff must be between 0 and 10080 minutes.':
+    'مهلت لغو باید بین ۰ تا ۱۰۰۸۰ دقیقه باشد.',
+  'rescheduling cutoff must be between 0 and 10080 minutes.':
+    'مهلت تغییر زمان باید بین ۰ تا ۱۰۰۸۰ دقیقه باشد.',
+  'service not found.': 'سرویس پیدا نشد.',
+  'duration must be between 1 and 1440 minutes.':
+    'مدت سرویس باید بین ۱ تا ۱۴۴۰ دقیقه باشد.',
+  'maximum price must be greater than or equal to minimum price.':
+    'حداکثر قیمت باید بزرگ‌تر یا مساوی حداقل قیمت باشد.'
 };
 
 /** Status-based fallback, used when the message is unmapped. */

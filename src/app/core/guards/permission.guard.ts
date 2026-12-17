@@ -16,7 +16,10 @@ function deny(router: Router, toast: ToastService, deniedPath: string): false {
   return false;
 }
 
-export function hasPermissionGuard(permission: string): CanActivateFn {
+export function hasPermissionGuard(
+  permission: string,
+  deniedPath = '/dashboard/index'
+): CanActivateFn {
   return () => {
     const authService = inject(AuthenticateService);
     const router = inject(Router);
@@ -26,7 +29,7 @@ export function hasPermissionGuard(permission: string): CanActivateFn {
       return true;
     }
 
-    return deny(router, toastService, '/dashboard/index');
+    return deny(router, toastService, deniedPath);
   };
 }
 

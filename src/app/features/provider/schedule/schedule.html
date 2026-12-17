@@ -1,0 +1,261 @@
+<div class="pr-schedule">
+  <header class="pr-schedule__head">
+    <h1 class="pr-schedule__title">برنامهٔ کاری</h1>
+    <p class="pr-schedule__meta">{{ rangeCount() }}</p>
+  </header>
+
+  @if (state() === 'loading') {
+    <app-skeleton variant="row" [rows]="6" />
+  } @else if (state() === 'forbidden') {
+    <app-forbidden-state
+      message="دسترسی به برنامهٔ کاری برای این حساب مجاز نیست."
+      (action)="goHome()"
+    />
+  } @else if (state() === 'error') {
+    <app-error-state variant="page" [description]="loadError()!" (retry)="load()" />
+  } @else {
+    <app-segmented [options]="tabs" [value]="tab()" (valueChange)="selectTab($event)" />
+
+    @if (tab() === 'weekly') {
+      <p class="pr-schedule__note">
+        ساعت‌ها به وقت شما (منطقهٔ زمانی پروفایل) نمایش داده می‌شوند و هیچ تبدیلی روی آن‌ها انجام
+        نمی‌شود.
+      </p>
+
+      <ul class="pr-schedule__days">
+        @for (group of dayGroups(); track group.day) {
+          <li>
+            <app-card>
+              <div class="pr-day">
+                <header class="pr-day__head">
+                  <h2 class="pr-day__name">{{ group.label }}</h2>
+
+                  @if (canAdd()) {
+                    <app-button size="sm" variant="secondary" (pressed)="openAddRange(group.day)">
+                      افزودن بازه
+                    </app-button>
+                  }
+                </header>
+
+                @if (group.ranges.length === 0) {
+                  <p class="pr-day__empty">بازه‌ای ثبت نشده؛ این روز بدون نوبت است.</p>
+                } @else {
+                  <ul class="pr-day__ranges">
+                    @for (range of group.ranges; track range.id) {
+                      <li>
+                        <button class="pr-range" type="button" (click)="openActions(range)">
+                          <span class="pr-range__time">{{ timeRange(range) }}</span>
+
+                          <app-badge [tone]="range.isActive ? 'success' : 'neutral'">
+                            {{ range.isActive ? 'فعال' : 'غیرفعال' }}
+                          </app-badge>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </app-card>
+          </li>
+        }
+      </ul>
+    } @else {
+      @if (!exceptionsLoading() && !exceptionsError() && exceptions().length > 0 && canSetException()) {
+        <div class="pr-schedule__toolbar">
+          <app-button size="sm" (pressed)="openAddException()">ثبت استثنا</app-button>
+        </div>
+      }
+
+      @if (exceptionsLoading()) {
+        <app-skeleton variant="row" [rows]="4" />
+      } @else if (exceptionsError(); as message) {
+        <app-error-state [description]="message" (retry)="retryExceptions()" />
+      } @else if (exceptions().length === 0) {
+        <app-empty-state
+          variant="first-use"
+          title="استثنایی ثبت نشده است."
+          description="برای تعطیلی یک روز یا ساعات ویژه در یک تاریخ، استثنا بسازید."
+          [actionLabel]="canSetException() ? 'ثبت استثنا' : null"
+          (action)="openAddException()"
+        />
+      } @else {
+        <ul class="pr-schedule__exceptions">
+          @for (exception of exceptions(); track exception.id) {
+            <li>
+              <app-card>
+                <button class="pr-exception" type="button" (click)="openEditException(exception)">
+                  <span class="pr-exception__top">
+                    <span class="pr-exception__date">{{ exceptionTitle(exception) }}</span>
+
+                    <app-badge [tone]="exception.isClosed ? 'danger' : 'info'">
+                      {{ exception.isClosed ? 'تعطیل' : 'ساعات ویژه' }}
+                    </app-badge>
+                  </span>
+
+                  @if (!exception.isClosed) {
+                    <span class="pr-exception__ranges">{{ exceptionRanges(exception) }}</span>
+                  }
+                </button>
+
+                @if (canRemoveException()) {
+                  <app-button
+                    variant="ghost"
+                    size="sm"
+                    (pressed)="askRemove(exception)"
+                  >
+                    حذف استثنا
+                  </app-button>
+                }
+              </app-card>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>
+
+<app-sheet
+  [open]="rangeSheetOpen()"
+  [title]="editingRange() === null ? 'افزودن بازهٔ کاری' : 'ویرایش بازهٔ کاری'"
+  (dismissed)="rangeSheetOpen.set(false)"
+>
+  <div class="pr-schedule__form">
+    <app-select
+      label="روز هفته"
+      [control]="rangeDay"
+      [options]="dayOptions"
+      [required]="true"
+    />
+
+    <app-text-field
+      label="ساعت شروع"
+      kind="text"
+      dir="ltr"
+      placeholder="09:00"
+      hint="به شکل ۲۴ ساعتی، مثلاً ۰۹:۰۰"
+      [control]="rangeStart"
+      [required]="true"
+    />
+
+    <app-text-field
+      label="ساعت پایان"
+      kind="text"
+      dir="ltr"
+      placeholder="13:00"
+      [control]="rangeEnd"
+      [required]="true"
+    />
+
+    @if (rangeError(); as message) {
+      <p class="pr-schedule__error" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <div sheetActions class="pr-schedule__sheet-actions">
+    <app-button variant="ghost" [block]="true" (pressed)="rangeSheetOpen.set(false)">
+      انصراف
+    </app-button>
+    <app-button [block]="true" [loading]="rangeSaving()" (pressed)="saveRange()">
+      ذخیره
+    </app-button>
+  </div>
+</app-sheet>
+
+<app-sheet [open]="actionsOpen()" title="بازهٔ کاری" (dismissed)="closeActions()">
+  <div class="pr-schedule__form">
+    @if (selectedRange(); as range) {
+      <p class="pr-schedule__summary">
+        {{ dayLabelOf(range.dayOfWeek) }} · {{ timeRange(range) }}
+      </p>
+    }
+
+    @if (canUpdate()) {
+      <app-button variant="secondary" [block]="true" (pressed)="openEditRange(selectedRange()!)">
+        ویرایش بازه
+      </app-button>
+    }
+
+    @if (canToggle() && selectedRange()?.isActive === false) {
+      <app-button [block]="true" [loading]="actionRunning()" (pressed)="toggleRange(true)">
+        فعال‌سازی بازه
+      </app-button>
+    }
+
+    @if (canToggle() && selectedRange()?.isActive === true) {
+      <app-button
+        variant="danger"
+        [block]="true"
+        [loading]="actionRunning()"
+        (pressed)="toggleRange(false)"
+      >
+        غیرفعال‌سازی بازه
+      </app-button>
+    }
+  </div>
+</app-sheet>
+
+<app-sheet
+  [open]="exceptionOpen()"
+  [title]="editingException() === null ? 'ثبت استثنا' : 'ویرایش استثنا'"
+  (dismissed)="exceptionOpen.set(false)"
+>
+  <div class="pr-schedule__form">
+    <app-select
+      label="تاریخ"
+      [control]="exceptionDate"
+      [options]="dateOptions()"
+      [required]="true"
+    />
+
+    <app-toggle
+      label="این روز تعطیل است"
+      [checked]="exceptionClosed()"
+      (checkedChange)="exceptionClosed.set($event)"
+    />
+
+    @if (!exceptionClosed()) {
+      <app-text-field
+        label="شروع ساعات ویژه"
+        kind="text"
+        dir="ltr"
+        placeholder="10:00"
+        [control]="exceptionStart"
+      />
+
+      <app-text-field
+        label="پایان ساعات ویژه"
+        kind="text"
+        dir="ltr"
+        placeholder="14:00"
+        [control]="exceptionEnd"
+      />
+    }
+
+    @if (exceptionError(); as message) {
+      <p class="pr-schedule__error" role="alert">{{ message }}</p>
+    }
+
+    <p class="pr-schedule__hint">
+      اگر در این تاریخ نوبت ثبت‌شده باشد، تغییر برنامه پذیرفته نمی‌شود.
+    </p>
+  </div>
+
+  <div sheetActions class="pr-schedule__sheet-actions">
+    <app-button variant="ghost" [block]="true" (pressed)="exceptionOpen.set(false)">
+      انصراف
+    </app-button>
+    <app-button [block]="true" [loading]="exceptionSaving()" (pressed)="saveException()">
+      ذخیره
+    </app-button>
+  </div>
+</app-sheet>
+
+<app-dialog
+  [(open)]="removeOpen"
+  variant="destructive"
+  title="حذف استثنا"
+  message="این روز دوباره از برنامهٔ هفتگی عادی شما پیروی می‌کند."
+  confirmLabel="حذف"
+  (confirmed)="confirmRemove()"
+/>

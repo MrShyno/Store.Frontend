@@ -9,7 +9,6 @@ import {
   signal
 } from '@angular/core';
 
-import { Snackbar } from '../../../shared/ui/snackbar/snackbar';
 import { AppBar } from '../app-bar/app-bar';
 import { BottomNav, BottomNavItem } from '../bottom-nav/bottom-nav';
 
@@ -19,15 +18,16 @@ const KEYBOARD_MIN_INSET = 80;
 /**
  * The mobile shell every area composes — design system §7.1, §7.3, §7.4.
  *
- * App bar, one scroll region the shell owns, optional bottom nav and the single
- * snackbar host. It also watches `visualViewport` and exposes the keyboard
+ * App bar, one scroll region the shell owns and optional bottom nav. The
+ * snackbar host lives once in `app.html`, so a shell screen never renders a
+ * second copy of the same message. It also watches `visualViewport` and exposes the keyboard
  * height as `--app-keyboard-inset`, so the scroll region gains bottom padding
  * while a keyboard is open instead of relying on fixed-position sheets.
  */
 @Component({
   selector: 'app-shell-frame',
   standalone: true,
-  imports: [AppBar, BottomNav, Snackbar],
+  imports: [AppBar, BottomNav],
   templateUrl: './shell-frame.html',
   styleUrl: './shell-frame.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

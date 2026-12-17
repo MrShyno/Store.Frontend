@@ -1,0 +1,84 @@
+<div class="pb-page">
+  @if (loading()) {
+    <app-skeleton variant="card" />
+    <app-skeleton variant="row" [rows]="4" />
+  } @else if (notFound()) {
+    <app-empty-state
+      variant="no-results"
+      icon="lock"
+      title="این صفحه یافت نشد یا در حال حاضر غیرفعال است."
+      description="نشانی را بررسی کنید یا بعداً دوباره سر بزنید."
+    />
+  } @else if (error()) {
+    <app-error-state variant="page" [description]="error()!" (retry)="load()" />
+  } @else {
+    @if (provider(); as profile) {
+    <header class="pb-profile">
+      <app-avatar size="lg" [name]="profile.providerName" />
+
+      <div class="pb-profile__text">
+        <h1 class="pb-profile__name">{{ profile.providerName }}</h1>
+        <p class="pb-profile__subtitle">صفحهٔ عمومی ارائه‌دهنده</p>
+      </div>
+    </header>
+
+    <section class="pb-services" aria-labelledby="pb-services-title">
+      <h2 class="pb-section-title" id="pb-services-title">خدمات</h2>
+
+      @if (services().length === 0) {
+        <app-empty-state
+          variant="first-use"
+          icon="inbox"
+          title="هنوز خدمتی برای این ارائه‌دهنده ثبت نشده است."
+          description="بعداً دوباره سر بزنید."
+        />
+      } @else {
+        <app-card [grouped]="true">
+          @for (service of services(); track service.id) {
+            <button class="pb-service" type="button" (click)="selectService(service)">
+              <span class="pb-service__main">
+                <span class="pb-service__head">
+                  <span class="pb-service__name">{{ service.name }}</span>
+                  <app-badge tone="neutral">{{ duration(service) }}</app-badge>
+                </span>
+
+                @if (service.description) {
+                  <span class="pb-service__description">{{ service.description }}</span>
+                }
+
+                <span class="pb-service__price">
+                  <span class="pb-service__price-label">محدودهٔ قیمت اعلام‌شده</span>
+
+                  <span class="pb-service__range">
+                    <app-amount
+                      [amount]="service.minPrice"
+                      [currency]="service.currency"
+                      size="body"
+                    />
+
+                    @if (hasRange(service)) {
+                      <span class="pb-service__range-sep">تا</span>
+
+                      <app-amount
+                        [amount]="service.maxPrice"
+                        [currency]="service.currency"
+                        size="body"
+                      />
+                    }
+                  </span>
+                </span>
+              </span>
+
+              <app-icon class="pb-service__chevron" name="chevron-end" [size]="18" />
+            </button>
+          }
+        </app-card>
+      }
+    </section>
+
+    <p class="pb-note">
+      مبلغ نهایی را ارائه‌دهنده پس از انجام خدمت تعیین می‌کند و پرداخت آن جدا از رزرو است.
+    </p>
+    }
+  }
+</div>

@@ -22,24 +22,27 @@ export class HttpService {
     });
   }
 
-  post<T>(endpoint: string, data: any): Observable<T> {
+  post<T>(endpoint: string, data: any, context?: HttpContext): Observable<T> {
     return this.http.post<T>(`${this.apiUrl}/${endpoint}`,
       data,
       {
-        withCredentials: true
+        withCredentials: true,
+        ...(context ? { context } : {})
       }
     );
   }
 
-  put<T>(endpoint: string, data: any): Observable<T> {
+  put<T>(endpoint: string, data: any, context?: HttpContext): Observable<T> {
     return this.http.put<T>(`${this.apiUrl}/${endpoint}`, data, {
-      withCredentials: true
+      withCredentials: true,
+      ...(context ? { context } : {})
     });
   }
 
-  delete<T>(endpoint: string): Observable<T> {
+  delete<T>(endpoint: string, context?: HttpContext): Observable<T> {
     return this.http.delete<T>(`${this.apiUrl}/${endpoint}`, {
-      withCredentials: true
+      withCredentials: true,
+      ...(context ? { context } : {})
     });
   }
 }

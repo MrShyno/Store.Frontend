@@ -1,0 +1,209 @@
+<div class="pb-result">
+  @switch (state()) {
+    @case ('loading') {
+      <app-skeleton variant="card" />
+      <app-skeleton variant="row" [rows]="3" />
+    }
+
+    @case ('invalid') {
+      <app-empty-state
+        variant="no-results"
+        icon="lock"
+        title="لینک پرداخت معتبر نیست"
+        description="این لینک منقضی شده یا ناقص است."
+        [actionLabel]="signedIn() ? null : 'بازگشت به صفحهٔ اصلی'"
+        (action)="goHome()"
+      />
+
+      @if (signedIn()) {
+        <app-button [block]="true" (pressed)="goToBookings()">نوبت‌های من</app-button>
+        <app-button [block]="true" variant="ghost" (pressed)="goHome()">
+          بازگشت به صفحهٔ اصلی
+        </app-button>
+      }
+    }
+
+    @case ('error') {
+      <app-error-state variant="page" [description]="error()!" (retry)="again()" />
+    }
+
+    @case ('paid') {
+      <section class="pb-result__panel pb-result__panel--success" aria-labelledby="pb-result-title">
+        <span class="pb-result__icon">
+          <app-icon name="check" [size]="28" />
+        </span>
+
+        <h1 class="pb-result__title" id="pb-result-title">پرداخت با موفقیت انجام شد</h1>
+
+        @if (result(); as payment) {
+          <p class="pb-result__amount">
+            <app-amount
+              [amount]="payment.amount"
+              [currency]="payment.currency"
+              size="headline"
+            />
+          </p>
+
+          <p class="pb-result__meta">زمان تأیید: {{ verifiedLabel() }} — به وقت شما</p>
+
+          <p class="pb-result__reference" dir="ltr">{{ payment.publicReference }}</p>
+
+          <p class="pb-result__note">
+            این مبلغ هزینهٔ رزرو پلتفرم است. مبلغ خدمت را پس از انجام کار مستقیم به
+            ارائه‌دهنده بپردازید.
+          </p>
+        }
+      </section>
+
+      @if (signedIn()) {
+        <app-button [block]="true" (pressed)="goToBookings()">نوبت‌های من</app-button>
+        <app-button [block]="true" variant="ghost" (pressed)="goHome()">
+          بازگشت به صفحهٔ اصلی
+        </app-button>
+      } @else {
+        <app-button [block]="true" (pressed)="goHome()">بازگشت به صفحهٔ اصلی</app-button>
+      }
+    }
+
+    @case ('pending') {
+      <section
+        class="pb-result__panel pb-result__panel--info"
+        aria-labelledby="pb-result-title"
+        [attr.aria-busy]="!pollExhausted()"
+      >
+        @if (!pollExhausted()) {
+          <app-spinner label="در حال بررسی پرداخت…" />
+        } @else {
+          <span class="pb-result__icon">
+            <app-icon name="info" [size]="28" />
+          </span>
+        }
+
+        <h1 class="pb-result__title" id="pb-result-title">
+          {{ pollExhausted() ? 'پرداخت شما در حال بررسی است' : 'در حال بررسی پرداخت…' }}
+        </h1>
+
+        @if (pollExhausted()) {
+          <p class="pb-result__note">
+            نتیجه هنوز مشخص نیست. کمی بعد دوباره بررسی کنید؛ اگر مبلغی کسر شده باشد، پس از
+            بررسی مشخص می‌شود.
+          </p>
+          <app-button [block]="true" (pressed)="again()">بررسی دوباره</app-button>
+        } @else {
+          <p class="pb-result__note">
+            نتیجه هنوز مشخص نیست؛ این صفحه به‌طور خودکار به‌روز‌رسانی می‌شود.
+          </p>
+        }
+      </section>
+
+    }
+
+    @case ('reconciliation') {
+      <section class="pb-result__panel pb-result__panel--warning" aria-labelledby="pb-result-title">
+        <span class="pb-result__icon">
+          <app-icon name="alert" [size]="28" />
+        </span>
+
+        <h1 class="pb-result__title" id="pb-result-title">پرداخت شما در حال بررسی است</h1>
+
+        <p class="pb-result__note">
+          اگر مبلغی کسر شده باشد، پس از بررسی توسط پشتیبانی تعیین وضعیت می‌شود.
+        </p>
+      </section>
+
+      @if (signedIn()) {
+        <app-button [block]="true" (pressed)="goToBookings()">نوبت‌های من</app-button>
+      } @else {
+        <app-button [block]="true" (pressed)="goHome()">بازگشت به صفحهٔ اصلی</app-button>
+      }
+    }
+
+    @case ('failed') {
+      <section class="pb-result__panel pb-result__panel--danger" aria-labelledby="pb-result-title">
+        <span class="pb-result__icon">
+          <app-icon name="close" [size]="28" />
+        </span>
+
+        <h1 class="pb-result__title" id="pb-result-title">پرداخت انجام نشد</h1>
+
+        <p class="pb-result__note">
+          مبلغی از حساب شما کسر نشده است. می‌توانید نوبت دیگری انتخاب کنید.
+        </p>
+
+        @if (result(); as payment) {
+          <p class="pb-result__reference" dir="ltr">{{ payment.publicReference }}</p>
+        }
+      </section>
+
+      @if (signedIn()) {
+        <app-button [block]="true" (pressed)="goToBookings()">بازگشت به نوبت‌ها</app-button>
+      } @else {
+        <app-button [block]="true" (pressed)="goHome()">بازگشت به صفحهٔ اصلی</app-button>
+      }
+    }
+
+    @case ('expired') {
+      <section class="pb-result__panel" aria-labelledby="pb-result-title">
+        <span class="pb-result__icon">
+          <app-icon name="clock" [size]="28" />
+        </span>
+
+        <h1 class="pb-result__title" id="pb-result-title">مهلت پرداخت به پایان رسید</h1>
+
+        <p class="pb-result__note">این نوبت منقضی شده است.</p>
+      </section>
+
+      @if (signedIn()) {
+        <app-button [block]="true" (pressed)="goToBookings()">نوبت‌های من</app-button>
+      } @else {
+        <app-button [block]="true" (pressed)="goHome()">بازگشت به صفحهٔ اصلی</app-button>
+      }
+    }
+
+    @case ('cancelled') {
+      <section class="pb-result__panel" aria-labelledby="pb-result-title">
+        <span class="pb-result__icon">
+          <app-icon name="close" [size]="28" />
+        </span>
+
+        <h1 class="pb-result__title" id="pb-result-title">این نوبت لغو شده است</h1>
+
+        <p class="pb-result__note">برای این نوبت پرداختی ثبت نشده است.</p>
+      </section>
+
+      @if (signedIn()) {
+        <app-button [block]="true" (pressed)="goToBookings()">نوبت‌ها</app-button>
+      } @else {
+        <app-button [block]="true" (pressed)="goHome()">بازگشت به صفحهٔ اصلی</app-button>
+      }
+    }
+
+    @default {
+      <section class="pb-result__panel pb-result__panel--info" aria-labelledby="pb-result-title">
+        <span class="pb-result__icon">
+          <app-icon name="info" [size]="28" />
+        </span>
+
+        <h1 class="pb-result__title" id="pb-result-title">وضعیت پرداخت مشخص نیست</h1>
+
+        <p class="pb-result__note">
+          اگر مبلغی از حساب شما کسر شده باشد، پس از بررسی مشخص می‌شود.
+        </p>
+      </section>
+
+      @if (signedIn()) {
+        <app-button [block]="true" (pressed)="goToBookings()">نوبت‌های من</app-button>
+      } @else {
+        <app-button [block]="true" (pressed)="goHome()">بازگشت به صفحهٔ اصلی</app-button>
+      }
+    }
+  }
+
+  @if (callbackHint()) {
+    <p class="pb-result__hint">نتیجهٔ این پرداخت از درگاه دریافت نشد.</p>
+  }
+
+  @if (state() === 'paid' || state() === 'failed') {
+    <app-badge tone="neutral">پرداخت آنلاین هزینهٔ رزرو پلتفرم</app-badge>
+  }
+</div>

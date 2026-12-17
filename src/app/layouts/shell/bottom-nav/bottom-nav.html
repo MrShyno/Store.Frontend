@@ -7,9 +7,16 @@
         routerLinkActive="app-bottom-nav__item--active"
         #active="routerLinkActive"
         [attr.aria-current]="active.isActive ? 'page' : null"
+        [attr.aria-label]="navAriaLabel(item)"
       >
         <span class="app-bottom-nav__icon">
           <app-icon [name]="item.icon" [size]="22" />
+
+          @if (badgeValue(item) > 0) {
+            <span class="app-bottom-nav__badge" aria-hidden="true">
+              {{ badgeText(item) }}
+            </span>
+          }
         </span>
         <span class="app-bottom-nav__label">{{ item.label }}</span>
       </a>

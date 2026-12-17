@@ -1,0 +1,145 @@
+<div class="cb-list">
+  <div class="cb-list__head">
+    <h1 class="cb-list__title">نوبت‌های من</h1>
+    <app-button variant="ghost" size="sm" (pressed)="openFilters()">
+      فیلترها
+    </app-button>
+  </div>
+
+  <app-segmented
+    [options]="segments"
+    [value]="segment()"
+    mode="radio"
+    label="بازهٔ نوبت‌ها"
+    (valueChange)="selectSegment($event)"
+  />
+
+  @if (hasActiveFilters()) {
+    <div class="cb-chips" aria-label="فیلترهای فعال">
+      @if (status()) {
+        <app-chip
+          variant="input"
+          [label]="statusLabelOfActive()"
+          [removable]="true"
+          (removed)="removeStatusFilter()"
+        />
+      }
+
+      @if (paymentStatus()) {
+        <app-chip
+          variant="input"
+          [label]="paymentLabelOfActive()"
+          [removable]="true"
+          (removed)="removePaymentFilter()"
+        />
+      }
+    </div>
+  }
+
+  @if (state() === 'loading') {
+    <app-skeleton variant="card" />
+    <app-skeleton variant="card" />
+    <app-skeleton variant="row" [rows]="3" />
+  } @else if (state() === 'forbidden') {
+    <app-forbidden-state
+      message="دسترسی به نوبت‌های شما برای این حساب مجاز نیست."
+      actionLabel="بازگشت به صفحهٔ اصلی"
+      (action)="goHome()"
+    />
+  } @else if (state() === 'error') {
+    <app-error-state variant="page" [description]="error()!" (retry)="load()" />
+  } @else if (state() === 'empty') {
+    <app-empty-state
+      variant="first-use"
+      icon="calendar"
+      title="هنوز نوبتی ندارید."
+      description="با انتخاب یک ارائه‌دهنده و زمان مناسب، اولین نوبت خود را ثبت کنید."
+    />
+  } @else if (state() === 'no-results') {
+    <app-empty-state
+      variant="no-results"
+      title="نتیجه‌ای پیدا نشد."
+      description="با این فیلترها نوبتی وجود ندارد. فیلترها را حذف کنید."
+      [actionLabel]="hasActiveFilters() ? 'حذف فیلترها' : null"
+      (action)="clearFilters()"
+    />
+  } @else {
+    <ul class="cb-items">
+      @for (booking of bookings(); track booking.bookingId) {
+        <li>
+          <a
+            class="cb-item"
+            [routerLink]="['/customer/bookings', booking.bookingId]"
+            (click)="remember(booking)"
+          >
+            <app-card>
+              <div class="cb-item__body">
+                <div class="cb-item__top">
+                  <span class="cb-item__service">{{ booking.serviceName }}</span>
+                  <app-badge [tone]="statusTone(booking)">{{ statusLabel(booking) }}</app-badge>
+                </div>
+
+                <p class="cb-item__provider">{{ booking.providerName }}</p>
+
+                <p class="cb-item__when">
+                  {{ dateLabel(booking) }}
+                  <span class="cb-item__time">{{ timeRange(booking) }}</span>
+                </p>
+
+                <p class="cb-item__zone">به وقت ارائه‌دهنده</p>
+
+                <div class="cb-item__meta">
+                  <span>{{ duration(booking) }}</span>
+
+                  @if (paymentLabel(booking); as label) {
+                    <app-badge [tone]="paymentTone(booking)">{{ label }}</app-badge>
+                  }
+                </div>
+
+                <div class="cb-item__fee">
+                  <span class="cb-item__fee-label">هزینهٔ رزرو پلتفرم</span>
+                  <app-amount
+                    [amount]="booking.platformFeeAmount"
+                    [currency]="booking.platformFeeCurrency"
+                  />
+                </div>
+              </div>
+            </app-card>
+          </a>
+        </li>
+      }
+    </ul>
+
+    @if (hasMore()) {
+      <app-button
+        variant="secondary"
+        [block]="true"
+        [loading]="loadingMore()"
+        (pressed)="loadMore()"
+      >
+        بارگذاری بیشتر
+      </app-button>
+    } @else {
+      <p class="cb-list__end">همهٔ نوبت‌ها نمایش داده شد.</p>
+    }
+  }
+
+  <app-sheet [open]="sheetOpen()" title="فیلتر نوبت‌ها" (dismissed)="sheetOpen.set(false)">
+    <div class="cb-filters">
+      <app-select label="وضعیت نوبت" [control]="statusControl" [options]="statusOptions" />
+      <app-select
+        label="وضعیت پرداخت"
+        [control]="paymentControl"
+        [options]="paymentOptions"
+      />
+      <app-select label="ترتیب نمایش" [control]="sortControl" [options]="sortOptions" />
+    </div>
+
+    <div sheetActions class="cb-filters__actions">
+      <app-button variant="ghost" [block]="true" (pressed)="clearFilters()">
+        حذف فیلترها
+      </app-button>
+      <app-button [block]="true" (pressed)="applyFilters()">اعمال فیلترها</app-button>
+    </div>
+  </app-sheet>
+</div>

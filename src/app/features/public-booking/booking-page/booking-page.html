@@ -1,0 +1,125 @@
+<div class="pb-booking">
+  @if (phase() === 'loading') {
+    <app-skeleton variant="card" />
+    <app-skeleton variant="row" [rows]="4" />
+  } @else if (phase() === 'invalid') {
+    <app-empty-state
+      variant="no-results"
+      icon="lock"
+      title="این صفحه در دسترس نیست."
+      description="خدمت یا ارائه‌دهنده پیدا نشد. از صفحهٔ ارائه‌دهنده دوباره شروع کنید."
+      actionLabel="بازگشت به صفحهٔ ارائه‌دهنده"
+      (action)="goToProvider()"
+    />
+  } @else if (phase() === 'error') {
+    <app-error-state variant="page" [description]="error()!" (retry)="load()" />
+  } @else {
+    <app-button
+      class="pb-booking__back"
+      variant="ghost"
+      iconStart="chevron-start"
+      (pressed)="goToProvider()"
+    >
+      بازگشت
+    </app-button>
+
+    @if (slotGone()) {
+      <div class="pb-banner pb-banner--warning" role="status">
+        <app-icon name="alert" [size]="20" />
+
+        <div class="pb-banner__text">
+          <p class="pb-banner__title">این نوبت دیگر در دسترس نیست.</p>
+          <p class="pb-banner__body">زمان دیگری انتخاب کنید. خدمت و تاریخ شما حفظ شده است.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="pb-banner pb-banner--info" role="status">
+        <app-icon name="info" [size]="20" />
+
+        <div class="pb-banner__text">
+          <p class="pb-banner__title">انتخاب قبلی شما بازیابی شد.</p>
+          <p class="pb-banner__body">اطلاعات نوبت را بررسی کنید و تأیید بزنید.</p>
+        </div>
+      </div>
+    }
+
+    @if (service(); as selected) {
+      <section class="pb-summary" aria-labelledby="pb-summary-title">
+        <h1 class="pb-summary__title" id="pb-summary-title">تأیید نوبت</h1>
+
+        <app-card>
+          <dl class="pb-rows">
+            <div class="pb-row">
+              <dt>ارائه‌دهنده</dt>
+              <dd>{{ provider()?.providerName }}</dd>
+            </div>
+
+            <div class="pb-row">
+              <dt>خدمت</dt>
+              <dd>{{ selected.name }}</dd>
+            </div>
+
+            <div class="pb-row">
+              <dt>مدت</dt>
+              <dd>{{ duration(selected) }}</dd>
+            </div>
+
+            <div class="pb-row">
+              <dt>تاریخ</dt>
+              <dd>{{ dateLabel() }}</dd>
+            </div>
+
+            @if (!slotGone()) {
+              <div class="pb-row">
+                <dt>زمان</dt>
+                <dd>
+                  {{ timeLabel() }}
+                  <span class="pb-row__note">به وقت ارائه‌دهنده</span>
+                </dd>
+              </div>
+            }
+
+            <div class="pb-row">
+              <dt>محدودهٔ قیمت اعلام‌شده</dt>
+              <dd class="pb-row__price">
+                <app-amount [amount]="selected.minPrice" [currency]="selected.currency" />
+
+                @if (hasRange(selected)) {
+                  <span class="pb-row__note">تا</span>
+                  <app-amount [amount]="selected.maxPrice" [currency]="selected.currency" />
+                }
+              </dd>
+            </div>
+          </dl>
+        </app-card>
+
+        <p class="pb-note">
+          مبلغ خدمت را پس از انجام کار، مستقیم به ارائه‌دهنده بپردازید. پرداخت آنلاین فقط
+          هزینهٔ رزرو پلتفرم است.
+        </p>
+      </section>
+
+      @if (submitError(); as message) {
+        <p class="pb-submit-error" role="alert">{{ message }}</p>
+      }
+
+      <div class="pb-cta">
+        @if (slotGone()) {
+          <app-button [block]="true" (pressed)="goToTime()">انتخاب زمان دیگر</app-button>
+        } @else if (!signedIn()) {
+          <p class="pb-cta__hint">برای ثبت نوبت باید وارد حساب خود شوید.</p>
+
+          <app-button [block]="true" (pressed)="goToLogin()">ورود و ادامهٔ رزرو</app-button>
+
+          <app-button [block]="true" variant="ghost" (pressed)="goToRegister()">
+            حساب ندارید؟ ساخت حساب
+          </app-button>
+        } @else {
+          <app-button [block]="true" [loading]="submitting()" (pressed)="submit()">
+            {{ submitting() ? 'در حال انتقال به درگاه پرداخت…' : 'تأیید و پرداخت' }}
+          </app-button>
+        }
+      </div>
+    }
+  }
+</div>

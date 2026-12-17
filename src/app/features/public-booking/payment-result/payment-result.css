@@ -1,0 +1,105 @@
+/* app-payment-result-page — Slice 7.2, design system §11.
+   The shell owns the canvas, app bar and inline padding. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .pb-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-3);
+  }
+
+  .pb-result__panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--app-space-3);
+    padding: var(--app-space-6) var(--app-space-4);
+    border-radius: var(--app-radius-lg);
+    background-color: var(--app-color-surface);
+    box-shadow: var(--app-elevation-1);
+    text-align: center;
+  }
+
+  .pb-result__panel--success {
+    background-color: var(--app-color-success-soft);
+    color: var(--app-color-success-ink);
+  }
+
+  .pb-result__panel--info {
+    background-color: var(--app-color-info-soft);
+    color: var(--app-color-info-ink);
+  }
+
+  .pb-result__panel--warning {
+    background-color: var(--app-color-warning-soft);
+    color: var(--app-color-warning-ink);
+  }
+
+  .pb-result__panel--danger {
+    background-color: var(--app-color-danger-soft);
+    color: var(--app-color-danger-ink);
+  }
+
+  .pb-result__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: 50%;
+    background-color: var(--app-color-surface);
+  }
+
+  .pb-result__title {
+    margin: 0;
+    font-size: var(--app-font-size-headline);
+    font-weight: var(--app-font-weight-bold);
+    line-height: var(--app-line-height-headline);
+    overflow-wrap: anywhere;
+  }
+
+  .pb-result__amount {
+    margin: 0;
+    font-weight: var(--app-font-weight-bold);
+  }
+
+  .pb-result__meta {
+    margin: 0;
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    opacity: 0.85;
+  }
+
+  .pb-result__note {
+    max-inline-size: 32ch;
+    margin: 0;
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  /* Opaque reference: Latin, selectable, small and muted. */
+  .pb-result__reference {
+    margin: 0;
+    padding: var(--app-space-1) var(--app-space-2);
+    border-radius: var(--app-radius-control);
+    background-color: var(--app-color-fill-soft);
+    color: var(--app-color-text-muted);
+    font-family: var(--app-font-family-latin, monospace);
+    font-size: var(--app-font-size-caption);
+    line-height: var(--app-line-height-caption);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  .pb-result__hint {
+    margin: 0;
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    text-align: center;
+  }
+}

@@ -53,6 +53,7 @@
   }
 
   .app-bottom-nav__icon {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -66,6 +67,22 @@
 
   .app-bottom-nav__item:active .app-bottom-nav__icon {
     background-color: var(--app-color-fill-soft);
+  }
+
+  .app-bottom-nav__badge {
+    position: absolute;
+    inset-block-start: -2px;
+    inset-inline-end: 2px;
+    min-inline-size: 16px;
+    padding-inline: 3px;
+    border-radius: var(--app-radius-pill);
+    background: var(--app-color-danger);
+    color: var(--app-color-text-inverse);
+    font-size: 10px;
+    font-weight: var(--app-font-weight-medium);
+    line-height: 16px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   .app-bottom-nav__label {

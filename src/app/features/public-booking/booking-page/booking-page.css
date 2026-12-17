@@ -1,0 +1,159 @@
+/* app-booking-page — Slice 7.2, design system §6/§13.
+   The shell owns the canvas, app bar and inline padding. */
+
+@layer app.components {
+  :host {
+    display: block;
+  }
+
+  .pb-booking {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+  }
+
+  .pb-booking__back {
+    align-self: flex-start;
+    margin-inline-start: calc(var(--app-space-2) * -1);
+  }
+
+  .pb-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--app-space-3);
+    padding: var(--app-space-4);
+    border-radius: var(--app-radius-lg);
+  }
+
+  .pb-banner--info {
+    background-color: var(--app-color-info-soft);
+    color: var(--app-color-info-ink);
+  }
+
+  .pb-banner--warning {
+    background-color: var(--app-color-warning-soft);
+    color: var(--app-color-warning-ink);
+  }
+
+  .pb-banner__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .pb-banner__title {
+    margin: 0;
+    font-size: var(--app-font-size-body);
+    font-weight: var(--app-font-weight-bold);
+    line-height: var(--app-line-height-title);
+  }
+
+  .pb-banner__body {
+    margin: 0;
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .pb-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-3);
+  }
+
+  .pb-summary__title {
+    margin: 0;
+    font-size: var(--app-font-size-headline);
+    font-weight: var(--app-font-weight-bold);
+    line-height: var(--app-line-height-headline);
+  }
+
+  .pb-rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: var(--app-space-1) var(--app-space-4);
+  }
+
+  .pb-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--app-space-3);
+    padding-block: var(--app-space-3);
+  }
+
+  .pb-row + .pb-row {
+    border-block-start: 1px solid var(--app-color-border);
+  }
+
+  .pb-row dt {
+    flex: 0 0 auto;
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .pb-row dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--app-space-1);
+    margin: 0;
+    min-inline-size: 0;
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-line-height-body);
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .pb-row__note {
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-caption);
+    line-height: var(--app-line-height-caption);
+  }
+
+  .pb-row__price {
+    font-weight: var(--app-font-weight-medium);
+  }
+
+  .pb-note {
+    margin: 0;
+    padding-inline: var(--app-space-1);
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .pb-submit-error {
+    margin: 0;
+    padding: var(--app-space-3) var(--app-space-4);
+    border-radius: var(--app-radius-control);
+    background-color: var(--app-color-danger-soft);
+    color: var(--app-color-danger-ink);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+  }
+
+  .pb-cta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-2);
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--app-z-sticky);
+    padding-block: var(--app-space-3);
+    /* Opaque, so the note behind it never shows through the action area. */
+    background-color: var(--app-color-bg);
+    box-shadow: 0 -12px 16px -12px rgba(0, 0, 0, 0.08);
+  }
+
+  .pb-cta__hint {
+    margin: 0;
+    color: var(--app-color-text-muted);
+    font-size: var(--app-font-size-sm);
+    line-height: var(--app-line-height-sm);
+    text-align: center;
+  }
+}

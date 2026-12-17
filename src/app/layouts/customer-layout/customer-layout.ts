@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { PERMISSIONS } from '../../core/permissions/permission-names';
+import { NotificationsUnreadService } from '../../features/customer/notifications/notifications-unread.service';
 import { IconButton } from '../../shared/ui/icon-button/icon-button';
 import { AccountSheet } from '../shell/account-sheet/account-sheet';
 import { BottomNavItem } from '../shell/bottom-nav/bottom-nav';
@@ -22,12 +30,22 @@ import { ShellFrame } from '../shell/shell-frame/shell-frame';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CustomerLayout {
+  private readonly unread = inject(NotificationsUnreadService);
+
   protected readonly accountOpen = signal(false);
 
-  protected readonly navItems: readonly BottomNavItem[] = [
+  private readonly unreadCount = this.unread.unreadCount;
+
+  protected readonly navItems = computed<readonly BottomNavItem[]>(() => [
     { label: 'نوبت‌ها', icon: 'calendar', route: '/customer/bookings' },
-    { label: 'اعلان‌ها', icon: 'bell', route: '/customer/notifications' },
+    {
+      label: 'اعلان‌ها',
+      icon: 'bell',
+      route: '/customer/notifications',
+      permission: PERMISSIONS.notificationsGetMyNotifications,
+      badge: this.unreadCount
+    },
     { label: 'پیام‌ها', icon: 'message', route: '/customer/messages' },
     { label: 'حساب', icon: 'user', route: '/customer/account' }
-  ];
+  ]);
 }

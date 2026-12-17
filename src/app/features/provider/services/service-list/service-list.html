@@ -1,0 +1,148 @@
+<div class="pr-services">
+  <header class="pr-services__head">
+    <h1 class="pr-services__title">سرویس‌های من</h1>
+
+    @if (canCreate()) {
+      <app-button size="sm" (pressed)="goCreate()">سرویس جدید</app-button>
+    }
+  </header>
+
+  <app-text-field
+    [control]="searchControl"
+    label="جست‌وجوی سرویس"
+    iconStart="search"
+    placeholder="نام سرویس"
+    enterKeyHint="search"
+  />
+
+  <div class="pr-services__toolbar">
+    <app-button variant="secondary" size="sm" (pressed)="openFilters()">فیلترها و ترتیب</app-button>
+
+    <div class="pr-services__chips">
+      @for (chip of chips(); track chip.key) {
+        <app-chip
+          variant="input"
+          [label]="chip.label"
+          [removable]="true"
+          (removed)="removeChip(chip.key)"
+        />
+      }
+    </div>
+  </div>
+
+  @if (forbidden()) {
+    <app-forbidden-state (action)="goHome()" />
+  } @else if (error(); as message) {
+    <app-error-state [description]="message" (retry)="load()" />
+  } @else if (loading()) {
+    <app-skeleton variant="row" [rows]="5" />
+  } @else if (isEmpty()) {
+    @if (hasFilters()) {
+      <app-empty-state
+        variant="no-results"
+        title="سرویسی با این مشخصات پیدا نشد."
+        description="عبارت جست‌وجو یا فیلترها را تغییر دهید."
+        actionLabel="پاک کردن فیلترها"
+        (action)="clearFilters()"
+      />
+    } @else {
+      <app-empty-state
+        variant="first-use"
+        title="هنوز سرویسی نساخته‌اید."
+        description="نخستین سرویس خود را با نام، مدت و محدودهٔ قیمت بسازید."
+        [actionLabel]="canCreate() ? 'ساخت سرویس' : null"
+        (action)="goCreate()"
+      />
+    }
+  } @else {
+    <ul class="pr-services__items">
+      @for (service of services(); track service.id) {
+        <li>
+          <app-card>
+            <button class="pr-service" type="button" (click)="openActions(service)">
+              <span class="pr-service__top">
+                <span class="pr-service__name">{{ service.name }}</span>
+
+                <app-badge [tone]="service.isActive ? 'success' : 'neutral'">
+                  {{ service.isActive ? 'فعال' : 'غیرفعال' }}
+                </app-badge>
+              </span>
+
+              <span class="pr-service__meta">{{ duration(service) }}</span>
+
+              <span class="pr-service__price">
+                <app-amount [amount]="service.minPrice" [currency]="service.currency" />
+
+                @if (range(service); as separator) {
+                  <span class="pr-service__note">{{ separator }}</span>
+                  <app-amount [amount]="service.maxPrice" [currency]="service.currency" />
+                }
+              </span>
+            </button>
+          </app-card>
+        </li>
+      }
+    </ul>
+
+    @if (canLoadMore()) {
+      <app-button
+        variant="secondary"
+        [block]="true"
+        [loading]="loadingMore()"
+        (pressed)="loadMore()"
+      >
+        بارگذاری بیشتر
+      </app-button>
+    } @else if (allLoaded()) {
+      <p class="pr-services__end">همهٔ سرویس‌ها نمایش داده شد.</p>
+    }
+  }
+</div>
+
+<app-sheet [open]="actionsOpen()" [title]="selected()?.name ?? 'سرویس'" (dismissed)="closeActions()">
+  <div class="pr-services__actions">
+    @if (canUpdate()) {
+      <app-button variant="secondary" [block]="true" (pressed)="edit()">ویرایش سرویس</app-button>
+    }
+
+    @if (canToggle() && selected()?.isActive === false) {
+      <app-button [block]="true" [loading]="actionRunning()" (pressed)="activate()">
+        فعال‌سازی سرویس
+      </app-button>
+    }
+
+    @if (canToggle() && selected()?.isActive === true) {
+      <app-button
+        variant="danger"
+        [block]="true"
+        [loading]="actionRunning()"
+        (pressed)="startDeactivate()"
+      >
+        غیرفعال‌سازی سرویس
+      </app-button>
+    }
+  </div>
+</app-sheet>
+
+<app-sheet [(open)]="filtersOpen" title="فیلترها و ترتیب">
+  <div class="pr-services__filters">
+    <app-select label="وضعیت" [control]="statusControl" [options]="statusOptions" />
+    <app-select label="ترتیب نمایش" [control]="sortControl" [options]="sortOptions" />
+  </div>
+
+  <div sheetActions class="pr-services__sheet-actions">
+    <app-button variant="ghost" [block]="true" (pressed)="clearFilters()">
+      پاک کردن فیلترها
+    </app-button>
+    <app-button [block]="true" (pressed)="applyFilters()">اعمال</app-button>
+  </div>
+</app-sheet>
+
+<app-dialog
+  [(open)]="confirmDeactivateOpen"
+  variant="destructive"
+  title="غیرفعال‌سازی سرویس"
+  message="این سرویس از صفحهٔ عمومی و از فهرست انتخاب خریدار خارج می‌شود. نوبت‌های ثبت‌شده اطلاعات خود را حفظ می‌کنند و تغییری نمی‌کنند."
+  confirmLabel="غیرفعال‌سازی"
+  (confirmed)="confirmDeactivate()"
+/>

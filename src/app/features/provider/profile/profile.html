@@ -1,0 +1,136 @@
+@if (state() === 'loading') {
+  <app-skeleton variant="card" />
+  <app-skeleton variant="row" [rows]="4" />
+} @else if (state() === 'forbidden') {
+  <app-forbidden-state
+    message="دسترسی به پروفایل ارائه‌دهنده برای این حساب مجاز نیست."
+    actionLabel="بازگشت به نوبت‌ها"
+    (action)="goToCustomer()"
+  />
+} @else if (state() === 'error') {
+  <app-error-state variant="page" [description]="loadError()!" (retry)="load()" />
+} @else if (profile(); as item) {
+  <div class="pr-profile">
+    @if (!isActive()) {
+      <div class="pr-banner pr-banner--warning" role="status">
+        <div class="pr-banner__text">
+          <p class="pr-banner__title">صفحهٔ عمومی شما هنوز فعال نیست.</p>
+          <p class="pr-banner__body">
+            تا زمانی که پروفایل را فعال نکنید، خریداران نمی‌توانند صفحه یا سرویس‌های شما را
+            ببینند.
+          </p>
+        </div>
+
+        <app-button [block]="true" [loading]="activating()" (pressed)="activate()">
+          فعال‌سازی پروفایل
+        </app-button>
+      </div>
+    } @else {
+      <div class="pr-banner pr-banner--success" role="status">
+        <div class="pr-banner__text">
+          <p class="pr-banner__title">پروفایل شما فعال است.</p>
+          <p class="pr-banner__body">صفحهٔ عمومی شما در دسترس خریداران است.</p>
+        </div>
+
+        <app-button
+          variant="secondary"
+          [block]="true"
+          [loading]="deactivating()"
+          (pressed)="openDeactivate()"
+        >
+          غیرفعال‌سازی پروفایل
+        </app-button>
+      </div>
+    }
+
+    <app-card>
+      <div class="pr-card">
+        <h2 class="pr-card__title">نشانی عمومی</h2>
+
+        <p class="pr-card__link" dir="ltr">{{ fullLink() }}</p>
+
+        <p class="pr-card__hint">
+          این نشانی را با خریداران به اشتراک بگذارید. تغییر آن، لینک‌های قبلی را از کار
+          می‌اندازد.
+        </p>
+
+        <div class="pr-card__actions">
+          <app-button variant="secondary" [block]="true" iconStart="layers" (pressed)="copyLink()">
+            {{ copied() ? 'کپی شد' : 'کپی نشانی' }}
+          </app-button>
+
+          <a class="pr-card__preview" [href]="publicPath()" target="_blank" rel="noopener">
+            <app-button variant="ghost" [block]="true">پیش‌نمایش صفحهٔ عمومی</app-button>
+          </a>
+        </div>
+
+        <app-button variant="ghost" [block]="true" (pressed)="openSlug()">
+          تغییر نشانی عمومی
+        </app-button>
+      </div>
+    </app-card>
+
+    @if (saveError(); as message) {
+      <p class="pr-error" role="alert">{{ message }}</p>
+    }
+
+    <app-card>
+      <div class="pr-card">
+        <h2 class="pr-card__title">پروفایل و قواعد رزرو</h2>
+
+        <app-text-field
+          label="شناسهٔ منطقهٔ زمانی"
+          kind="text"
+          dir="ltr"
+          [control]="timeZoneId"
+          hint="مثال: Asia/Tehran — زمان‌های نوبت به وقت همین منطقه نمایش داده می‌شوند."
+        />
+
+        @for (input of policyInputs; track input.key) {
+          <app-text-field [label]="input.label" kind="numeric" [control]="input.control" />
+        }
+
+        <app-toggle
+          label="تأیید نوبت توسط ارائه‌دهنده"
+          [checked]="requiresConfirmation()"
+          (checkedChange)="requiresConfirmation.set($event)"
+        />
+
+        <app-button [block]="true" [loading]="saving()" (pressed)="save()">
+          ذخیرهٔ تغییرات
+        </app-button>
+      </div>
+    </app-card>
+  </div>
+
+  <app-sheet [open]="slugOpen()" title="تغییر نشانی عمومی" (dismissed)="slugOpen.set(false)">
+    <div class="pr-card">
+      <app-text-field
+        label="نشانی عمومی جدید"
+        kind="text"
+        dir="ltr"
+        [control]="slug"
+        [required]="true"
+        [error]="slugError()"
+        hint="فقط حروف کوچک انگلیسی، عدد و خط تیره"
+        [maxlength]="100"
+      />
+    </div>
+
+    <div sheetActions class="pr-sheet-actions">
+      <app-button variant="ghost" [block]="true" (pressed)="slugOpen.set(false)">انصراف</app-button>
+      <app-button [block]="true" [loading]="slugSaving()" (pressed)="saveSlug()">
+        ذخیرهٔ نشانی
+      </app-button>
+    </div>
+  </app-sheet>
+
+  <app-dialog
+    [(open)]="deactivateOpen"
+    variant="destructive"
+    title="غیرفعال‌سازی پروفایل"
+    message="صفحهٔ عمومی شما از دسترس خریداران خارج می‌شود. نوبت‌های موجود تغییری نمی‌کنند و هر زمان می‌توانید پروفایل را دوباره فعال کنید."
+    confirmLabel="غیرفعال‌سازی"
+    (confirmed)="confirmDeactivate()"
+  />
+}
