@@ -1,0 +1,40 @@
+<div
+  class="device"
+  role="img"
+  [attr.aria-label]="'نمونه‌ای از صفحهٔ نوبت‌دهی ' + appName"
+>
+  <span class="device__island" aria-hidden="true"></span>
+
+  <div class="device__screen">
+    <div class="device__bar">
+      <span class="device__brand">{{ appName }}</span>
+      <span class="device__meta">ارائه‌دهندهٔ نمونه</span>
+    </div>
+
+    <div class="device__card device__provider">
+      <span class="device__avatar" aria-hidden="true">آ</span>
+      <span class="device__provider-text">
+        <strong>آرایشگاه نمونه</strong>
+        <span>رزرو آنلاین نوبت</span>
+      </span>
+    </div>
+
+    <div class="device__card device__service">
+      <strong>{{ serviceName }}</strong>
+      <span>{{ serviceMeta }}</span>
+    </div>
+
+    <p class="device__label">روز و ساعت</p>
+
+    <div class="device__chips">
+      <span class="device__chip device__chip--date">{{ dateLabel }}</span>
+      @for (slot of times; track slot.value) {
+        <span class="device__chip" [class.device__chip--time]="slot.value === selectedTime">
+          {{ slot.label }}
+        </span>
+      }
+    </div>
+
+    <span class="device__cta">ادامه</span>
+  </div>
+</div>

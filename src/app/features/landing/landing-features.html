@@ -1,0 +1,35 @@
+<section id="features" class="features" aria-labelledby="landing-features-title">
+  <div class="landing-container">
+    <div class="features__intro landing-reveal">
+      <h2 id="landing-features-title" class="features__title">از ثبت‌نام تا اولین نوبت، سه قدم</h2>
+    </div>
+
+    <ol class="features__steps">
+      @for (step of steps; track step.number) {
+        <li class="features__step landing-reveal">
+          <span class="features__step-title">
+            <span class="features__step-num">{{ step.number }}.</span>
+            {{ step.title }}
+          </span>
+          <p class="features__step-text">{{ step.text }}</p>
+        </li>
+      }
+    </ol>
+
+    <div class="features__capabilities landing-reveal">
+      <h2 class="features__subtitle">امکاناتی که کار روزانه‌ت رو راحت می‌کنه</h2>
+
+      <ul class="features__list">
+        @for (feature of features; track feature.title) {
+          <li class="features__item">
+            <span class="features__icon" aria-hidden="true">
+              <app-icon [name]="feature.icon" [size]="20" />
+            </span>
+            <h3 class="features__item-title">{{ feature.title }}</h3>
+            <p class="features__item-text">{{ feature.text }}</p>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>

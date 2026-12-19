@@ -9,6 +9,7 @@ describe('sanitizeReturnUrl (§25.4b)', () => {
   it('keeps internal allowlisted paths', () => {
     expect(sanitizeReturnUrl('/customer/bookings')).toBe('/customer/bookings');
     expect(sanitizeReturnUrl('/provider/bookings?page=2')).toBe('/provider/bookings?page=2');
+    expect(sanitizeReturnUrl('/provider/onboarding')).toBe('/provider/onboarding');
     expect(sanitizeReturnUrl('/dashboard/users/list')).toBe('/dashboard/users/list');
     expect(sanitizeReturnUrl('/p/sara/book')).toBe('/p/sara/book');
     expect(sanitizeReturnUrl('/customer')).toBe('/customer');

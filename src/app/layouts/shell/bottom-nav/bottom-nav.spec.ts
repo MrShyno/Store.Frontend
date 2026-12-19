@@ -16,7 +16,7 @@ describe('BottomNav', () => {
     { label: 'نوبت‌ها', icon: 'calendar', route: '/customer/bookings' },
     { label: 'اعلان‌ها', icon: 'bell', route: '/customer/notifications' },
     { label: 'پیام‌ها', icon: 'message', route: '/customer/messages' },
-    { label: 'حساب', icon: 'user', route: '/customer/account' }
+    { label: 'برنامه', icon: 'clock', route: '/provider/schedule' }
   ];
 
   beforeEach(() => {
@@ -30,7 +30,7 @@ describe('BottomNav', () => {
           { path: 'customer/bookings', component: BlankPage },
           { path: 'customer/notifications', component: BlankPage },
           { path: 'customer/messages', component: BlankPage },
-          { path: 'customer/account', component: BlankPage },
+          { path: 'provider/schedule', component: BlankPage },
           { path: 'sessions', component: BlankPage }
         ]),
         { provide: AuthenticateService, useValue: auth }
@@ -74,7 +74,7 @@ describe('BottomNav', () => {
       fixture.nativeElement.querySelectorAll('.app-bottom-nav__label')
     ).map((label) => (label as HTMLElement).textContent?.trim());
 
-    expect(labels).toEqual(['نوبت‌ها', 'اعلان‌ها', 'پیام‌ها', 'حساب']);
+    expect(labels).toEqual(['نوبت‌ها', 'اعلان‌ها', 'پیام‌ها', 'برنامه']);
     expect(fixture.nativeElement.querySelector('nav')).not.toBeNull();
   });
 

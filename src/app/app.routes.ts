@@ -135,6 +135,13 @@ export const routes: Routes = [
   // swaps this module in a production build for one that returns no routes,
   // so the gallery is neither routable nor bundled there (plan §31.3 step 12).
   ...designSystemRoutes(),
-  { path: '', redirectTo: '/dashboard/index', pathMatch: 'full' },
+  // Public landing (Slice 8.1, ADR-20): lazy-loaded and outside every app
+  // shell, so its CSS/TS never inflates the initial bundle. No route `title`:
+  // AppTitleStrategy sets exactly «کاربن» from APP_IDENTITY.
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/landing/landing').then(m => m.LandingPage)
+  },
   { path: '**', component: NotFound }
 ];

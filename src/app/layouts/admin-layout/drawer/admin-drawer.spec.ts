@@ -148,6 +148,27 @@ describe('AdminDrawer', () => {
     expect(active?.getAttribute('aria-current')).toBe('page');
   });
 
+  it('lets an admin jump to the customer area from the footer', async () => {
+    const fixture = await setup();
+    const navigate = vi
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true);
+
+    fixture.componentInstance.open.set(true);
+    fixture.detectChanges();
+
+    const row = Array.from(
+      document.querySelectorAll<HTMLElement>('.app-list-item__row')
+    ).find((candidate) => candidate.textContent?.includes('رفتن به بخش خریدار'))!;
+
+    row.click();
+    fixture.detectChanges();
+
+    expect(navigate).toHaveBeenCalledWith('/customer/bookings');
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(document.querySelector('#admin-drawer')).toBeNull();
+  });
+
   it('emits logout and closes when the footer row is used', async () => {
     const fixture = await setup();
     fixture.componentInstance.open.set(true);

@@ -9,7 +9,7 @@ import { RouterLink } from '@angular/router';
     <main class="not-found" dir="rtl">
       <h1>صفحه پیدا نشد</h1>
       <p>نشانی واردشده وجود ندارد یا جابه‌جا شده است.</p>
-      <a routerLink="/dashboard/index">بازگشت به داشبورد</a>
+      <a routerLink="/">بازگشت به صفحهٔ اصلی</a>
     </main>
   `,
   styles: [

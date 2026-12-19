@@ -594,6 +594,7 @@ Pages render **content only**, inside a single scroll container the shell owns. 
 | Bottom nav items | 3–4; 22 px icon over an 11 px label at `line-height: 1.25`; active = accent glyph in a soft accent pill + accent-ink label at weight 500, inactive = `--app-color-text-muted` |
 | Content canvas | `--app-color-bg` `#F2F2F7` on every route; inset wells stay `--app-color-surface-sunken` |
 | Mobile column | `100%` on a phone; capped at `--app-layout-max-inline-size` (480 px) and centred on anything wider, identically on `app-shell-frame`, `app-app-bar`, `app-bottom-nav` and the `app-sheet` panel |
+| Public landing exception (ADR-20) | `/` is the **only** full-width desktop+mobile screen: full-bleed section backgrounds inside a centred `max-width: 1240px` container, not wrapped in `app-shell-frame`; all app screens (`/p/**`, `/customer/**`, `/provider/**`, `/dashboard/**`, `/auth/**`) stay strictly inside the 480 px mobile column. Source: `features/landing/`, spec `agents/FRONTEND_LANDING_SPEC.md` |
 | Content inline padding | 16 px (12 px at ≤ 360 px), applied once by the shell — a page never adds its own horizontal inset |
 | Content bottom padding | nav height + safe area + 24 px (or 24 px when no nav) |
 | Sticky action bar | 64 px + safe area, `--elevation-2`, sits above the nav; the demo screen composes one with `position: sticky` inside the shell's scroll region |
@@ -620,7 +621,7 @@ Pages render **content only**, inside a single scroll container the shell owns. 
 | Area | Primary navigation | Secondary | Notes |
 |---|---|---|---|
 | Public booking | none | sticky bottom action inside the funnel | no authenticated chrome; no nav that implies a session |
-| Customer | bottom nav: نوبت‌ها · اعلان‌ها · پیام‌ها · حساب | app bar title + back; detail pages hide the nav | 4 items maximum |
+| Customer | bottom nav: نوبت‌ها · اعلان‌ها · پیام‌ها | app bar title + back + «حساب من» account sheet trigger; detail pages hide the nav | 3 tabs + app-bar account sheet trigger (§10.1) |
 | Provider | bottom nav: نوبت‌ها · سرویس‌ها · برنامه · پیام‌ها | app bar profile/account action | profile is an app-bar destination, not a tab |
 | Admin | app bar + drawer (§12) | bottom nav only if the destination set is ≤ 4 | same primitives, no desktop chrome |
 | Auth | none | back only (cancel returns to the public page) | one column, no nav |
@@ -1222,7 +1223,8 @@ export const APP_IDENTITY = {
 | Browser title | «کاربن» / «{page} \| کاربن» |
 | Auth login | heading «ورود به کاربن»; subtitle «برای مشاهدهٔ نوبت‌ها و مدیریت حساب وارد شوید.» |
 | Auth register | heading «ساخت حساب در کاربن» |
-| Public landing / provider page | brand in app bar: «کاربن» |
+| Public provider page | brand in app bar: «کاربن» |
+| Public landing (`/`) | full-width standalone page (ADR-20) with sticky frosted header; brand «کاربن» in the header; page title exactly «کاربن» |
 | Customer shell | app bar brand on root screens only; account sheet «حساب من در کاربن» |
 | Provider shell | same brand, no separate product name |
 | Admin shell | drawer header «کاربن»; the admin area is not a separate product |

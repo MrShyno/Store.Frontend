@@ -17,7 +17,7 @@ import { ShellFrame } from '../shell/shell-frame/shell-frame';
 /**
  * Customer area — design system §7.5, §10.1.
  *
- * Four destinations and no more, so the bottom nav is the primary navigation;
+ * Three destinations and no more, so the bottom nav is the primary navigation;
  * the account action in the app bar opens the account sheet. Screens render
  * content only; the shell owns the bar, the scroll region and the insets.
  */
@@ -50,7 +50,6 @@ export class CustomerLayout {
       icon: 'message',
       route: '/customer/messages',
       permission: PERMISSIONS.conversationsGetMyConversations
-    },
-    { label: 'حساب', icon: 'user', route: '/customer/account' }
+    }
   ]);
 }

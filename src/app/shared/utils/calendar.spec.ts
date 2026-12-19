@@ -1,5 +1,5 @@
 import { JalaliDatePipe } from '../pipes/jalali-date.pipe';
-import { formatJalali, parseDisplayDate } from './calendar';
+import { formatJalali, formatJalaliYear, parseDisplayDate } from './calendar';
 
 describe('formatJalali', () => {
   const pipe = new JalaliDatePipe();
@@ -7,6 +7,12 @@ describe('formatJalali', () => {
   it('renders a known Gregorian date as the expected Jalali date', () => {
     expect(formatJalali('2026-12-05')).toBe('۱۴ آذر ۱۴۰۵');
     expect(pipe.transform('2026-12-05')).toBe('۱۴ آذر ۱۴۰۵');
+  });
+
+  it('renders the Jalali year alone with Persian digits', () => {
+    expect(formatJalaliYear('2026-12-05')).toBe('۱۴۰۵');
+    expect(formatJalaliYear(null)).toBe('—');
+    expect(formatJalaliYear('not-a-date')).toBe('—');
   });
 
   it('renders the short form as yyyy/MM/dd Jalali', () => {

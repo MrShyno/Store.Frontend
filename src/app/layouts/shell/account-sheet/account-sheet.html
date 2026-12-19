@@ -34,6 +34,14 @@
       }
     }
 
+    @if (adminRow(); as row) {
+      <app-list-item
+        [title]="row.label"
+        [leadingIcon]="row.icon"
+        (activated)="activateRow(row)"
+      />
+    }
+
     <app-list-item
       title="خروج از حساب"
       leadingIcon="logout"

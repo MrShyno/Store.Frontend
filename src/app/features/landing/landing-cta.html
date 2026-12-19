@@ -1,0 +1,26 @@
+<section class="closing" aria-labelledby="landing-cta-title">
+  <div class="closing__wrap landing-reveal">
+    <div class="closing__band">
+      <h2 id="landing-cta-title" class="closing__title">
+        اولین قدم برای نوبت‌دهی مرتب‌تر رو بردار.
+      </h2>
+
+      <p class="closing__text">
+        تو روی کارت تمرکز کن، {{ appName }} نوبت‌ها رو مرتب می‌کنه.
+      </p>
+
+      <div class="closing__actions">
+        <a
+          class="closing__btn closing__btn--light"
+          [routerLink]="primaryCta().link"
+          [queryParams]="primaryCta().queryParams"
+        >
+          {{ primaryCta().label }}
+        </a>
+        <a class="closing__btn closing__btn--dark" [routerLink]="secondary().link">
+          {{ secondary().label }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

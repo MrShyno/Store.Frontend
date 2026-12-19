@@ -1,0 +1,74 @@
+<div class="landing">
+  <header class="landing-header">
+    <div class="landing-container landing-header__inner">
+      <a class="landing-brand" routerLink="/">{{ appName }}</a>
+
+      <nav class="landing-header__nav" aria-label="ناوبری صفحه">
+        <a
+          class="landing-header__nav-link"
+          href="#demo-experience"
+          (click)="onAnchorClick($event, 'demo-experience')"
+        >
+          تجربهٔ رزرو
+        </a>
+        <a
+          class="landing-header__nav-link"
+          href="#features"
+          (click)="onAnchorClick($event, 'features')"
+        >
+          امکانات
+        </a>
+        <a
+          class="landing-header__nav-link"
+          href="#faq"
+          (click)="onAnchorClick($event, 'faq')"
+        >
+          سؤالات متداول
+        </a>
+      </nav>
+
+      <div class="landing-header__actions">
+        @if (signedIn()) {
+          <a
+            class="landing-header__button landing-header__button--soft"
+            routerLink="/customer/bookings"
+          >
+            رفتن به حساب من
+          </a>
+        } @else {
+          <a class="landing-header__button landing-header__button--ghost" routerLink="/auth/login">
+            ورود
+          </a>
+          <a
+            class="landing-header__button landing-header__button--primary"
+            routerLink="/auth/register"
+            [queryParams]="registerQueryParams"
+          >
+            شروع کن
+          </a>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <app-landing-hero
+      [primaryCta]="primaryCta()"
+      [demoPath]="demoPath()"
+      (anchorRequest)="scrollToSection($event)"
+    />
+
+    <app-landing-experience
+      [demoPath]="demoPath()"
+      (anchorRequest)="scrollToSection($event)"
+    />
+
+    <app-landing-features />
+
+    <app-landing-faq />
+
+    <app-landing-cta [primaryCta]="primaryCta()" [secondary]="finalSecondary()" />
+  </main>
+
+  <app-landing-footer [demoPath]="demoPath()" (anchorRequest)="scrollToSection($event)" />
+</div>

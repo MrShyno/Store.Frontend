@@ -1,0 +1,20 @@
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <p class="footer__name">{{ appName }}</p>
+      <p class="footer__copy">© {{ copyrightYear }} {{ appName }} — همهٔ حقوق محفوظ است.</p>
+    </div>
+
+    <nav class="footer__nav" aria-label="ناوبری پایین صفحه">
+      <a routerLink="/auth/login">ورود</a>
+      <a routerLink="/auth/register">ساخت حساب</a>
+      @if (demoPath(); as path) {
+        <a [routerLink]="path">صفحهٔ نمونه</a>
+      } @else {
+        <a href="#customer-experience" (click)="goTo($event, 'customer-experience')">صفحهٔ نمونه</a>
+      }
+      <a href="#features" (click)="goTo($event, 'features')">امکانات</a>
+      <a href="#faq" (click)="goTo($event, 'faq')">سؤالات متداول</a>
+    </nav>
+  </div>
+</footer>

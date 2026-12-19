@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model } from '@angular/core';
 import { Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { AreaAccessService } from '../../../core/auth/area-access.service';
 import { AppArea } from '../../../core/auth/area-access.models';
-import { PROVIDER_ONBOARDING_PATH } from '../../../core/auth/area-paths';
+import { ADMIN_HOME_PATH, PROVIDER_ONBOARDING_PATH } from '../../../core/auth/area-paths';
 import { AuthenticateService } from '../../../core/auth/auth-session.service';
 import { APP_IDENTITY } from '../../../core/config/app-identity';
+import { PERMISSIONS } from '../../../core/permissions/permission-names';
 import { toPersianDigits } from '../../../shared/i18n/digits';
 import { EMPTY_LABEL } from '../../../shared/i18n/labels';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
@@ -16,7 +17,7 @@ import { ListItem } from '../../../shared/ui/list-item/list-item';
 import { Sheet } from '../../../shared/ui/sheet/sheet';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 
-type AccountRowAction = 'switch' | 'onboarding';
+type AccountRowAction = 'switch' | 'onboarding' | 'admin';
 
 interface AccountRow {
   readonly label: string;
@@ -56,6 +57,16 @@ export class AccountSheet {
   protected readonly state = this.access.providerProfileState;
   protected readonly sheetTitle = `حساب من در ${APP_IDENTITY.displayName}`;
 
+  constructor() {
+    // Opening the sheet on a customer screen starts the one-per-session probe
+    // when no guard or provider page has resolved it yet.
+    effect(() => {
+      if (this.open() && this.state() === 'unknown') {
+        this.access.ensureLoaded().subscribe();
+      }
+    });
+  }
+
   protected readonly displayName = computed(() => {
     const user = this.user();
     const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim();
@@ -87,11 +98,39 @@ export class AccountSheet {
     return null;
   });
 
+  /**
+   * Admin panel entry: a SuperAdmin role or an admin permission reaches
+   * `/dashboard/index` after login lands in the customer area (plan §36.21).
+   */
+  private readonly isAdmin = computed(() => {
+    const user = this.user();
+    const isSuperAdmin = user?.roles?.some((role) => role.name === 'SuperAdmin') ?? false;
+
+    return (
+      isSuperAdmin ||
+      this.auth.hasAnyPermission([
+        PERMISSIONS.usersGetAllUsers,
+        PERMISSIONS.platformBookingFeeGet
+      ])
+    );
+  });
+
+  protected readonly adminRow = computed<AccountRow | null>(() =>
+    this.isAdmin()
+      ? { label: 'پنل مدیریت', icon: 'monitor', action: 'admin' }
+      : null
+  );
+
   protected activateRow(row: AccountRow): void {
     this.open.set(false);
 
     if (row.action === 'onboarding') {
       void this.router.navigateByUrl(PROVIDER_ONBOARDING_PATH);
+      return;
+    }
+
+    if (row.action === 'admin') {
+      void this.router.navigateByUrl(ADMIN_HOME_PATH);
       return;
     }
 

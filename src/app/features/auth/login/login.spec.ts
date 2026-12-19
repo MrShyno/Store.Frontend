@@ -205,13 +205,22 @@ describe('Login (mobile)', () => {
     expect(navigate).toHaveBeenCalledWith('/provider/bookings?page=2');
   });
 
-  it('ignores an external returnUrl and keeps the dashboard default', async () => {
+  it('lands on the customer area by default after sign-in', async () => {
+    await setup();
+
+    fill();
+    await submit();
+
+    expect(navigate).toHaveBeenCalledWith('/customer/bookings');
+  });
+
+  it('ignores an external returnUrl and falls back to the customer area', async () => {
     await setup({ returnUrl: 'https://evil.example/auth' });
 
     fill();
     await submit();
 
-    expect(navigate).toHaveBeenCalledWith('/dashboard/index');
+    expect(navigate).toHaveBeenCalledWith('/customer/bookings');
   });
 
   it('shows the mapped Persian message instead of the English backend text', async () => {

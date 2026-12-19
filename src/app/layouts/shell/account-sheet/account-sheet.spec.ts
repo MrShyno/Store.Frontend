@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Router, provideRouter } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 import { vi } from 'vitest';
 
 import { AccountSheet } from './account-sheet';
@@ -19,14 +19,17 @@ describe('AccountSheet', () => {
     ensureLoaded: vi.fn(),
     switchTo: vi.fn()
   };
+  const user$ = new BehaviorSubject({
+    id: 7,
+    firstName: 'سارا',
+    lastName: 'احمدی',
+    phone: '09121234567',
+    roles: [] as { name: string }[]
+  });
   const auth = {
-    currentUser$: of({
-      id: 7,
-      firstName: 'سارا',
-      lastName: 'احمدی',
-      phone: '09121234567'
-    }),
+    currentUser$: user$.asObservable(),
     getCurrentUser: () => null,
+    hasAnyPermission: vi.fn(),
     logout: vi.fn()
   };
 
@@ -48,8 +51,16 @@ describe('AccountSheet', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     accessState.set('provider');
+    user$.next({
+      id: 7,
+      firstName: 'سارا',
+      lastName: 'احمدی',
+      phone: '09121234567',
+      roles: []
+    });
     access.ensureLoaded.mockReturnValue(of('unknown'));
     access.switchTo.mockResolvedValue(true);
+    auth.hasAnyPermission.mockReturnValue(false);
     auth.logout.mockReturnValue(of({ isSuccess: true }));
 
     TestBed.configureTestingModule({
@@ -57,7 +68,8 @@ describe('AccountSheet', () => {
       providers: [
         provideRouter([
           { path: 'auth/login', component: BlankPage },
-          { path: 'provider/onboarding', component: BlankPage }
+          { path: 'provider/onboarding', component: BlankPage },
+          { path: 'dashboard/index', component: BlankPage }
         ]),
         { provide: AreaAccessService, useValue: access },
         { provide: AuthenticateService, useValue: auth }
@@ -111,6 +123,21 @@ describe('AccountSheet', () => {
     expect(fixture.nativeElement.textContent).not.toContain('رفتن به بخش ارائه‌دهنده');
   });
 
+  it('starts the provider probe when opened unresolved', async () => {
+    accessState.set('unknown');
+
+    const fixture = TestBed.createComponent(AccountSheet);
+    fixture.componentRef.setInput('area', 'customer');
+    fixture.detectChanges();
+
+    expect(access.ensureLoaded).not.toHaveBeenCalled();
+
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+
+    expect(access.ensureLoaded).toHaveBeenCalledWith();
+  });
+
   it('shows a compact retry row after a failed probe and retries on demand', async () => {
     accessState.set('error');
 
@@ -121,6 +148,48 @@ describe('AccountSheet', () => {
     (buttonWithText(fixture, 'تلاش دوباره') as HTMLButtonElement).click();
 
     expect(access.ensureLoaded).toHaveBeenCalledWith(true);
+  });
+
+  it('hides the admin panel row for a non-admin account', async () => {
+    const fixture = await createSheet('customer');
+
+    expect(fixture.nativeElement.textContent).not.toContain('پنل مدیریت');
+  });
+
+  it.each(['usersGetAllUsers', 'platformBookingFeeGet'])(
+    'shows the admin panel row when %s is held and opens /dashboard/index',
+    async (permission) => {
+      auth.hasAnyPermission.mockImplementation((permissions: string[]) =>
+        permissions.includes(permission)
+      );
+
+      const fixture = await createSheet('customer');
+      const navigate = vi
+        .spyOn(TestBed.inject(Router), 'navigateByUrl')
+        .mockResolvedValue(true);
+
+      expect(fixture.nativeElement.textContent).toContain('پنل مدیریت');
+
+      (buttonWithText(fixture, 'پنل مدیریت') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(navigate).toHaveBeenCalledWith('/dashboard/index');
+      expect(fixture.componentInstance.open()).toBe(false);
+    }
+  );
+
+  it('shows the admin panel row for the SuperAdmin role', async () => {
+    user$.next({
+      id: 7,
+      firstName: 'سارا',
+      lastName: 'احمدی',
+      phone: '09121234567',
+      roles: [{ name: 'SuperAdmin' }]
+    });
+
+    const fixture = await createSheet('customer');
+
+    expect(fixture.nativeElement.textContent).toContain('پنل مدیریت');
   });
 
   it('logs out with the existing session semantics', async () => {

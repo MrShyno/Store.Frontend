@@ -1,0 +1,95 @@
+<div class="mockup" role="group" aria-label="پیش‌نمایش تعاملی نوبت‌دهی">
+  <div class="mockup__top">
+    <span class="mockup__brand">{{ appName }}</span>
+    <span class="mockup__title">رزرو نوبت</span>
+  </div>
+
+  <section class="mockup__section" aria-label="انتخاب خدمت">
+    <p class="mockup__label">خدمت مورد نظرت رو انتخاب کن</p>
+
+    <div class="mockup__services">
+      @for (service of services; track service.id) {
+        <button
+          type="button"
+          class="mockup__service"
+          [class.mockup__service--selected]="selectedServiceId() === service.id"
+          [attr.aria-pressed]="selectedServiceId() === service.id"
+          (click)="selectService(service.id)"
+        >
+          <span class="mockup__service-name">{{ service.name }}</span>
+          <span class="mockup__service-meta">
+            {{ durationFor(service) }} · {{ priceRangeFor(service) }}
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="mockup__section" aria-label="انتخاب روز">
+    <p class="mockup__label">روز مناسب رو انتخاب کن</p>
+
+    <div class="mockup__dates">
+      @for (date of dates; track date.id) {
+        <button
+          type="button"
+          class="mockup__date"
+          [class.mockup__date--selected]="selectedDateId() === date.id"
+          [attr.aria-pressed]="selectedDateId() === date.id"
+          (click)="selectDate(date.id)"
+        >
+          <span class="mockup__date-top">{{ date.relative ?? date.weekday }}</span>
+          <span class="mockup__date-day">{{ date.monthDay }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="mockup__section" aria-label="انتخاب ساعت">
+    <p class="mockup__label">ساعت خالی رو انتخاب کن</p>
+
+    <div class="mockup__times">
+      @for (slot of timeSlots; track slot.value) {
+        <button
+          type="button"
+          class="mockup__time"
+          [class.mockup__time--selected]="selectedTime() === slot.value"
+          [attr.aria-pressed]="selectedTime() === slot.value"
+          (click)="selectTime(slot.value)"
+        >
+          {{ slot.label }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <div class="mockup__summary" aria-live="polite">
+    <p class="mockup__notice">پیش‌نمایش نمونه — رزرو واقعی ثبت نمی‌شه</p>
+
+    <dl class="mockup__rows">
+      <div class="mockup__row">
+        <dt>خدمت</dt>
+        <dd>{{ selectedService().name }}</dd>
+      </div>
+      <div class="mockup__row">
+        <dt>مدت</dt>
+        <dd>{{ duration() }}</dd>
+      </div>
+      <div class="mockup__row">
+        <dt>روز</dt>
+        <dd>{{ dateSummary() }}</dd>
+      </div>
+      <div class="mockup__row">
+        <dt>ساعت</dt>
+        <dd>{{ timeSummary() }}</dd>
+      </div>
+      <div class="mockup__row">
+        <dt>بازهٔ قیمت</dt>
+        <dd>{{ priceRange() }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  @if (demoPath(); as path) {
+    <a class="mockup__link" [routerLink]="path">دیدن صفحهٔ واقعی نمونه</a>
+  }
+</div>

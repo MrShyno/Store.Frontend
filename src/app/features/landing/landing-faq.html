@@ -1,0 +1,47 @@
+<section id="faq" class="faq-section" aria-labelledby="landing-faq-title">
+  <div class="faq-section__grid">
+    <div class="faq-section__intro landing-reveal">
+      <h2 id="landing-faq-title" class="faq-section__title">سؤالات متداول</h2>
+      <p class="faq-section__lead">
+        هر چیزی که قبل از شروع لازمه بدونی، کوتاه و صریح.
+      </p>
+    </div>
+
+    <div class="faq-section__body landing-reveal">
+      <div class="landing-faq" (keydown)="onKeydown($event)">
+        @for (item of items; track item.id; let index = $index) {
+          <article class="landing-faq__item" [class.landing-faq__item--open]="isOpen(index)">
+            <h3 class="landing-faq__heading">
+              <button
+                type="button"
+                class="landing-faq__trigger"
+                [id]="triggerId(index)"
+                [attr.aria-expanded]="isOpen(index)"
+                [attr.aria-controls]="panelId(index)"
+                (click)="toggle(index)"
+              >
+                <span class="landing-faq__question">{{ item.question }}</span>
+                <span class="landing-faq__chevron">
+                  <app-icon name="chevron-down" [size]="18" />
+                </span>
+              </button>
+            </h3>
+
+            <div
+              class="landing-faq__panel"
+              [id]="panelId(index)"
+              role="region"
+              [attr.aria-labelledby]="triggerId(index)"
+              [attr.aria-hidden]="isOpen(index) ? null : 'true'"
+              [attr.inert]="isOpen(index) ? null : ''"
+            >
+              <div class="landing-faq__answer-wrap">
+                <p class="landing-faq__answer">{{ item.answer }}</p>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </div>
+</section>

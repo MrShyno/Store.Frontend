@@ -1,0 +1,42 @@
+<section class="landing-hero" aria-labelledby="landing-hero-title">
+  <div class="landing-container landing-hero__grid">
+    <div class="landing-hero__copy">
+      <h1 id="landing-hero-title" class="landing-hero__title landing-hero-enter">
+        نوبت‌هات رو بسپار به {{ appName }}، با خیال راحت به کارت برس.
+      </h1>
+
+      <p class="landing-hero__subtitle landing-hero-enter">
+        یه صفحهٔ نوبت‌دهی اختصاصی برای کارت؛ مشتری‌هات خدمت و زمان خالی رو خودشون انتخاب
+        می‌کنن تا تو روی کار اصلی‌ت بمونی.
+      </p>
+
+      <div class="landing-hero__actions landing-hero-enter">
+        <a
+          class="landing-hero__btn landing-hero__btn--primary"
+          [routerLink]="primaryCta().link"
+          [queryParams]="primaryCta().queryParams"
+        >
+          {{ primaryCta().label }}
+        </a>
+
+        @if (demoPath(); as path) {
+          <a class="landing-hero__btn landing-hero__btn--ghost" [routerLink]="path">
+            دیدن نمونهٔ زنده
+          </a>
+        } @else {
+          <a
+            class="landing-hero__btn landing-hero__btn--ghost"
+            href="#customer-experience"
+            (click)="goToDemo($event)"
+          >
+            دیدن نمونهٔ زنده
+          </a>
+        }
+      </div>
+    </div>
+
+    <div class="landing-hero__visual landing-hero-enter">
+      <app-landing-device />
+    </div>
+  </div>
+</section>

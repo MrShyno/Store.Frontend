@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { toApiErrorMessage } from '../../../core/api/api-error';
-import { sanitizeReturnUrl } from '../../../core/auth/area-entry';
+import { postLoginPath, sanitizeReturnUrl } from '../../../core/auth/area-entry';
 import { AuthenticateService } from '../../../core/auth/auth-session.service';
 import { APP_IDENTITY } from '../../../core/config/app-identity';
 import { normalizeDigits } from '../../../shared/i18n/digits';
@@ -29,9 +29,6 @@ const VALIDATION_MESSAGES: Readonly<Record<LoginField, Readonly<Record<string, s
     maxlength: 'کد امنیتی حداکثر ۶ نویسه است.'
   }
 };
-
-/** Until Phase 7 the admin dashboard is the landing screen after sign-in. */
-const DEFAULT_POST_LOGIN_PATH = '/dashboard/index';
 
 /**
  * Sign-in screen — design system §7.5, §6.3, §6.4, plan §26.7 step 15.
@@ -181,7 +178,7 @@ export class Login implements OnInit {
         }
 
         this.snackbar.show('خوش آمدید.', { tone: 'success' });
-        void this.router.navigateByUrl(this.postLoginPath());
+        void this.router.navigateByUrl(this.resolvePostLoginPath());
       },
 
       error: (error: unknown) => {
@@ -192,12 +189,9 @@ export class Login implements OnInit {
     });
   }
 
-  /** A validated internal `returnUrl`, otherwise the current dashboard default. */
-  private postLoginPath(): string {
-    return (
-      sanitizeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')) ??
-      DEFAULT_POST_LOGIN_PATH
-    );
+  /** A validated internal `returnUrl`, otherwise the customer area (plan §25.4b). */
+  private resolvePostLoginPath(): string {
+    return postLoginPath(this.route.snapshot.queryParamMap.get('returnUrl'));
   }
 
   private normalizeInputs(): void {

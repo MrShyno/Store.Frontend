@@ -7,6 +7,8 @@
  */
 
 export const CUSTOMER_HOME_PATH = '/customer/bookings';
+/** Admin area entry (Phase 7 wrap-up): the admin dashboard. */
+export const ADMIN_HOME_PATH = '/dashboard/index';
 /**
  * Provider home: the bookings list, as designed. Slice 7.5 made it reachable,
  * so the area entry, the guard and the account sheet all land here again.

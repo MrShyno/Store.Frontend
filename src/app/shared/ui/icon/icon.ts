@@ -26,6 +26,7 @@ export type IconName =
   | 'inbox'
   | 'info'
   | 'layers'
+  | 'link'
   | 'lock'
   | 'logout'
   | 'map-pin'
@@ -41,6 +42,7 @@ export type IconName =
   | 'refresh'
   | 'search'
   | 'send'
+  | 'shield'
   | 'sparkles'
   | 'star'
   | 'store'
@@ -108,6 +110,10 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
   ],
   info: ['M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z', 'M12 11v5.2', 'M12 7.9v.01'],
   layers: ['M12 3.8 4 8.2l8 4.4 8-4.4-8-4.4Z', 'M4 12.2 12 16.6l8-4.4', 'M4 16.2 12 20.6l8-4.4'],
+  link: [
+    'M10.2 13.8a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1.4 1.4',
+    'M13.8 10.2a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.4-1.4'
+  ],
   lock: [
     'M6.5 10.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z',
     'M8.8 10.5V8a3.2 3.2 0 0 1 6.4 0v2.5'
@@ -151,6 +157,10 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
   search: ['M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Z', 'M15.8 15.8 20 20'],
   // RTL-oriented paper plane: the nose points to the inline end (left).
   send: ['M3.5 12 20 4.5l-3.4 7.5L20 19.5 3.5 12Z', 'M7 12h13'],
+  shield: [
+    'M12 3.8 5 6.4v5.2c0 4.3 2.9 7.4 7 8.6 4.1-1.2 7-4.3 7-8.6V6.4L12 3.8Z',
+    'M9.2 12.2 11.3 14.3 15 10.3'
+  ],
   sparkles: [
     'M11.5 4 13 8.3 17.3 9.8 13 11.3 11.5 15.6 10 11.3 5.7 9.8 10 8.3 11.5 4Z',
     'M18 15.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z'

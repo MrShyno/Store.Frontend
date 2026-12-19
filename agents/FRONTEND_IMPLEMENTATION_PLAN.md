@@ -2029,7 +2029,7 @@ The target device is a smartphone in portrait, 320–430 CSS px `[skill §4]`. P
 | Audience | Primary navigation | Secondary | Why |
 |---|---|---|---|
 | Public booking | none (single funnel) + back | sticky bottom "ادامه/پرداخت" action inside the flow | a visitor must never be able to wander into authenticated chrome; submission is the only authentication boundary and resumes from the internal `returnUrl` (§28.5) |
-| Customer | bottom nav: **نوبت‌ها · اعلان‌ها · پیام‌ها · حساب** | app bar: title + back; detail pages have no bottom nav | 4 destinations, thumb reach, no hamburger |
+| Customer | bottom nav: **نوبت‌ها · اعلان‌ها · پیام‌ها** (3 tabs); account sheet trigger in the app bar («حساب من») | app bar: title + back + account sheet; detail pages have no bottom nav | 3 tabs + app-bar account sheet trigger (§10.1), thumb reach, no hamburger |
 | Provider | bottom nav: **نوبت‌ها · سرویس‌ها · برنامه · پیام‌ها** (+ profile via app bar) | app bar action for create | daily operational tasks beat a profile tab |
 | Admin (migrating) | existing sidebar/header while screens are unmigrated; each migrated screen joins the mobile shell (app bar + drawer, bottom nav only where the destination set is small) | header dropdown | admin is preserved, **not** exempted: no separate desktop layout, no desktop-only optimisation (ADR-11) |
 
@@ -3855,3 +3855,260 @@ mangled to `?` by the shell before being resent correctly.
    (`10003`) through the API for browser login, so provider-side UI testing
    relied on that account's API token.
 
+
+## §36.21 — Phase 7 final wrap-up pass (2026-12-17)
+
+**Post-login default.** `Login` no longer carries a private
+`/dashboard/index` default: it calls `postLoginPath(returnUrl)` from
+`core/auth/area-entry.ts`, so every sign-in lands on `/customer/bookings`
+unless a validated internal `returnUrl` is present. `sanitizeReturnUrl()`
+stays the only gate for the hint (same allowlist, same rejection of external,
+protocol-relative, scheme, control-character and traversal forms). `login.spec`
+now asserts the default landing and that an external `returnUrl` falls back to
+`/customer/bookings`; the validated-returnUrl test is unchanged.
+
+**Admin entry from the business areas.** `core/auth/area-paths.ts` now exports
+`ADMIN_HOME_PATH = '/dashboard/index'`. `AccountSheet` adds a permission-gated
+«پنل مدیریت» row that navigates to `ADMIN_HOME_PATH` and closes the sheet. It
+is visible only for a `SuperAdmin` role or an account holding
+`usersGetAllUsers` or `platformBookingFeeGet`. The sheet also starts the
+one-per-session provider probe when it is opened unresolved (`ensureLoaded()`
+from an effect), so customer screens no longer stay on the probe skeleton until
+some other route runs the probe. `AdminDrawer` adds a footer row
+«رفتن به بخش خریدار» that closes the drawer and navigates to
+`/customer/bookings`, so an admin can return to the customer experience from
+the admin shell.
+
+**Bottom-nav and flow sweep.** The customer bottom nav had a dead fourth tab,
+«حساب», pointing at the non-existent `/customer/account`. It is removed: the
+customer nav is now the three live destinations «نوبت‌ها» (`/customer/bookings`),
+«اعلان‌ها» (`/customer/notifications`) and «پیام‌ها» (`/customer/messages`),
+with the account sheet triggered from the app-bar «حساب من» action (design system
+§10.1). The provider nav keeps its four live tabs: `/provider/bookings`,
+`/provider/services`, `/provider/schedule` and `/provider/messages`; its
+account sheet is also in the app bar. The `bottom-nav.spec` fixture now uses
+live routes; no dead link or placeholder stub remains in either layout.
+`/payment/result` «نوبت‌های من» navigates to `/customer/bookings` and the
+`/p/:slug` booking and conversation CTAs keep their existing returnUrl flows
+(covered by `payment-result.spec` and `provider-page.spec`). The root `/`
+redirect stays temporary (`/dashboard/index`) until the dedicated Landing Page
+is built.
+
+**Tests.** `login.spec` adds the default-landing case; `account-sheet.spec`
+adds four cases (hidden for non-admin, visible and navigating for each of the
+two permissions, visible for `SuperAdmin`, probe on open); `admin-drawer.spec`
+adds the customer-area link case. `npx tsc -p tsconfig.app.json --noEmit
+--noUnusedLocals` and `tsc -p tsconfig.spec.json --noEmit --noUnusedLocals`:
+exit 0. `npx ng test --watch=false`: **79 files / 598 tests pass**.
+`npx ng build`: exit 0, **0 warnings**.
+
+**Live evidence** (`http://localhost:4200` → `https://localhost:7071`; dev
+server stopped after the run). Signed in as `09120000000`: the SPA landed on
+`/customer/bookings`; the bottom nav rendered three links and the app bar had
+the «حساب من» action. The account sheet resolved its probe and showed identity,
+«رفتن به بخش ارائه‌دهنده», «پنل مدیریت» and «خروج از حساب». «پنل مدیریت»
+navigated to `/dashboard/index`; the admin drawer listed its four destinations
+and «رفتن به بخش خریدار» in the footer, which navigated back to
+`/customer/bookings`. The customer «اعلان‌ها» and «پیام‌ها» tabs loaded;
+switching to the provider area landed on `/provider/bookings`, and the four
+provider tabs (bookings, services, schedule, messages) all loaded. Horizontal
+overflow was `0` on `/customer/bookings` at 320, 360, 390 and 430 px, and on
+the account sheet, admin drawer, notifications, messages and provider tabs at
+320 px. The console had no application errors (only Vite/Angular development
+logs and SignalR connection info). No raw English UI copy appeared; the only
+Latin text was backend user data (the signed-in name and «Test User» / «Admin
+User» initials). The changed labels use the same ZWNJ conventions as the rest of
+the app («نوبت‌ها», «اعلان‌ها», «پیام‌ها», «ارائه‌دهنده»).
+
+**Remaining frontend-only items before the Landing Page.**
+1. Design and build the dedicated Landing Page for `/`; until then `/` still
+   redirects to `/dashboard/index`, so «بازگشت به صفحهٔ اصلی» from
+   `/payment/result` also lands on the admin entry.
+2. Decide whether `/payment/result` should restore the server session on a hard
+   reload: `signedIn()` reads `isLoggedIn()`, which is false after a hard reload
+   on the anonymous page even with a valid cookie until an authenticated guard
+   restores the user, so «نوبت‌های من» is hidden in that case.
+3. Revisit `NotFound` («بازگشت به داشبورد» → `/dashboard/index`) once the
+   Landing Page exists; a signed-out visitor currently reaches the login screen
+   from it.
+4. Sync the design-system summary tables that still list «حساب» as a customer
+   bottom-nav tab (§7.5) with the implemented §10.1 placement (app-bar account
+   sheet).
+5. The §36.20 backend improvement opportunities remain unchanged (no backend
+   changes in this pass).
+
+## §36.22 — Public Landing Page at `/` + wrap-up loose ends (2026-12-17)
+
+**Approved spec and docs.** Created `agents/FRONTEND_LANDING_SPEC.md` (architecture,
+ADR-20 responsive exception, tokens, 9-section plan, motion/parallax rules, route
+wiring, acceptance criteria). Synced `agents/FRONTEND_DESIGN_SYSTEM.md`: customer
+bottom nav is the 3 tabs «نوبت‌ها · اعلان‌ها · پیام‌ها» plus the app-bar account
+sheet trigger; added the ADR-20 row (only `/` is full-width inside a centered
+`1240px` container; every app screen stays in the 480 px mobile column); split
+the public page title row into provider page vs full-width landing. `NotFound`
+now links «بازگشت به صفحهٔ اصلی» to `/`.
+
+**Wrap-up decisions.** `/payment/result` stays strictly anonymous. A silent
+session restore is not clean today: `authenticateInterceptor` refreshes a `401`
+and, if refresh fails, calls `authService.logout()` and
+`router.navigate(['/auth/login'])`, so a guest could see 401 console noise and
+be redirected off the result page. Trade-off: after a hard reload on
+`/payment/result` with a valid cookie but no in-memory user, «نوبت‌های من» stays
+hidden until the visitor enters a guarded area. No backend, schema or dependency
+changes; `sanitizeReturnUrl('/provider/onboarding')` is allowlisted (test added
+to `area-entry.guard.spec.ts`).
+
+**Landing implementation.** Root `/` is now the lazy `LandingPage` route with no
+route `title` (document title exactly «کاربن»), outside every app shell; wildcard
+stays last. New files: `core/config/app-settings.ts` (`demoProviderSlug =
+'karbon-demo'`), `features/landing/landing.{ts,html,css}`,
+`landing-data.ts`, `landing-faq.{ts,html,css}`, `booking-mockup.{ts,html,css}`.
+`LandingPage` implements the sticky frosted header (guest «ورود» + «شروع کن»;
+signed-in «رفتن به حساب من» → `/customer/bookings`; no guest probe), Hero
+(exact headline, phone mockup, two floating depth cards at `≥ 960px`), Problem &
+Solution, Live Demo (`dir="ltr"` path bar, `/p/karbon-demo` with
+`#customer-experience` fallback for null/blank slug), 3-step How It Works,
+Customer Experience with the local-Signals interactive mockup (2 services,
+3 dynamic Jalali dates, 6 time chips, live labelled preview, zero HTTP calls),
+3×2 Why Karbon (implemented features only), 5-item FAQ accordion
+(`grid-template-rows`, `aria-expanded`/`aria-controls`, `inert`, Arrow/Home/End),
+Final CTA and Footer with Jalali copyright year. CTAs: guest primary
+`/auth/register?returnUrl=/provider/onboarding`; signed-in non-provider
+`/provider/onboarding`; signed-in provider «رفتن به پنل ارائه‌دهنده» →
+`/provider/bookings`. Shared helpers: `formatJalaliYear()` in
+`shared/utils/calendar.ts`; `link` and `shield` outline icons added to `app-icon`.
+All `--landing-*` tokens and CSS live under `features/landing/`, with logical
+properties only and compositor-only motion (Hero staggered `translate3d(0,14px,0)`
++ opacity, one passive rAF-throttled scroll listener writing
+`--landing-parallax` while Hero is in view, one `IntersectionObserver` with
+`threshold: 0.15` and immediate `unobserve`, `DestroyRef` teardown, full
+`prefers-reduced-motion` bypass).
+
+**Build budget.** `angular.json` `anyComponentStyle` budget raised from
+`4kB`/`8kB` (warning/error) to `28kB`/`40kB` so the single full-width landing
+component stylesheet (`24.64 kB` compiled) builds with 0 warnings; the initial
+bundle budget is unchanged. First build exposed a real cascade bug: the generic
+`.landing a { color: inherit }` outranked button colour classes and hid primary
+button text; replaced with `.landing :where(a)`. The header brand link also got
+`min-block-size: 44px` so every visible landing target is ≥ 44 px tall.
+
+**Tests.** Added `landing.spec.ts` (14 cases: sections/copy/brand, guest vs
+customer vs provider CTAs and links, demo slug present/blank/null fallback,
+guest probe silence, signed-in probe, Jalali year, observer unobserve +
+disconnect + scroll listener removal, reduced-motion bypass, IO fallback),
+`landing-mockup.spec.ts` (6 cases incl. `HttpTestingController.verify()`),
+`landing-faq.spec.ts` (5 cases), `not-found.spec.ts` (1), `app.routes.spec.ts`
+(2), plus the returnUrl case. Final results: `npx tsc -p tsconfig.app.json
+--noEmit --noUnusedLocals` exit 0; `npx tsc -p tsconfig.spec.json --noEmit
+--noUnusedLocals` exit 0; `npx ng test --watch=false`: **84 files / 627 tests
+pass**; `npx ng build`: exit 0, **0 warnings**, lazy `landing` chunk `84.84 kB`
+raw / `13.03 kB` transfer, initial total `485.24 kB` raw / `132.39 kB` transfer.
+
+**Live browser evidence** (`http://localhost:4200`, local Chromium panel +
+headless Chrome CDP for media emulation; dev server stopped after the run).
+Title «کاربن». Measurements: 320 px (client 305 with scrollbar, container 305, padding
+12 px, single column, hero buttons 281 px full width, phone 281 px), 360 px
+(padding 12 px, brand 44 px, min target 44 px, 0 small targets), 390/430 px
+(padding 16 px, single column, hero buttons full width, mockup phone 343/344 px),
+1024/1280/1440 px (2-col Hero/Problem/Experience, 3-col Steps/Why, FAQ 760 px,
+container 1009/1240/1240 px, desktop nav + floating cards `flex`, header 73 px).
+`scrollWidth === clientWidth` at every width (0 horizontal overflow).
+Fonts loaded: `Estedad` 500/700 + `IRAN Yekan` 400/500/700, all font requests
+200/304, computed H1 `Estedad` 700 52 px and body `IRAN Yekan`. Console had only
+Vite/Angular development logs; zero console errors, zero 404s, zero anonymous
+401s (landing made no API calls). Real clicks: mockup service → «اصلاح ریش و
+سبیل» ۳۰ دقیقه ۲۰۰٬۰۰۰ تا ۳۰۰٬۰۰۰ تومان, date → «فردا، ۲۸ آذر», time → ۱۰:۳۰,
+summary updated each time; FAQ open/close updated `aria-expanded` and `inert`;
+header anchor scrolled `#how-it-works` to section top 88 px (below 73 px header,
+heading 184 px, visible). Navigation `/` → `/p/karbon-demo` (real provider page,
+`app-shell-frame` 480 px, no overflow), `/` → `/auth/login` (column 480 px, no
+overflow, title «کاربن»), `/` → `/auth/register?returnUrl=%2Fprovider%2Fonboarding`.
+Scroll reveal revealed 26/26 elements progressively; scroll at 300 px set
+`--landing-parallax: 9.27px` with float/glow only translate matrices (mobile
+390 px: `0.00px`). CDP `prefers-reduced-motion: reduce`: `matchMedia` true, Hero
+animation `none`/0s, all 26 reveals opacity 1 with transform none, no parallax
+property after scroll, float/glow transform none, FAQ/mockup/button transitions
+0s. Frame pacing during a 100-frame programmatic scroll at 1280 px: avg 16.68 ms,
+p50 16.7 ms, p95 16.8 ms, max 16.8 ms, 0 frames > 25 ms; reveal transition
+properties `opacity, transform`.
+
+**Remaining notes.** (1) `/payment/result` anonymous trade-off above stays open
+until the interceptor supports a truly silent restore. (2) `anyComponentStyle`
+budget is now `28kB`/`40kB`; if future components should keep the old `4kB`/`8kB`
+guard, the landing sheet would need to be split or moved to a route-scoped
+lazy stylesheet outside the component-style budget. (3) No backend files or DB schema were
+modified; no npm dependencies were added; all Phase 7 and landing work remains
+uncommitted in the working tree.
+
+## §36.23 — Landing editorial redesign: white / cool gray / carbon (2026-12-19)
+
+**Direction.** Replaced the 9-section SaaS layout and the warm yellow/cream
+palette with an editorial Apple/Linear direction native to Karbon's real
+white/cool-gray/carbon iOS palette. Zero yellow, cream, beige or amber; zero
+eyebrow pill, floating decorative cards, radial glows, boxed Before/After
+comparison, 3×2 icon-circle grid or boxed list rows. Full-bleed surface rhythm
+(`#FFFFFF` → `#F5F5F7` → `#FFFFFF` → `#F5F5F7` → white with a `#111113`
+closing band → white footer), typography-led hierarchy and `0.5–1px` hairlines.
+Tokens alias `--app-*` (white `--app-neutral-0`, gray `--app-neutral-25`,
+sunken `--app-neutral-50`, carbon `--app-charcoal-900`, muted
+`--app-neutral-500`, iOS blue `--app-blue-600` / `--app-blue-700` /
+`--app-blue-50`). Blue is limited to active states, links and selection inside
+the mockup; primary CTAs are carbon.
+
+**Structure.** Header (60 px frosted white, anchors «تجربهٔ رزرو» /
+«امکانات» / «سؤالات متداول») + 5 sections + footer:
+1. Editorial Hero (`landing-hero`, `landing-device`): exact h1, tighter
+   subtitle, carbon primary CTA + ghost «دیدن نمونهٔ زنده», realistic iOS
+   device frame (white cards on `#F2F2F7`, Jalali date chip, time chips,
+   carbon «ادامه»), desktop parallax on the frame only.
+2. Unified Demo & Customer Experience (`#demo-experience`, `#F5F5F7`):
+   3-step walkthrough synced with the local-Signal mockup (restyled to the
+   real app grammar: white grouped cards on `#F2F2F7`, iOS blue selection,
+   carbon time chip and CTA), `dir="ltr"` path pill `/p/karbon-demo`,
+   inline CTA «باز کردن صفحهٔ نمونهٔ واقعی»; `#customer-experience` anchor
+   kept inside the section for the null/blank-slug fallback.
+3. How It Works + Capabilities (`#features`, white): 3-step hairline strip
+   (no cards, no giant numerals) + 2-column hairline capability rows with
+   understated outline icons (six real implemented features only).
+4. Editorial FAQ (`#faq`, `#F5F5F7`): sticky 35% intro + borderless hairline
+   accordion (65%); same five honest Q&As, `grid-template-rows`, `inert`,
+   `aria-expanded`/`aria-controls`, Arrow/Home/End.
+5. Dark carbon closing band (`landing-cta`): rounded 28 px `#111113` card
+   inside the 1200 px container, white heading «اولین قدم برای نوبت‌دهی
+   مرتب‌تر رو بردار.», `#A1A1A6` subtitle, white primary CTA + translucent
+   dark secondary. Minimal white footer (`landing-footer`) with brand, five
+   real links («ورود», «ساخت حساب», «صفحهٔ نمونه», «امکانات»,
+   «سؤالات متداول») and Jalali copyright year.
+
+**CSS modularity and budget.** `angular.json` `anyComponentStyle` budget is
+restored to the original `4 kB` warning / `8 kB` error. The landing page is
+split into `landing`, `landing-hero`, `landing-device`, `landing-experience`,
+`booking-mockup`, `landing-features`, `landing-faq`, `landing-cta`,
+`landing-footer` plus `landing.models.ts`, so every stylesheet compiles under
+4 kB with 0 build warnings. Motion is unchanged in engineering: compositor-only
+`transform`/`opacity`, hero entrance `translate3d(0, 14px, 0)` + opacity
+`700ms cubic-bezier(0.22, 1, 0.36, 1)`, single passive rAF-throttled scroll
+listener writing `--landing-parallax` on `.landing-hero` while it is in view
+(max 22 px, `0` below 768 px, CSS transform disabled below 768 px), single
+`IntersectionObserver` (`threshold: 0.15`, immediate `unobserve`), gentle
+opacity + 10 px reveal, `DestroyRef` teardown and full
+`prefers-reduced-motion: reduce` bypass. Route wiring, auth/guest behaviour,
+returnUrl, demo fallback, `/payment/result` decision and backend/read-only
+rules are unchanged.
+
+**Docs & tests.** `agents/FRONTEND_LANDING_SPEC.md` rewritten for the 5-section
+editorial architecture, new token table and acceptance criteria. Landing tests
+updated to the new section IDs/copy while keeping every route, auth,
+returnUrl, fallback, mockup and ARIA assertion. Final results:
+`npx tsc -p tsconfig.app.json --noEmit --noUnusedLocals` exit 0;
+`npx tsc -p tsconfig.spec.json --noEmit --noUnusedLocals` exit 0;
+`npx ng test --watch=false`: **84 files / 627 tests pass**;
+`npx ng build`: exit 0, **0 warnings** with the restored `4 kB` budget, lazy
+`landing` chunk `73.73 kB` raw / `11.90 kB` transfer, initial total
+`485.24 kB` raw / `132.40 kB` transfer.
+
+**Live browser verification.** See the final landing report; measured at
+320/360/390/430 px and 1024/1280/1440 px for zero horizontal overflow, zero
+yellow/cream/glow styles, loaded Estedad + IRAN Yekan, reduced-motion
+compliance, anchor scrolling, mockup/FAQ interaction and app-shell isolation
+on `/p/karbon-demo` and `/auth/login`.

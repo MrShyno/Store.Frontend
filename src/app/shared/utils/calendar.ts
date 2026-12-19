@@ -202,6 +202,12 @@ const monthDayFormatter = new Intl.DateTimeFormat('fa-IR', {
   day: 'numeric'
 });
 
+const yearFormatter = new Intl.DateTimeFormat('fa-IR', {
+  calendar: 'persian',
+  timeZone: 'UTC',
+  year: 'numeric'
+});
+
 /**
  * Jalali weekday of a calendar value, read as its own wall clock:
  * `'2026-12-05'` → «شنبه». Used by the date strip; no zone conversion.
@@ -220,6 +226,16 @@ export function formatJalaliMonthDay(value: string | Date | null | undefined): s
   const date = parseDisplayDate(value);
 
   return date ? toPersianDigits(monthDayFormatter.format(date)) : EMPTY_LABEL;
+}
+
+/**
+ * Jalali year alone: `'2026-12-05'` → «۱۴۰۵». Used by the landing copyright
+ * line; no zone conversion.
+ */
+export function formatJalaliYear(value: string | Date | null | undefined): string {
+  const date = parseDisplayDate(value);
+
+  return date ? toPersianDigits(yearFormatter.format(date)) : EMPTY_LABEL;
 }
 
 /**

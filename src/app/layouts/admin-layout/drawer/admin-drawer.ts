@@ -12,6 +12,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
+import { CUSTOMER_HOME_PATH } from '../../../core/auth/area-paths';
 import { AuthenticateService } from '../../../core/auth/auth-session.service';
 import { APP_IDENTITY } from '../../../core/config/app-identity';
 import { EMPTY_LABEL } from '../../../shared/i18n/labels';
@@ -128,6 +129,11 @@ export class AdminDrawer {
 
   protected close(): void {
     this.open.set(false);
+  }
+
+  protected goToCustomerArea(): void {
+    this.open.set(false);
+    void this.router.navigateByUrl(CUSTOMER_HOME_PATH);
   }
 
   protected requestLogout(): void {

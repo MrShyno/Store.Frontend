@@ -1,0 +1,82 @@
+/* app-landing-footer — minimal single-row footer on white. */
+@layer app.components {
+  :host { display: block; }
+
+  .footer {
+    background-color: var(--landing-canvas, #ffffff);
+    border-block-start: 1px solid var(--landing-border, rgba(17, 17, 19, 0.08));
+  }
+
+  .footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-4);
+    max-inline-size: var(--landing-container-max, 1200px);
+    margin-inline: auto;
+    padding-block: var(--app-space-6);
+    padding-inline: var(--app-space-4);
+  }
+  @media (max-width: 360px) { .footer__inner { padding-inline: var(--app-space-3); } }
+  @media (min-width: 960px) {
+    .footer__inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--app-space-8);
+      padding-inline: var(--app-space-8);
+    }
+  }
+
+  .footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .footer__name {
+    margin: 0;
+    color: var(--landing-ink, #111113);
+    font-family: var(--app-font-secondary);
+    font-size: 17px;
+    font-weight: var(--app-font-weight-bold);
+    line-height: 1.4;
+  }
+
+  .footer__copy {
+    margin: 0;
+    color: var(--landing-ink-muted, #6e6e73);
+    font-size: var(--app-font-size-caption);
+    line-height: 1.6;
+  }
+
+  .footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--app-space-1) var(--app-space-5);
+  }
+
+  .footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--app-touch-min);
+    min-block-size: var(--app-touch-min);
+    color: var(--landing-ink-muted, #6e6e73);
+    font-size: var(--app-font-size-sm);
+    font-weight: var(--app-font-weight-medium);
+    line-height: 1.4;
+    transition: color var(--app-duration-press) var(--app-easing-standard);
+  }
+  .footer__nav a:hover { color: var(--landing-ink, #111113); }
+
+  .footer__nav a:focus-visible {
+    outline: 2px solid var(--landing-blue-ink, #0062c4);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer__nav a { transition: none; }
+  }
+}
